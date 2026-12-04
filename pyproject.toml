@@ -9,6 +9,9 @@ description = "FedSov workshop labs"
 license = "Apache-2.0"
 dependencies = [
     "flwr[simulation]==1.45.0",
+    "torch",                        # imported by the labs themselves, like numpy and pandas
+    "numpy",
+    "pandas",
     "chronos-forecasting==2.3.2",   # Lab 2 and Lab 3 from here on
     "peft",
     "scikit-learn",
@@ -20,7 +23,7 @@ dependencies = [
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["lab1", "lab2", "lab3"]
+packages = ["lab0", "lab1", "lab2", "lab3"]
 
 [tool.flwr.app]
 publisher = "UCLouvain-PILAB"
