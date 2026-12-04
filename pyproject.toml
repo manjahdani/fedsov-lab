@@ -1,0 +1,23 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "lab-app"
+version = "0.2.0"
+description = "FedSov workshop labs"
+license = "Apache-2.0"
+dependencies = ["flwr[simulation]==1.45.0"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["lab1"]
+
+[tool.flwr.app]
+publisher = "UCLouvain-PILAB"
+
+[tool.flwr.app.components]
+serverapp = "lab1.server_app:app"
+clientapp = "lab1.client_app:app"
+
+[tool.flwr.app.config]
+questions = "trivial"            # which entry of QUESTIONS (server_app.py) the coordinator asks
