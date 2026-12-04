@@ -17,7 +17,8 @@ def query(msg: Message, context: Context):
     task = msg.content["config"]
     head = "\n".join(open(f"{DATA}/insilico_noisy_{'ABCDEF'[site]}_train.csv").read().splitlines()[:30])
     prompt = str(task["prompt"]).replace("{site_file}", head)
-    answers = ask_model(str(context.node_config["llm-url"]), prompt, json.loads(task["questions"]))
+    answers = ask_model(str(context.node_config["llm-url"]), str(context.node_config["llm-model"]),
+                        prompt, json.loads(task["questions"]))
     
     reply = ConfigRecord({"site": site, "answer": answers})
     return Message(RecordDict({"config": reply}), reply_to=msg)
