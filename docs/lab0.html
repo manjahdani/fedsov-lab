@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 0 : le problème</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: professional lab protocol, few words; precise for specialists.
+   IDEA: a batch record read from the end: the verdict comes at day 14, the decision is wanted earlier.
+   PICTURE: the CAR-T process figure, a day 0-14 timeline split at day 8, then real CHO batch curves split at the decision day.
+   COLOUR and TYPE: same as Lab 1: white, ink, one deep teal; Libre Caslon titles, Inter text.
+   LAYOUT: one column of bands, problem first, then the test bed, then the three labs. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e4ecee);--mute:light-dark(#5b636b,#9aa9ad);
+--acc:light-dark(#0b5d63,#5fc3c9);--soft:light-dark(#e6f1f1,#13272a);--rule:light-dark(#dde2e5,#24343a);--red:light-dark(#b3261e,#ff8a80);--fc:light-dark(#f4ece2,#2a2219);--line:light-dark(#9aa9ad,#56666c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px);border-bottom:1px solid var(--rule)}
+.in{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.wide{max-width:980px}
+h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,6vw,48px)}h2{font-size:30px}
+h3{font-size:17px;margin:8px 0 0}
+p{margin:0}.mute{color:var(--mute)}.tip{font-size:14px;color:var(--mute)}
+a{color:var(--acc);overflow-wrap:anywhere}
+figure{margin:0;display:flex;flex-direction:column;gap:8px}
+figure img{width:100%;height:auto;border-radius:10px;background:#fff;align-self:center}
+figcaption{font-size:14px;color:var(--mute)}
+.figs{display:flex;gap:14px;flex-wrap:wrap}
+.fig1{flex:1 1 200px;border-left:3px solid var(--acc);padding:4px 0 4px 14px}
+.fig1 b{display:block;font:400 clamp(26px,4vw,34px)/1.1 "Libre Caslon Text",Georgia,serif;color:var(--acc);white-space:nowrap}
+.fig1 span{font-size:14px;color:var(--mute)}
+.map{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.opt{min-height:44px;padding:8px 14px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);font:15px Inter,sans-serif;cursor:pointer}
+.opt[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.opt:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.chart{position:relative;height:clamp(260px,42vw,360px)}
+.chart svg{position:absolute;inset:0;width:100%;height:100%}
+.chart text{font:12.5px Inter,sans-serif;fill:var(--mute)}
+.chart .lb{font:600 13px Inter,sans-serif;fill:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{font-weight:600;font-size:14px;color:var(--mute)}
+code{font-family:ui-monospace,monospace;font-size:.88em;background:var(--soft);padding:.05em .35em;border-radius:4px;white-space:nowrap}
+.labs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.lab{border:1px solid var(--rule);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.lab .n{color:var(--acc);font-size:14px;font-weight:600}
+.lab h3{margin:0;font:400 21px/1.15 "Libre Caslon Text",Georgia,serif}
+.lab p{font-size:15px}
+.lab .out{margin-top:auto;background:var(--soft);border-radius:8px;padding:8px 10px;font-size:14px}
+.note{background:var(--soft);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+@media(max-width:760px){.labs{grid-template-columns:1fr}}
+.tl{gap:6px;margin-top:8px}
+.tl-top{position:relative;height:42px}
+.tl-m{position:absolute;bottom:0;transform:translateX(-50%);font:600 14px Inter,sans-serif;white-space:nowrap;padding-bottom:6px;border-bottom:2px solid var(--acc)}
+.tl-m.end{left:auto;right:0;transform:none;color:var(--red);border-color:var(--red)}
+.tl-bar{display:flex;height:14px;border-radius:7px;overflow:hidden}
+.tl-bar .obs{flex:8;background:var(--acc)}
+.tl-bar .fc{flex:7;background:repeating-linear-gradient(90deg,var(--line) 0 8px,transparent 8px 14px);border:1px solid var(--line);border-left:0;border-radius:0 7px 7px 0}
+.tl-days{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));font-size:12.5px;color:var(--mute);text-align:center}
+.tl-bot{display:flex;font-size:14px;color:var(--mute)}.tl-bot span{flex:none;padding-right:8px}.tl-bot span+span{flex:1}.tl-bot b{display:block;color:var(--ink)}
+.vk{display:grid;grid-template-columns:repeat(3,auto) 32px repeat(3,auto) 32px auto;justify-content:start;align-items:center;column-gap:8px;row-gap:6px;color:var(--mute);font-size:13px}
+.vk .h{text-align:center;font:17px "Libre Caslon Text",Georgia,serif;color:var(--ink)}
+.vk .h.a{color:var(--acc)}
+.vk .st{text-align:center;color:var(--acc);font-size:15px;font-weight:600}
+@media(max-width:400px){.vk{column-gap:5px}}
+.vk .v{display:flex;flex-direction:column;gap:3px;justify-self:center}
+.vk .v i{display:block;width:20px;height:20px;border-radius:4px}
+.vk .m i{background:var(--acc)}
+.vk .p i{background:var(--fc);border:1.5px dashed var(--line)}
+.vk .y i{border:2px solid var(--acc)}
+.vk .y i.r{background:var(--red);border-color:var(--red)}
+.vk .d{text-align:center;color:var(--ink);font-size:18px}
+.vk .ar{text-align:center;color:var(--acc);font-size:20px}
+.vk .b{text-align:center;border-top:2px solid var(--line);padding-top:4px;white-space:nowrap}
+.vk .b.a{border-color:var(--acc);color:var(--acc)}
+.vk .b.y{border-color:var(--red);color:var(--red)}
+.proc{list-style:none;margin:0;padding:0;display:flex;align-items:stretch;gap:6px}
+.proc li{flex:1 1 0;background:var(--soft);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:2px}
+.proc b{font-size:15px}.proc li span{font-size:13px;color:var(--mute);line-height:1.35}
+.pa{align-self:center;color:var(--acc);font-size:16px}
+@media(max-width:640px){.proc{flex-direction:column}.pa{transform:rotate(90deg);align-self:flex-start;margin-left:14px;line-height:1}.tl-m{font-size:13px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<section class="band"><div class="in wide">
+  <h1>Lab 0 : le problème</h1>
+  <p>En thérapie cellulaire et génique, un lot est le traitement d'un patient. Pour un CAR-T, on prélève ses lymphocytes, on y transfère un gène, on les multiplie, puis on les réinjecte. Le lot est contrôlé tout au long du procédé.</p>
+  <figure>
+    <img src="car-t-process.png" alt="Procédé CAR-T : prélèvement sanguin du patient, isolement des PBMC, activation, transfert de gène, expansion en bioréacteur, formulation, produit final réinjecté" width="1400" height="835">
+    <figcaption>Procédé CAR-T, du prélèvement à la réinjection.</figcaption>
+  </figure>
+  <div class="figs">
+    <div class="fig1"><b>100–500 k€</b><span>par dose de CAR-T</span></div>
+    <div class="fig1"><b>3–5 semaines</b><span>de fabrication</span></div>
+    <div class="fig1"><b>1 lot = 1 patient</b><span>un lot perdu retarde son traitement</span></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Le verdict arrive à la fin</h2>
+  <p>Un lot = un vecteur de CPP par jour. Les CQA ne tombent qu'au jour 14&nbsp;: une seule valeur hors spécifications et le lot est perdu.</p>
+  <figure class="vfig" aria-label="Un lot vu comme 15 vecteurs de CPP : x0 à x7 mesurés, x̂8 à x̂14 prédits, puis le vecteur des CQA ŷ, dont une valeur hors spécifications">
+    <div class="vk" id="vec">
+<span class="h"><i>x</i><sub>0</sub></span><span></span><span class="h"><i>x</i><sub>7</sub></span><span class="st">①</span><span class="h a"><i>x̂</i><sub>8</sub></span><span></span><span class="h a"><i>x̂</i><sub>14</sub></span><span class="st">②</span><span class="h"><i>ŷ</i></span>
+<span class="v m"><i></i><i></i><i></i><i></i></span><span class="d">⋯</span><span class="v m"><i></i><i></i><i></i><i></i></span><span class="ar">→</span><span class="v p"><i></i><i></i><i></i><i></i></span><span class="d">⋯</span><span class="v p"><i></i><i></i><i></i><i></i></span><span class="ar">→</span><span class="v y"><i></i><i class="r"></i><i></i></span>
+<span class="b" style="grid-column:1/4">mesurés, j0–7</span><span></span><span class="b a" style="grid-column:5/8">prédits, j8–14</span><span></span><span class="b y">CQA, j14</span>
+    </div>
+  </figure>
+  <p><b>Modèle à double étage, dès le jour 8&nbsp;:</b><br>① séries temporelles&nbsp;: prolonge les CPP jusqu'au jour 14<br>② régression&nbsp;: en déduit les CQA, donc le verdict</p>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Données : CHO fed-batch in silico</h2>
+  <p>Culture de cellules CHO en fed-batch, simulée avec bruit de mesure. Structure identique à un lot de thérapie cellulaire&nbsp;: CPP quotidiens, CQA en fin de lot.</p>
+  <ul class="map">
+    <li>6 sites (A–F)</li>
+    <li>15 jours par lot (j0–j14), une mesure par jour</li>
+    <li>20 lots d'entraînement par site, lots de test séparés</li>
+  </ul>
+  <h3>Densité de cellules viables, 8 lots par site</h3>
+  <div class="row" id="site" role="group" aria-label="Site affiché"></div>
+  <div class="chart" id="chart" role="img" aria-label="Densité de cellules viables de 8 lots d'entraînement, jour 0 à 14 ; la zone des jours 8 à 14 est à prévoir"><svg id="svg"></svg></div>
+  <p class="tip" id="cap"></p>
+  <h3>Variables</h3>
+  <table class="stack">
+    <thead><tr><th>Classe</th><th>Rôle</th><th>Colonnes du fichier</th></tr></thead>
+    <tbody>
+      <tr><td>X</td><td>État du procédé, mesuré chaque jour</td><td><code>VCD</code> cellules viables, <code>Glc</code> glucose, <code>Gln</code> glutamine, <code>Amm</code> ammonium, <code>Lac</code> lactate, <code>DCD</code> <code>Lysed</code> cellules mortes et lysées, <code>Titer</code> produit</td></tr>
+      <tr><td>W, F</td><td>Pilotage, planifié à l'avance</td><td><code>temp</code>, <code>pH</code>, ajouts de nutriments <code>BolusFeed_Glc</code>, <code>BolusFeed_Gln</code></td></tr>
+      <tr><td>Z</td><td>Conditions de culture</td><td><code>Stir</code> agitation, <code>DO</code> oxygène dissous</td></tr>
+      <tr><td>Y</td><td>Attributs qualité, mesurés en fin de lot</td><td><code>Aggr</code> agrégats, <code>HCP</code> protéines de la cellule hôte, <code>LMW</code> fragments, <code>C_A</code> <code>C_B</code> <code>C_N</code> variants de charge</td></tr>
+    </tbody>
+  </table>
+  <p class="tip">Les sites C et D ne suivent pas le même procédé que les autres.</p>
+</div></section>
+
+
+<section class="band"><div class="in">
+  <p class="tip">Source des données CHO&nbsp;: Helleckes, Wirnsperger, Polak, Guillén-Gosálbez, Butté &amp; von Stosch (2024), <i>Novel calibration design improves knowledge transfer across products for the characterization of pharmaceutical bioprocesses</i>, Biotechnology Journal 19(7), 2400080. Données&nbsp;: <a href="https://zenodo.org/records/10630629">https://zenodo.org/records/10630629</a></p>
+  <p>Ensuite&nbsp;: le Lab 1, <a href="lab1.html">https://manjahdani.github.io/fedsov-lab/lab1.html</a></p>
+</div></section>
+
+<script>
+{
+const D={
+  A:{name:"Site A",vcd:[
+    [0.5,1.5,3.4,5.5,9.0,14.7,19.7,24.4,27.0,30.1,32.3,34.6,31.9,29.5,27.4],
+    [1.1,2.2,3.9,5.8,8.2,10.0,11.5,12.0,13.3,13.5,11.9,10.0,6.7,2.5,1.0],
+    [1.9,5.0,6.3,6.2,11.6,18.1,23.1,28.4,34.7,38.3,42.7,46.5,49.8,53.3,53.8],
+    [1.8,3.1,4.8,7.0,9.1,11.5,13.9,15.0,15.5,14.6,11.6,9.4,8.1,7.0,6.0],
+    [1.1,3.4,5.3,10.8,16.4,22.0,27.9,32.3,35.9,38.8,44.0,44.9,46.3,44.5,43.5],
+    [0.7,1.3,2.1,3.0,4.3,5.2,6.4,7.6,8.6,7.9,5.7,3.4,1.4,0.6,0.2],
+    [1.3,4.2,9.2,14.9,21.1,26.2,28.8,31.3,35.5,36.6,39.7,41.2,42.2,39.7,38.4],
+    [1.5,2.6,4.3,6.2,7.9,9.2,10.0,10.0,9.0,6.3,3.6,1.2,0.2,0.0,0]]},
+  B:{name:"Site B",vcd:[[0.5,1.3,3.0,6.3,9.9,15.3,21.8,27.5,31.3,35.0,36.7,35.8,32.0,30.7,31.1],[0.8,2.0,4.0,7.1,11.0,15.7,21.3,28.6,37.1,41.2,45.3,46.9,48.0,47.6,47.6],[0.7,1.4,2.6,4.3,6.4,8.3,9.0,9.1,8.5,6.8,4.3,1.9,0.8,0.4,0.2],[2.0,4.2,7.6,10.7,15.0,19.3,21.7,25.0,27.1,29.0,29.6,28.4,28.5,28.5,25.8],[1.2,3.0,5.2,5.2,9.6,15.7,21.0,24.8,30.6,34.2,33.6,33.9,34.7,34.1,33.3],[0.9,2.5,5.5,9.6,14.3,20.1,25.4,29.9,32.7,33.9,36.2,35.5,33.0,30.8,31.0],[0.5,1.3,3.0,5.8,9.5,13.7,20.0,25.8,33.1,39.1,42.8,43.0,42.6,42.2,40.8],[1.7,4.7,6.1,11.9,19.9,25.9,30.5,35.1,37.7,43.6,47.7,45.7,45.1,46.6,45.0]]},
+  C:{name:"Site C",vcd:[
+    [1.7,2.3,2.9,3.6,4.5,5.1,6.0,6.5,6.5,8.1,8.2,8.2,7.0,6.6,5.6],
+    [1.1,1.3,1.5,1.8,1.9,2.2,2.5,2.8,3.0,3.0,3.9,4.8,7.0,9.2,11.2],
+    [0.7,2.0,4.0,4.0,4.7,5.3,5.8,6.4,6.9,7.6,8.1,8.4,8.2,7.7,7.5],
+    [1.2,3.0,4.0,4.4,5.0,5.3,5.8,6.1,6.9,6.9,7.1,7.5,7.7,7.5,7.5],
+    [0.3,0.4,0.7,0.9,1.3,1.9,2.5,3.1,3.8,4.7,5.4,6.0,6.8,7.1,6.8],
+    [1.8,3.1,3.9,5.9,8.1,9.0,10.0,10.6,11.7,12.2,12.3,11.3,10.3,10.1,8.8],
+    [1.0,1.2,1.4,1.7,2.0,2.2,2.3,2.6,3.1,3.7,4.2,4.5,4.1,4.0,3.6],
+    [1.9,2.8,3.9,4.9,6.2,7.2,8.1,8.7,8.9,8.6,7.6,7.2,6.4,5.8,5.3]]},
+  D:{name:"Site D",vcd:[[0.6,1.2,2.3,4.2,6.4,7.5,8.8,10.0,10.9,11.4,12.5,12.8,12.4,11.6,11.3],[1.4,3.1,5.9,7.6,9.3,10.4,11.4,12.8,13.4,13.5,13.9,14.1,13.5,12.9,11.9],[1.0,1.6,2.8,4.1,5.9,7.6,9.5,10.4,11.6,11.6,10.9,9.7,8.5,7.5,5.9],[1.5,2.0,3.0,3.7,4.9,6.0,7.1,7.7,9.4,10.6,10.8,9.9,9.2,8.2,7.2],[1.3,2.1,3.4,4.9,5.4,5.8,6.6,7.1,7.6,7.9,8.4,7.7,8.0,7.4,7.2],[0.4,0.6,1.0,1.5,2.4,3.3,4.6,5.7,7.0,8.1,8.7,8.5,7.7,7.2,6.6],[1.9,3.5,4.9,5.3,5.8,6.2,6.8,6.9,7.1,7.1,7.9,8.0,7.5,7.4,7.3],[0.2,0.4,0.5,0.7,1.1,1.6,2.0,2.5,3.1,3.7,4.1,4.3,5.1,5.7,6.8]]},
+  E:{name:"Site E",vcd:[[1.5,4.1,9.2,16.6,25.0,31.0,35.1,41.7,47.7,51.0,58.1,55.9,56.5,55.0,56.8],[1.2,2.5,4.4,7.2,11.5,15.6,19.8,25.4,30.6,32.4,35.5,35.1,33.3,30.4,29.0],[1.1,2.1,3.8,5.7,7.9,10.4,11.2,11.1,10.0,7.4,5.0,2.4,0.6,0.1,0.0],[1.9,3.9,6.6,10.6,14.9,19.8,25.9,31.5,35.1,37.3,37.6,41.1,43.3,41.7,39.3],[1.0,1.9,3.6,6.0,8.8,13.0,18.3,24.2,28.3,29.9,31.7,34.0,32.8,33.4,32.2],[0.4,0.8,1.4,2.4,3.4,4.5,5.0,4.6,3.1,1.3,0.3,0.1,0.0,0,0.0],[1.6,4.4,6.1,5.8,11.2,17.9,22.4,27.4,31.4,36.7,40.4,42.8,40.3,37.8,36.2],[1.8,5.0,5.6,11.1,16.8,21.4,25.6,30.0,34.4,36.8,42.3,43.3,45.3,41.5,42.4]]},
+  F:{name:"Site F",vcd:[[0.5,1.1,2.6,4.9,8.4,12.4,17.2,23.0,29.9,35.8,38.6,35.8,33.3,31.8,31.5],[1.3,2.7,5.1,8.1,11.5,14.7,17.9,20.6,22.6,23.8,24.1,26.0,27.1,24.7,21.3],[1.8,2.9,4.7,6.5,8.5,10.4,11.9,12.5,12.6,12.4,10.4,8.9,7.4,6.4,5.9],[0.5,0.9,1.3,1.8,2.6,3.6,4.4,4.7,4.7,3.9,2.3,0.9,0.2,0.1,0.0],[0.9,2.3,4.5,4.5,8.4,13.3,19.4,23.2,25.9,28.5,30.2,29.2,28.7,27.6,27.1],[0.7,1.4,2.5,4.1,6.0,7.7,9.1,9.1,8.3,5.1,2.3,0.7,0.1,0.0,0],[1.9,2.8,3.8,4.6,6.1,7.9,8.9,10.7,9.7,8.4,5.9,3.4,1.3,0.4,0.1],[1.9,4.8,5.8,11.6,17.8,24.4,29.6,35.2,39.5,42.2,46.6,46.4,44.3,42.8,43.7]]}
+};
+const CUT=8,YMAX=60;
+let cur="A";
+const svg=document.getElementById("svg"),box=document.getElementById("chart");
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function draw(){
+  const W=box.clientWidth,H=box.clientHeight,small=W<520;
+  const L=small?30:44,R=small?8:16,T=26,B=36,pw=W-L-R,ph=H-T-B;
+  const x=d=>L+d/14*pw,y=v=>T+ph-v/YMAX*ph;
+  let s=`<rect x="${x(CUT-0.5)}" y="${T}" width="${x(14)-x(CUT-0.5)+R/2}" height="${ph}" fill="${css("--fc")}"/>`;
+  for(const v of [0,20,40,60])s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${css("--rule")}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+  for(const d of (small?[0,7,14]:[0,2,4,6,8,10,12,14]))s+=`<text x="${x(d)}" y="${H-B+18}" text-anchor="middle">${d}</text>`;
+  s+=`<text x="${L+pw/2}" y="${H-4}" text-anchor="middle">jour</text>`;
+  s+=`<text x="${L}" y="${T-10}">cellules viables (millions / mL)</text>`;
+  s+=`<text class="lb" x="${x(CUT-0.5)+8}" y="${T+18}">à prévoir</text>`;
+  s+=`<text class="lb" x="${x(0)+6}" y="${T+18}">observé</text>`;
+  for(const t of D[cur].vcd){
+    const p=(a,b)=>t.slice(a,b+1).map((v,i)=>`${x(a+i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+    s+=`<polyline points="${p(0,CUT-1)}" fill="none" stroke="${css("--acc")}" stroke-width="2"/>`;
+    s+=`<polyline points="${p(CUT-1,14)}" fill="none" stroke="${css("--line")}" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+  }
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.innerHTML=s;
+}
+function buttons(){
+  const el=document.getElementById("site");
+  el.innerHTML=Object.keys(D).map(k=>`<button type="button" class="opt" data-k="${k}" aria-pressed="${k===cur}">${D[k].name}</button>`).join("");
+  document.getElementById("cap").textContent=`${D[cur].name}, 8 de ses 20 lots d'entraînement. Trait plein : j0–${CUT-1} observés. Pointillés : j${CUT}–14, horizon de prévision.`;
+}
+document.getElementById("site").addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b)return;cur=b.dataset.k;buttons();draw()});
+buttons();
+const ro=new ResizeObserver(draw);ro.observe(box);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",draw);
+new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+}
+</script>
+</body>
+</html>
