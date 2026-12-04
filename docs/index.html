@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atelier A6K : installation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Mono&display=swap" rel="stylesheet">
+<style>
+/* VOICE: plain, colleague-to-colleague.
+   IDEA: the form's questions as a decision tree; each answer adds or removes installation steps.
+   PICTURE: the tree itself, a vertical trunk with one question per node and the answers branching off, each labelled with what it leads to.
+   COLOUR and TYPE: the workshop's look, white, ink, teal #14B8A6; Noto Sans.
+   LAYOUT: short intro, the tree, then "votre installation" built from the answers. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1416);--ink:light-dark(#0f1a1e,#e6eef0);--mute:light-dark(#56666c,#9db0b5);--line:light-dark(#d5e0e3,#2a3b41);--teal:#14B8A6;--tealink:light-dark(#0b7d71,#5ee0d2);--tint:light-dark(#e6f7f5,#123331);--code:light-dark(#f3f7f8,#152126);--warn:light-dark(#fff6d6,#3a3214)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:880px;margin:0 auto;padding:clamp(24px,4vw,56px) max(5vw,16px) 80px}
+h1{font-size:clamp(30px,5vw,40px);line-height:1.1;margin:0 0 12px;text-wrap:balance}
+h2{font-size:24px;line-height:1.25;margin:44px 0 12px}
+p{max-width:70ch}.lead{font-size:17px}.who{font-size:14px;color:var(--tealink);font-weight:600;margin:0 0 6px}
+.tree{list-style:none;margin:0;padding:0;position:relative}
+.tree::before{content:"";position:absolute;left:17px;top:18px;bottom:18px;width:2px;background:var(--line)}
+.node{position:relative;padding:0 0 26px 52px}
+.node .dot{position:absolute;left:4px;top:2px;width:28px;height:28px;border-radius:50%;background:var(--bg);border:2px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:14px;color:var(--mute)}
+.node.done .dot{background:var(--teal);border-color:var(--teal);color:#fff}
+.node.wait{opacity:.45}
+.q{font-weight:700;font-size:18px;line-height:1.35;margin:0 0 2px}
+.help{font-size:14px;color:var(--mute);margin:0 0 10px}
+.ans{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;position:relative}
+.ans button{font:inherit;text-align:left;min-height:44px;padding:10px 12px;border-radius:8px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;position:relative}
+.ans button b{display:block;font-size:15px}
+.ans button span{display:block;font-size:13px;color:var(--tealink);margin-top:2px}
+.ans button[aria-pressed=true]{border-color:var(--teal);background:var(--tint)}
+.ans button:disabled{cursor:not-allowed;opacity:.45}
+.ans button:disabled span{color:var(--mute)}
+button:focus-visible{outline:3px solid var(--tealink);outline-offset:2px}
+.leaf{border:2px solid var(--teal);border-radius:10px;padding:14px 16px;background:var(--tint)}
+.leaf ol{margin:6px 0 0;padding-left:22px}.leaf li{margin:2px 0}
+.leaf .empty{color:var(--mute);margin:0}
+.send{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border-radius:22px;border:0;background:var(--teal);color:#fff;font:700 16px "Noto Sans",sans-serif;cursor:pointer}.send:hover{filter:brightness(.93)}.send:disabled{opacity:.6;cursor:wait}
+#send-status{margin-left:10px;font-weight:600}#send-status.ok{color:var(--tealink)}#send-status.err{color:light-dark(#b42318,#ff8a80)}
+.reset{font:600 14px "Noto Sans",sans-serif;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;margin-top:10px}
+#steps{position:relative}
+#steps::before{content:"";position:absolute;left:17px;top:-20px;height:22px;width:2px;background:var(--line)}
+.step{position:relative;padding:0 0 30px 52px}
+.step::before{content:"";position:absolute;left:17px;top:0;bottom:0;width:2px;background:var(--line)}
+.step[data-s=check]{padding-bottom:0}.step[data-s=check]::before{display:none}
+.step h3{font-size:19px;line-height:1.35;margin:0 0 6px}
+.step h3 .n{position:absolute;left:4px;top:0;width:28px;height:28px;border-radius:50%;background:var(--teal);color:#fff;font-size:14px;display:grid;place-items:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.box{position:relative;margin:10px 0 14px}
+pre{margin:0;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px 16px;padding-right:92px;overflow-x:auto;font:14px/1.5 "Noto Sans Mono",ui-monospace,monospace}
+.box.long pre{max-height:300px}
+.copy{position:absolute;top:6px;right:6px;font:600 13px "Noto Sans",sans-serif;min-height:36px;padding:0 12px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+a{overflow-wrap:anywhere}
+code{font-family:"Noto Sans Mono",ui-monospace,monospace;font-size:.92em;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--mute)}
+.note{background:var(--warn);border-radius:8px;padding:10px 14px;font-size:15px;margin:14px 0}
+.f{max-width:none}.f .help{display:block;margin:0 0 6px}.ck label{display:flex;gap:10px;align-items:center;font-weight:600;min-height:44px;cursor:pointer}.f.ck input{width:20px;height:20px;accent-color:var(--teal);flex:none}.f label{display:block;font-weight:600;margin-bottom:4px}.f input,.f textarea{width:100%;font:16px "Noto Sans",sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}.f textarea{min-height:110px;font:14px/1.5 "Noto Sans Mono",ui-monospace,monospace}
+.ph{border:1px dashed var(--tealink);border-radius:4px;padding:0 6px;color:var(--tealink)}
+.fb{margin:10px 0 0;padding:8px 12px;border-radius:8px;background:var(--tint);font-size:15px}
+[hidden]{display:none!important}
+@media(max-width:600px){.node{padding-left:44px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<main>
+<p class="who">Atelier A6K · lundi 7 décembre 2026</p>
+<h1>Préparer l'atelier</h1>
+<h2>Votre venue</h2>
+<section class="confirm">
+<p class="q">Venez-vous à l'atelier le lundi 7 décembre ?</p>
+<div class="ans" id="come"><button type="button" data-v="oui" aria-pressed="false"><b>Oui</b></button><button type="button" data-v="non" aria-pressed="false"><b>Non</b></button></div>
+<div id="who" hidden>
+<p style="margin-top:18px">Complétez ces cases, puis cliquez sur « Envoyer », avant samedi 18 h. Vos réponses nous parviennent par e-mail, via le service FormSubmit.</p>
+<p class="f"><label for="f-first">Prénom</label><input type="text" id="f-first" autocomplete="off"></p>
+<p class="f"><label for="f-org">Organisation</label><input type="text" id="f-org" autocomplete="off"></p>
+<p class="f"><label for="f-wish">Votre message (facultatif)</label><span class="help">Ce que vous attendez de l'atelier, ce que vous aimeriez que nous partagions ou préparions, une difficulté d'installation…</span><textarea id="f-wish"></textarea></p>
+<p><button type="button" class="send" id="send">Envoyer</button> <span id="send-status" role="status"></span></p>
+<div id="fallback" hidden>
+<p>Si l'envoi ne fonctionne pas, envoyez ce texte à <a id="mailto" href="mailto:dani.manjah@uclouvain.be">dani.manjah@uclouvain.be</a> :</p>
+<div class="box long"><pre id="summary"></pre></div></div></div></section>
+
+<div id="prep" hidden>
+<h2>Préparer votre ordinateur</h2>
+<p class="lead">Un ordinateur est requis. Nous avons conçu l'atelier pour qu'il s'adapte à vos ressources, à vos ambitions et à votre niveau : vous pourrez aller d'un exemple introductif à des configurations avancées, plus réalistes. Répondez aux questions ci-dessous : elles donnent votre installation.</p>
+<ol class="tree" id="tree">
+<li class="node" data-q="os"><span class="dot">2</span>
+<p class="q">Votre système</p>
+<div class="ans">
+<button type="button" data-v="linux"><b>Linux</b></button>
+<button type="button" data-v="windows"><b>Windows</b></button>
+</div></li>
+<li class="node" data-q="wsl" hidden><span class="dot"></span>
+<p class="q">Avez-vous déjà WSL 2 ?</p>
+<p class="help">WSL 2 fait tourner Linux dans Windows. Dans PowerShell, tapez <code>wsl -l -v</code> : si une ligne affiche la version 2, c'est oui.</p>
+<div class="ans">
+<button type="button" data-v="oui"><b>Oui</b></button>
+<button type="button" data-v="non"><b>Non, mais je peux l'installer</b><span>seulement nécessaire pour vLLM ou Docker</span></button>
+<button type="button" data-v="refus"><b>Non, et je ne veux pas l'installer</b><span>→ Ollama, séries temporelles, sites simulés, sans Docker</span></button>
+</div></li>
+<li class="node" data-q="gpu"><span class="dot">3</span>
+<p class="q">Avez-vous accès à une carte graphique NVIDIA ?</p>
+<p class="help">Sur votre laptop ou sur une autre machine (serveur de votre organisation, cloud). Sur cette machine, tapez <code>nvidia-smi</code> dans un terminal : si un tableau s'affiche, c'est oui. Le jour de l'atelier, un formulaire vous aidera à déterminer quel modèle votre machine peut faire tourner.</p>
+<div class="ans">
+<button type="button" data-v="oui"><b>Oui</b></button>
+<button type="button" data-v="non"><b>Non</b><span>→ séries temporelles, Ollama</span></button>
+</div>
+<p class="fb" id="fb-gpu" hidden>Sans carte NVIDIA : séries temporelles et Ollama. Les images demandent une carte NVIDIA.</p></li>
+<li class="node" data-q="model"><span class="dot">4</span>
+<p class="q">Choix du moteur d'inférence</p>
+<p class="help">L'atelier est agnostique au framework d'inférence. vLLM offre de hautes performances en production, tandis qu'Ollama est facile à prendre en main.</p>
+<div class="ans">
+<button type="button" data-v="light"><b>Ollama</b></button>
+<button type="button" data-v="big"><b>vLLM</b><span>demande Linux et une carte NVIDIA<span data-only="needwsl"> ; sur ce laptop, WSL 2 à installer d'abord</span></span></button>
+</div></li>
+<li class="node" data-q="track"><span class="dot">1</span>
+<p class="q">Vous voulez travailler sur</p>
+<div class="ans">
+<button type="button" data-v="ts"><b>des séries temporelles</b><span>lots de bioproduction (CHO), prévision</span></button>
+<button type="button" data-v="img"><b>des images</b><span>caméras fixes (WALT), détection de véhicules. Minimum : une carte graphique NVIDIA avec 2 Go de mémoire.</span></button>
+</div>
+<p class="fb" id="fb-track" hidden></p></li>
+<li class="node" data-q="silo"><span class="dot">5</span>
+<p class="q">Comment voulez-vous créer les silos de données ?</p>
+<p class="help" data-only="needwsl">Sans WSL 2, des silos réalistes avec Docker demandent de l'installer d'abord (environ 15 minutes et un redémarrage).</p>
+<div class="ans">
+<button type="button" data-v="sim"><b>Simulés avec Flower</b><span>tous les sites tournent dans un seul programme sur votre ordinateur. Rien d'autre à installer que Flower.</span></button>
+<button type="button" data-v="docker"><b>Réalistes avec Docker</b><span>un conteneur par site, comme en production. Plus long à installer.<span data-only="needwsl"> → WSL 2 à installer d'abord</span></span></button>
+</div></li>
+<li class="node" data-q="end"><span class="dot">✓</span>
+<div class="leaf" id="leaf"><p class="empty">Répondez aux questions pour voir votre installation.</p></div>
+<button type="button" class="reset" id="reset">Recommencer</button>
+</li>
+</ol>
+
+<div id="steps" hidden>
+<h2 class="sr">Votre installation</h2>
+
+<section class="step" data-s="wsl"><h3><span class="n"></span>WSL 2</h3>
+<p>Ouvrez PowerShell en tant qu'administrateur, lancez la commande, puis redémarrez et ouvrez « Ubuntu » :</p>
+<div class="box"><pre>wsl --install -d Ubuntu-24.04</pre></div>
+<p data-only="big">Les commandes de vLLM se lancent ensuite dans cette fenêtre Ubuntu. Si vLLM tourne sur une autre machine et que vous n'utilisez pas Docker, vous pouvez passer cette étape.</p></section>
+
+<section class="step" data-s="env"><h3><span class="n"></span>Le dépôt GitHub, Python et Flower</h3>
+<p>uv installe Python et les bibliothèques sans droits administrateur :</p>
+<div class="box" data-os="windows"><pre>powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"</pre></div>
+<div class="box" data-os="linux"><pre>curl -LsSf https://astral.sh/uv/install.sh | sh</pre></div>
+<p>Rouvrez le terminal, récupérez le dépôt de l'atelier et installez son environnement. Comptez 1 à 6 Go à télécharger, presque entièrement pour PyTorch :</p>
+<div class="box"><pre>git clone https://github.com/manjahdani/fedsov-lab.git
+cd fedsov-lab
+uv venv --python 3.12
+uv pip install --python .venv "flwr[simulation]==1.45.0" chronos-forecasting==2.3.2 peft scikit-learn --torch-backend=auto</pre></div>
+<p data-only="img">Pour les images, ajoutez :</p>
+<div class="box" data-only="img"><pre>uv pip install --python .venv torchvision torchmetrics pycocotools --torch-backend=auto</pre></div>
+<p>Sans <code>git</code> : téléchargez le dépôt en ZIP (<a href="https://github.com/manjahdani/fedsov-lab/archive/refs/heads/main.zip">https://github.com/manjahdani/fedsov-lab/archive/refs/heads/main.zip</a>), décompressez-le, ouvrez le terminal dans ce dossier et lancez les deux dernières commandes.</p></section>
+
+<section class="step" data-s="ollama"><h3><span class="n"></span>Ollama</h3>
+<p data-os="windows">Installez Ollama depuis <a href="https://ollama.com/download">https://ollama.com/download</a>, puis :</p>
+<div class="box" data-os="linux"><pre>curl -fsSL https://ollama.com/install.sh | sh</pre></div>
+<div class="box"><pre>ollama pull ministral-3:8b
+ollama run ministral-3:8b "Bonjour, qui es-tu ?"</pre></div>
+<p>Le modèle fait 6 Go.</p></section>
+
+<section class="step" data-s="vllm"><h3><span class="n"></span>vLLM</h3>
+<p>Sur la machine qui fera tourner vLLM : Linux avec une carte NVIDIA<span data-os="windows"> (sur ce laptop, la fenêtre Ubuntu de WSL 2)</span>. Si uv n'y est pas encore installé, installez-le et rouvrez le terminal :</p>
+<div class="box"><pre>curl -LsSf https://astral.sh/uv/install.sh | sh</pre></div>
+<p>Puis :</p>
+<div class="box"><pre>mkdir -p ~/vllm
+cd ~/vllm
+uv venv vllm-env --python 3.12
+uv pip install --python vllm-env "vllm==0.34.0" --torch-backend=auto
+vllm-env/bin/vllm serve mistralai/Ministral-3-3B-Instruct-2512 --tokenizer_mode mistral --config_format mistral --load_format mistral --max-model-len 16384 --port 8000</pre></div>
+<p>Laissez ce terminal ouvert. Si la carte a 20 Go ou plus, vous pouvez prendre <code>8B</code> au lieu de <code>3B</code>.</p>
+<p>Si vLLM tourne sur une autre machine que votre laptop, ajoutez <code>--host 0.0.0.0 --api-key MOT_DE_PASSE</code> à la dernière commande, puis vérifiez depuis votre laptop :</p>
+<div class="box"><pre>curl -H "Authorization: Bearer MOT_DE_PASSE" http://ADRESSE_DE_LA_MACHINE:8000/v1/models</pre></div></section>
+
+<section class="step" data-s="docker"><h3><span class="n"></span>Docker</h3>
+<p data-os="windows">Installez Docker Desktop (<a href="https://docs.docker.com/desktop/setup/install/windows-install/">https://docs.docker.com/desktop/setup/install/windows-install/</a> ; droits administrateur, moteur WSL 2), puis activez Ubuntu dans Settings › Resources › WSL integration.</p>
+<p data-os="linux">Installez Docker Engine (<a href="https://docs.docker.com/engine/install/">https://docs.docker.com/engine/install/</a>), lancez <code>sudo usermod -aG docker $USER</code> et reconnectez-vous.</p>
+<p>Ensuite :</p>
+<div class="box"><pre>docker run --rm hello-world
+docker pull flwr/superlink:1.45.0
+docker pull flwr/supernode:1.45.0</pre></div>
+<p data-only="gpu">Pour utiliser votre carte NVIDIA dans les conteneurs : NVIDIA Container Toolkit, <a href="https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html">https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html</a></p></section>
+
+<section class="step" data-s="check"><h3><span class="n"></span>Vérification</h3>
+<p>Copiez ce script dans <code>fedsov-lab/verifier.py</code>, puis lancez-le<span data-only="light"> pendant qu'Ollama tourne</span><span data-only="big"> pendant que vLLM tourne</span>. Il télécharge aussi le modèle de prévision (0,5 Go).</p>
+<div class="box long"><pre id="verifier">"""Vérification avant l'atelier A6K du 7 décembre. Affiche ce qui est prêt ; copiez tout le résultat."""
+import json, platform, shutil, subprocess, sys, urllib.request
+from importlib.metadata import version, PackageNotFoundError
+
+
+def line(name, value):
+    print(f"{name:&lt;22} {value}")
+
+
+def run(cmd, timeout=20):
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+        return r.returncode, (r.stdout + r.stderr).strip()
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return 1, str(e)
+
+
+def get(url):
+    try:
+        return json.load(urllib.request.urlopen(url, timeout=3))
+    except Exception:
+        return None
+
+
+line("systeme", f"{platform.system()} {platform.release()} {platform.machine()}")
+line("python", sys.version.split()[0])
+line("disque libre", f"{shutil.disk_usage('.').free / 1e9:.0f} Go")
+
+for pkg in ("flwr", "chronos-forecasting", "torch"):
+    try:
+        line(pkg, version(pkg))
+    except PackageNotFoundError:
+        line(pkg, "ABSENT")
+
+try:
+    import torch
+    if torch.cuda.is_available():
+        p = torch.cuda.get_device_properties(0)
+        line("calcul", f"GPU {p.name}, {p.total_memory / 2**30:.0f} Go")
+    elif getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
+        line("calcul", "GPU Apple (mps)")
+    else:
+        line("calcul", "processeur")
+except Exception as e:
+    line("calcul", f"ECHEC ({e.__class__.__name__})")
+
+try:
+    from chronos import Chronos2Pipeline
+    Chronos2Pipeline.from_pretrained("amazon/chronos-2", device_map="cpu")
+    line("modele chronos-2", "OK")
+except Exception as e:
+    line("modele chronos-2", f"ECHEC ({e.__class__.__name__})")
+
+# Assistant : Ollama (port 11434) ou vLLM (port 8000)
+tags = get("http://127.0.0.1:11434/api/tags")
+if tags is None:
+    line("assistant ollama", "ABSENT ou arrete")
+else:
+    names = [m["name"] for m in tags.get("models", [])]
+    line("assistant ollama", ", ".join(names) or "aucun modele telecharge")
+models = get("http://127.0.0.1:8000/v1/models")
+line("assistant vllm", models["data"][0]["id"] if models else "ABSENT ou arrete")
+
+# Docker
+if shutil.which("docker") is None:
+    line("docker", "ABSENT")
+else:
+    code, out = run(["docker", "version", "--format", "{{.Server.Version}}"])
+    line("docker", out if code == 0 else "ARRETE OU INACCESSIBLE")
+    if code == 0:
+        code, _ = run(["docker", "image", "inspect", "flwr/supernode:1.45.0"])
+        line("image flower", "OK" if code == 0 else "ABSENT")</pre></div>
+<div class="box" data-os="windows"><pre>.venv\Scripts\python verifier.py</pre></div>
+<div class="box" data-os="linux"><pre>.venv/bin/python verifier.py</pre></div>
+<p>Si une ligne affiche ABSENT ou ECHEC :</p>
+<table class="stack"><thead><tr><th>Vous voyez…</th><th>Que faire</th></tr></thead><tbody>
+<tr><td><code>flwr ABSENT</code></td><td>Relancez la dernière commande de l'étape « Le dépôt GitHub, Python et Flower », dans <code>fedsov-lab</code>.</td></tr>
+<tr><td><code>modele chronos-2 ECHEC</code></td><td>Le téléchargement a été bloqué (réseau ou proxy) : réessayez sur un autre réseau.</td></tr>
+<tr><td><code>assistant ollama ABSENT</code></td><td>Lancez Ollama (ou <code>ollama serve</code>), puis relancez.</td></tr>
+<tr><td><code>docker ARRETE</code></td><td>Lancez Docker Desktop, puis relancez.</td></tr>
+<tr><td><code>image flower ABSENT</code></td><td>Faites les <code>docker pull</code> de l'étape Docker.</td></tr>
+</tbody></table>
+</section>
+</div>
+</div>
+<p class="note" style="background:var(--tint)">Le code de l'atelier est sur GitHub : <a href="https://github.com/manjahdani/fedsov-lab">https://github.com/manjahdani/fedsov-lab</a>. Ajoutez-lui une étoile ★ pour suivre ses évolutions et améliorations.</p>
+</main>
+<script>
+{
+  const A = {};
+  let come = '';   // 'oui' | 'non', the first question of the page
+  const ALL = ['os', 'wsl', 'gpu', 'model', 'track', 'silo'];
+  const auto = new Set();
+  let order = ALL.filter(q => q !== 'wsl');
+  const nodes = Object.fromEntries([...document.querySelectorAll('.node[data-q]')].map(n => [n.dataset.q, n]));
+  const titles = { wsl: 'WSL 2 (Linux dans Windows)', env: 'Le dépôt GitHub, Python et Flower', ollama: 'Ollama', vllm: 'vLLM', docker: 'Docker et les images de Flower', check: 'La vérification' };
+  // Which answers are possible given earlier ones
+  const allowed = (q, v) => {
+    const refus = A.wsl === 'refus';
+    if (q === 'track' && v === 'img') return !refus;
+    if (q === 'model' && v === 'big') return !refus;
+    if (q === 'silo' && v === 'docker') return !refus;
+    return true;
+  };
+  const stepsFor = () => {
+    const s = [];
+    const big = A.model === 'big', dock = A.silo === 'docker';
+    if (A.os === 'windows' && A.wsl === 'non' && (big || dock)) s.push('wsl');
+    s.push('env');
+    if (A.model === 'light') s.push('ollama');
+    if (big) s.push('vllm');
+    if (dock) s.push('docker');
+    s.push('check');
+    return s;
+  };
+  const say = {
+    track: { ts: 'des séries temporelles (lots de bioproduction)', img: 'des images (caméras fixes)' },
+    os: { linux: 'Linux', windows: 'Windows' },
+    gpu: { oui: 'Oui', non: 'Non' },
+    wsl: { oui: 'Oui', non: "Non, mais je peux l'installer", refus: "Non, et je ne veux pas l'installer" },
+    model: { light: 'Ollama', big: 'vLLM' },
+    silo: { sim: 'Simulés avec Flower', docker: 'Réalistes avec Docker' }
+  };
+  const val = (id) => document.getElementById(id).value.trim();
+  const summary = () => {
+    const L = ['Atelier A6K du 7 décembre', '',
+      'Prénom : ' + (val('f-first') || '(à compléter)'),
+      'Organisation : ' + (val('f-org') || '(à compléter)'),
+      'Je viens à l\'atelier : ' + (come || '(à choisir)')];
+    if (val('f-wish')) L.push('', 'Message :', val('f-wish'));
+    document.getElementById('summary').textContent = L.join('\n');
+    const who = [val('f-first'), val('f-org')].filter(Boolean).join(', ');
+    const subject = 'Atelier A6K du 7 décembre : ' + (come === 'non' ? 'absence' : 'confirmation') + (who ? ' (' + who + ')' : '');
+    document.getElementById('mailto').href = 'mailto:dani.manjah@uclouvain.be?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(L.join('\n'));
+    return subject;
+  };
+  // The answers go to FormSubmit, which e-mails them to the address below (it asks once to activate the form).
+  const FORM_URL = 'https://formsubmit.co/ajax/dani.manjah@uclouvain.be';
+  const send = async () => {
+    const btn = document.getElementById('send'), st = document.getElementById('send-status');
+    const say_ = (t, cls) => { st.textContent = t; st.className = cls || ''; };
+    if (!come || !val('f-first') || !val('f-org')) { say_('Indiquez votre prénom et votre organisation.', 'err'); return; }
+    const subject = summary();
+    btn.disabled = true; say_('Envoi…');
+    try {
+      const r = await fetch(FORM_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ 'Prénom': val('f-first'), 'Organisation': val('f-org'),
+          'Je viens à l\'atelier': come,
+          'Message': val('f-wish') || '-', _subject: subject, _template: 'table', _captcha: 'false' }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || String(d.success) !== 'true') throw new Error(d.message || ('HTTP ' + r.status));
+      say_(come === 'oui' ? 'Merci, c\'est envoyé. Préparez maintenant votre ordinateur ci-dessous.' : 'Merci, c\'est envoyé.', 'ok');
+      document.getElementById('fallback').hidden = true;
+    } catch (e) {
+      say_('L\'envoi n\'a pas fonctionné.', 'err');
+      document.getElementById('fallback').hidden = false;
+    } finally { btn.disabled = false; }
+  };
+  document.getElementById('send').addEventListener('click', send);
+  // Download link for the images (GitHub release data-v1).
+  const IMG_URL = 'https://github.com/manjahdani/fedsov-lab/releases/download/data-v1/WALT_FL.zip';
+  const imgLink = () => {
+    const el = document.createElement(IMG_URL ? 'a' : 'span');
+    if (IMG_URL) { el.href = IMG_URL; el.textContent = IMG_URL; }
+    else { el.className = 'ph'; el.textContent = 'lien de téléchargement à venir'; }
+    return el;
+  };
+  const render = () => {
+    if (A.os !== 'windows') delete A.wsl;
+    // Answers that leave no choice are filled in and their questions are not asked.
+    for (const k of auto) delete A[k];
+    auto.clear();
+    const fill = (k, v) => { A[k] = v; auto.add(k); };
+    const refus = A.wsl === 'refus', nogpu = A.gpu === 'non';
+    if (refus) { delete A.gpu; fill('silo', 'sim'); }
+    if (refus || nogpu) { fill('model', 'light'); fill('track', 'ts'); }
+    const skip = { wsl: A.os !== 'windows', gpu: refus, silo: refus, model: refus || nogpu, track: refus || nogpu };
+    order = ALL.filter(q => !skip[q]);
+    for (const q of ALL) nodes[q].hidden = !!skip[q];
+    order.forEach((q, i) => { nodes[q].querySelector('.dot').textContent = i + 1; });
+    document.getElementById('fb-gpu').hidden = A.gpu !== 'non';
+    const fb = document.getElementById('fb-track');
+    fb.hidden = !A.track;
+    fb.textContent = A.track === 'ts' ? "Vous n'avez rien à faire : les données sont dans le dépôt GitHub."
+      : A.track === 'img' ? 'Les images (0,9 Go) sont à télécharger : ' : '';
+    if (A.track === 'img') fb.appendChild(imgLink());
+    let open = true;
+    for (const q of order) {
+      const n = nodes[q];
+      n.classList.toggle('wait', !open);
+      n.classList.toggle('done', !!A[q]);
+      for (const b of n.querySelectorAll('.ans button')) {
+        const ok = allowed(q, b.dataset.v);
+        if (!ok && A[q] === b.dataset.v) delete A[q];
+        b.disabled = !open || !ok;
+        b.setAttribute('aria-pressed', String(A[q] === b.dataset.v));
+      }
+      if (!A[q]) open = false;
+    }
+    for (const el of document.querySelectorAll('[data-os]')) el.hidden = !el.dataset.os.split(' ').includes(A.os);
+    const flags = { img: A.track === 'img', big: A.model === 'big', light: A.model === 'light', gpu: A.gpu === 'oui',
+      hasgpu: A.gpu === 'oui' || A.model === 'big', needwsl: A.os === 'windows' && A.wsl === 'non' };
+    for (const el of document.querySelectorAll('[data-only]')) el.hidden = !flags[el.dataset.only];
+    const complete = order.every(q => A[q]);
+    nodes.end.classList.toggle('done', complete);
+    const leaf = document.getElementById('leaf');
+    const steps = document.getElementById('steps');
+    if (!complete) {
+      leaf.innerHTML = '<p class="empty">Répondez aux questions pour voir votre installation.</p>';
+      steps.hidden = true;
+      return;
+    }
+    const list = stepsFor();
+    let extra = '';
+    if (A.wsl === 'refus') extra = '<p style="margin:8px 0 0">Sans WSL 2 : séries temporelles, Ollama et sites simulés.</p>';
+    leaf.innerHTML = '<b>Votre installation, en ' + list.length + ' étapes :</b><ol>' + list.map(k => '<li>' + titles[k] + '</li>').join('') + '</ol>' + extra;
+    steps.hidden = false;
+    let i = 0;
+    for (const sec of document.querySelectorAll('.step')) {
+      const on = list.includes(sec.dataset.s);
+      sec.hidden = !on;
+      if (on) sec.querySelector('.n').textContent = ++i;
+    }
+    summary();
+  };
+  for (const q of ALL) {
+    for (const b of nodes[q].querySelectorAll('.ans button')) {
+      b.addEventListener('click', () => {
+        A[q] = b.dataset.v;
+        render();
+        const i = order.indexOf(q);
+        const next = nodes[order[i + 1]] || nodes.end;
+        if (next && order.slice(0, i + 1).every(k => A[k])) next.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
+      });
+    }
+  }
+  document.getElementById('reset').addEventListener('click', () => { for (const k of ALL) delete A[k]; render(); nodes.os.scrollIntoView({ block: 'start' }); });
+  for (const box of document.querySelectorAll('.box')) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'copy'; b.textContent = 'Copier';
+    b.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(box.querySelector('pre').textContent); b.textContent = 'Copié'; }
+      catch (e) { b.textContent = 'Sélectionnez le texte'; }
+      setTimeout(() => { b.textContent = 'Copier'; }, 1800);
+    });
+    box.appendChild(b);
+  }
+  for (const id of ['f-first', 'f-org', 'f-wish']) document.getElementById(id).addEventListener('input', summary);
+  for (const b of document.querySelectorAll('#come button')) b.addEventListener('click', () => {
+    come = b.dataset.v;
+    for (const x of document.querySelectorAll('#come button')) x.setAttribute('aria-pressed', String(x === b));
+    document.getElementById('who').hidden = false;
+    document.getElementById('prep').hidden = come !== 'oui';
+    document.getElementById('send-status').textContent = '';
+    summary();
+  });
+  render();
+  summary();
+}
+</script>
+</body>
+</html>
