@@ -39,8 +39,7 @@ button:focus-visible{outline:3px solid var(--tealink);outline-offset:2px}
 .leaf{border:2px solid var(--teal);border-radius:10px;padding:14px 16px;background:var(--tint)}
 .leaf ol{margin:6px 0 0;padding-left:22px}.leaf li{margin:2px 0}
 .leaf .empty{color:var(--mute);margin:0}
-.send{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border-radius:22px;border:0;background:var(--teal);color:#fff;font:700 16px "Noto Sans",sans-serif;cursor:pointer}.send:hover{filter:brightness(.93)}.send:disabled{opacity:.6;cursor:wait}
-#send-status{margin-left:10px;font-weight:600}#send-status.ok{color:var(--tealink)}#send-status.err{color:light-dark(#b42318,#ff8a80)}
+iframe.form{display:block;width:100%;height:1000px;border:1px solid var(--line);border-radius:8px;background:#fff;margin-top:8px}
 .reset{font:600 14px "Noto Sans",sans-serif;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;margin-top:10px}
 #steps{position:relative}
 #steps::before{content:"";position:absolute;left:17px;top:-20px;height:22px;width:2px;background:var(--line)}
@@ -76,14 +75,9 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-a
 <p class="q">Venez-vous à l'atelier le lundi 7 décembre ?</p>
 <div class="ans" id="come"><button type="button" data-v="oui" aria-pressed="false"><b>Oui</b></button><button type="button" data-v="non" aria-pressed="false"><b>Non</b></button></div>
 <div id="who" hidden>
-<p style="margin-top:18px">Complétez ces cases, puis cliquez sur « Envoyer », avant samedi 18 h. Vos réponses nous parviennent par e-mail, via le service FormSubmit.</p>
-<p class="f"><label for="f-first">Prénom</label><input type="text" id="f-first" autocomplete="off"></p>
-<p class="f"><label for="f-org">Organisation</label><input type="text" id="f-org" autocomplete="off"></p>
-<p class="f"><label for="f-wish">Votre message (facultatif)</label><span class="help">Ce que vous attendez de l'atelier, ce que vous aimeriez que nous partagions ou préparions, une difficulté d'installation…</span><textarea id="f-wish"></textarea></p>
-<p><button type="button" class="send" id="send">Envoyer</button> <span id="send-status" role="status"></span></p>
-<div id="fallback" hidden>
-<p>Si l'envoi ne fonctionne pas, envoyez ce texte à <a id="mailto" href="mailto:dani.manjah@uclouvain.be">dani.manjah@uclouvain.be</a> :</p>
-<div class="box long"><pre id="summary"></pre></div></div></div></section>
+<p style="margin-top:18px">Répondez au formulaire ci-dessous et envoyez-le.</p>
+<iframe class="form" src="https://forms.cloud.microsoft/e/4MXn0Uuk9w?embed=true" title="Formulaire de confirmation" loading="lazy" allowfullscreen></iframe>
+<p>Si le formulaire ne s'affiche pas, ouvrez-le ici : <a href="https://forms.cloud.microsoft/e/4MXn0Uuk9w">https://forms.cloud.microsoft/e/4MXn0Uuk9w</a></p></div></section>
 
 <div id="prep" hidden>
 <h2>Préparer votre ordinateur</h2>
@@ -313,42 +307,6 @@ else:
     model: { light: 'Ollama', big: 'vLLM' },
     silo: { sim: 'Simulés avec Flower', docker: 'Réalistes avec Docker' }
   };
-  const val = (id) => document.getElementById(id).value.trim();
-  const summary = () => {
-    const L = ['Atelier A6K du 7 décembre', '',
-      'Prénom : ' + (val('f-first') || '(à compléter)'),
-      'Organisation : ' + (val('f-org') || '(à compléter)'),
-      'Je viens à l\'atelier : ' + (come || '(à choisir)')];
-    if (val('f-wish')) L.push('', 'Message :', val('f-wish'));
-    document.getElementById('summary').textContent = L.join('\n');
-    const who = [val('f-first'), val('f-org')].filter(Boolean).join(', ');
-    const subject = 'Atelier A6K du 7 décembre : ' + (come === 'non' ? 'absence' : 'confirmation') + (who ? ' (' + who + ')' : '');
-    document.getElementById('mailto').href = 'mailto:dani.manjah@uclouvain.be?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(L.join('\n'));
-    return subject;
-  };
-  // The answers go to FormSubmit, which e-mails them to the address below (it asks once to activate the form).
-  const FORM_URL = 'https://formsubmit.co/ajax/dani.manjah@uclouvain.be';
-  const send = async () => {
-    const btn = document.getElementById('send'), st = document.getElementById('send-status');
-    const say_ = (t, cls) => { st.textContent = t; st.className = cls || ''; };
-    if (!come || !val('f-first') || !val('f-org')) { say_('Indiquez votre prénom et votre organisation.', 'err'); return; }
-    const subject = summary();
-    btn.disabled = true; say_('Envoi…');
-    try {
-      const r = await fetch(FORM_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ 'Prénom': val('f-first'), 'Organisation': val('f-org'),
-          'Je viens à l\'atelier': come,
-          'Message': val('f-wish') || '-', _subject: subject, _template: 'table', _captcha: 'false' }) });
-      const d = await r.json().catch(() => ({}));
-      if (!r.ok || String(d.success) !== 'true') throw new Error(d.message || ('HTTP ' + r.status));
-      say_(come === 'oui' ? 'Merci, c\'est envoyé. Préparez maintenant votre ordinateur ci-dessous.' : 'Merci, c\'est envoyé.', 'ok');
-      document.getElementById('fallback').hidden = true;
-    } catch (e) {
-      say_('L\'envoi n\'a pas fonctionné.', 'err');
-      document.getElementById('fallback').hidden = false;
-    } finally { btn.disabled = false; }
-  };
-  document.getElementById('send').addEventListener('click', send);
   // Download link for the images (GitHub release data-v1).
   const IMG_URL = 'https://github.com/manjahdani/fedsov-lab/releases/download/data-v1/WALT_FL.zip';
   const imgLink = () => {
@@ -413,7 +371,6 @@ else:
       sec.hidden = !on;
       if (on) sec.querySelector('.n').textContent = ++i;
     }
-    summary();
   };
   for (const q of ALL) {
     for (const b of nodes[q].querySelectorAll('.ans button')) {
@@ -437,17 +394,13 @@ else:
     });
     box.appendChild(b);
   }
-  for (const id of ['f-first', 'f-org', 'f-wish']) document.getElementById(id).addEventListener('input', summary);
   for (const b of document.querySelectorAll('#come button')) b.addEventListener('click', () => {
     come = b.dataset.v;
     for (const x of document.querySelectorAll('#come button')) x.setAttribute('aria-pressed', String(x === b));
     document.getElementById('who').hidden = false;
     document.getElementById('prep').hidden = come !== 'oui';
-    document.getElementById('send-status').textContent = '';
-    summary();
   });
   render();
-  summary();
 }
 </script>
 </body>
