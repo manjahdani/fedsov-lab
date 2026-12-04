@@ -7,17 +7,32 @@ name = "lab-app"
 version = "0.2.0"
 description = "FedSov workshop labs"
 license = "Apache-2.0"
-dependencies = ["flwr[simulation]==1.45.0"]
+dependencies = [
+    "flwr[simulation]==1.45.0",
+    "chronos-forecasting==2.3.2",   # Lab 2 and Lab 3 from here on
+    "peft",
+    "scikit-learn",
+    "torchvision",
+    "transformers>=5",
+    "torchmetrics",
+    "pycocotools",
+    "matplotlib",
+]
 
 [tool.hatch.build.targets.wheel]
-packages = ["lab1"]
+packages = ["lab1", "lab2", "lab3"]
 
 [tool.flwr.app]
 publisher = "UCLouvain-PILAB"
 
-[tool.flwr.app.components]
+[tool.flwr.app.components]       # the lab Flower runs: keep one pair (Lab 2 runs without Flower: python -m lab2.main)
 serverapp = "lab1.server_app:app"
 clientapp = "lab1.client_app:app"
+# serverapp = "lab3.server_app:app"
+# clientapp = "lab3.client_app:app"
 
 [tool.flwr.app.config]
-questions = "trivial"            # which entry of QUESTIONS (server_app.py) the coordinator asks
+questions = "trivial"            # Lab 1: which entry of QUESTIONS (prompt.py) the coordinator asks
+num-server-rounds = 5            # Lab 3: rounds x local-steps = Lab 2's 200 steps
+local-steps = 40
+seed = 0
