@@ -1,6 +1,7 @@
 """Detection data: one camera's WALT images (folder WALT_FL/camN), read and split as in Maidam's walt_loader.
 
-load_data(folder) returns (train, val): images to fine-tune on, images to score on. The rest is kept for the final test.
+load_data(folder) returns (train, val): images to fine-tune on, images to score on.
+load_test(folder) returns the rest: the images kept for the final test.
 """
 import glob
 import os
@@ -60,13 +61,24 @@ def collate(transforms):
     return batch
 
 
-def load_data(folder, seed=0):
+def split(folder, seed=0):
+    """A camera's images in three parts: to fine-tune on, to score on, and the rest for the final test."""
     images = [p for p in sorted(glob.glob(f"{folder}/test/images/*.jpg")) if os.path.getsize(p) > 0]
     dataset = WaltImages(images)
-    train, val, _ = random_split(dataset, [N_TRAIN, N_VAL, len(dataset) - N_TRAIN - N_VAL],
-                                 generator=torch.Generator().manual_seed(seed))
+    return random_split(dataset, [N_TRAIN, N_VAL, len(dataset) - N_TRAIN - N_VAL],
+                        generator=torch.Generator().manual_seed(seed))
+
+
+def load_data(folder, seed=0):
+    train, val, _ = split(folder, seed)
     augment = T.Compose([T.RandomHorizontalFlip(p=0.5),
                          T.ColorJitter(brightness=0.2, contrast=0.2, saturation=0.1, hue=0.02),
                          T.SanitizeBoundingBoxes()])
     return (DataLoader(train, batch_size=1, shuffle=True, collate_fn=collate(augment)),
             DataLoader(val, batch_size=1, shuffle=False, collate_fn=collate(T.SanitizeBoundingBoxes())))
+
+
+def load_test(folder, seed=0):
+    """The images of a camera kept for the final test: never used to fine-tune or to choose a setting."""
+    _, _, test = split(folder, seed)
+    return DataLoader(test, batch_size=1, shuffle=False, collate_fn=collate(T.SanitizeBoundingBoxes()))

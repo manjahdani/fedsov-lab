@@ -3,18 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab 1 : agent local</title>
+<title>Lab 2 : adapter le modèle à votre site</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
-/* VOICE: professional lab protocol, few words.
-   IDEA: a bench protocol; the problem first, then numbered steps.
-   PICTURE: three data silos holding raw exports, no common format; then Flower's architecture figure.
-   COLOUR and TYPE: white, ink, one deep teal; Libre Caslon titles, Inter text, mono commands.
-   LAYOUT: one column, bands, steps numbered by CSS so hidden steps renumber. */
+/* VOICE: professional lab protocol, few words. Same system as lab1.html.
+   IDEA: one run: the model as is, then adapted to your own data with LoRA. The reader picks the data first.
+   LAYOUT: one column, bands, steps numbered by CSS; .ts / .img blocks shown for the chosen data. */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e4ecee);--mute:light-dark(#5b636b,#9aa9ad);
---acc:light-dark(#0b5d63,#5fc3c9);--soft:light-dark(#e6f1f1,#13272a);--rule:light-dark(#dde2e5,#24343a);--hd:light-dark(#b9d6d8,#2a5257);--sa:light-dark(#2f6f9f,#7fb4e0);--sb:light-dark(#b0701c,#e3a85a);--sc:light-dark(#7a4e8f,#c49ad8);--code:#0f1a1c;--codeink:#dbe7e8}
+--acc:light-dark(#0b5d63,#5fc3c9);--soft:light-dark(#e6f1f1,#13272a);--rule:light-dark(#dde2e5,#24343a);--code:#0f1a1c;--codeink:#dbe7e8}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;counter-reset:step}
@@ -23,253 +21,198 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Inter,syste
 h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
 h1{font-size:clamp(32px,6vw,48px)}h2{font-size:30px}
 h3{font-size:17px;margin:8px 0 0}
-p{margin:0}.mute{color:var(--mute)}
+p{margin:0}.tip{font-size:14px;color:var(--mute)}
 .step h2::before{counter-increment:step;content:"Étape " counter(step);display:block;color:var(--acc);font:16px Inter,sans-serif;margin-bottom:6px}
-.l0 .l1only,.l1 .l0only{display:none!important}
 a{color:var(--acc);overflow-wrap:anywhere}
 .cmd{position:relative;background:var(--code);color:var(--codeink);border-radius:8px;padding:14px 92px 14px 16px;font:14px/1.5 "JetBrains Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 .cmd button{position:absolute;top:8px;right:8px;background:#24383b;color:#fff;border:0;border-radius:6px;padding:0 12px;height:36px;font:13px Inter,sans-serif;cursor:pointer}
+.out{margin:0;background:var(--soft);border-radius:8px;padding:12px 14px;font:13px/1.5 "JetBrains Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 .row{display:flex;flex-wrap:wrap;gap:8px}
-.opt{min-height:44px;padding:8px 14px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);font:15px Inter,sans-serif;cursor:pointer;text-align:left}
+.opt{min-height:44px;padding:8px 14px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);font:15px Inter,sans-serif;cursor:pointer}
 .opt[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
-.opt:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.lv{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
-.lv .opt[aria-disabled=true]{opacity:.35;cursor:not-allowed}
-.lv .opt{padding:14px 16px;display:flex;flex-direction:column;gap:2px}.lv .opt b{font-size:16px}
-.model{font:600 18px Inter,sans-serif;overflow-wrap:anywhere}
-.or{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
-.card{border:1px solid var(--rule);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px}
-label{font-size:15px;display:flex;flex-direction:column;gap:6px}
-textarea{font:13px/1.45 "JetBrains Mono",monospace;padding:10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);width:100%;resize:vertical}
-input{font:16px Inter,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);width:100%;max-width:420px}
-.tip{font-size:14px;color:var(--mute)}
+.opt:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 code{font-family:"JetBrains Mono",monospace;font-size:.9em;background:var(--soft);padding:.05em .35em;border-radius:4px}
-.snip{margin:0;background:var(--soft);border-radius:8px;padding:12px;font:12.5px/1.5 "JetBrains Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 .proc{list-style:none;margin:0;padding:0;display:flex;align-items:stretch;gap:6px}
 .proc li{flex:1 1 0;background:var(--soft);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:2px}
 .proc b{font-size:15px}.proc li span{font-size:13px;color:var(--mute);line-height:1.35}
 .pa{align-self:center;color:var(--acc);font-size:16px}
 @media(max-width:640px){.proc{flex-direction:column}.pa{transform:rotate(90deg);align-self:flex-start;margin-left:14px;line-height:1}}
-.flow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,32px);align-items:center}
-.flow svg{width:100%;height:auto;max-width:420px;justify-self:center}
-.flow .lbl{font:600 14px Inter,sans-serif;fill:var(--ink)}.flow .q{font:italic 13px Inter,sans-serif;fill:var(--mute)}
-.flow .tg{font:600 16px Inter,sans-serif;fill:var(--bg)}.flow .tg2{font:13px Inter,sans-serif;fill:var(--bg);opacity:.85}
-.fmts{display:flex;flex-direction:column;gap:12px}
-.fmt p{font:600 14px Inter,sans-serif;display:flex;align-items:center;gap:8px;margin-bottom:4px;text-align:center;flex:none}.fmt i{width:10px;height:10px;border-radius:50%;display:inline-block}
-.fmt span{font-size:13px;color:var(--mute)}.fmt .snip{font-size:12px;padding:8px 10px}
-@media(max-width:640px){.flow{grid-template-columns:1fr}}
-.silos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,2vw,20px)}
-.silo{border:1.5px solid var(--ink);border-radius:10px 10px 4px 4px;padding:12px;display:flex;flex-direction:column;gap:5px}
-.silo b{font-size:15px}.silo .snip{font-size:12px;padding:8px}
-.silo span{font-size:13px;color:var(--mute);margin-top:4px}
-.goal{align-self:center;border:1.5px dashed var(--acc);color:var(--acc);border-radius:8px;padding:10px 16px;text-align:center;font-size:15px;max-width:420px}
-.down{align-self:center;color:var(--acc);font-size:22px;line-height:1}
-table{border-collapse:collapse;width:100%;font-size:15px}
-th,td{padding:7px 8px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
-th{font-weight:600;font-size:14px;color:var(--mute)}
-td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.arch{margin:0;display:flex;flex-direction:column;gap:6px}.arch img{width:100%;max-width:560px;height:auto;border-radius:8px;align-self:center}
-.dk{display:none!important}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .lt{display:none!important}:root:not([data-theme=light]) .dk{display:block!important}}
-:root[data-theme=dark] .lt{display:none!important}:root[data-theme=dark] .dk{display:block!important}
 .map{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
-@media(max-width:600px){.silos{grid-template-columns:1fr}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+.ds{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.ds .opt{padding:14px 16px;display:flex;flex-direction:column;gap:2px;text-align:left}.ds .opt b{font-size:16px}
+body.ts .img,body.img .ts{display:none!important}
+.lora{margin:0;display:flex;flex-direction:column;gap:8px}
+.lora svg{width:100%;max-width:640px;height:auto}
+.lora .fz{fill:var(--rule);stroke:var(--mute)}.lora .tr{fill:var(--acc)}.lora .ad{fill:var(--rule);stroke:var(--acc);stroke-width:3}
+.lora text{fill:var(--ink);font-family:Inter,sans-serif;text-anchor:middle}.lora .m{font:400 30px "Libre Caslon Text",Georgia,serif}.lora .s{font-size:13px;fill:var(--mute)}.lora .op{font-size:30px;fill:var(--mute)}
+.lora figcaption{font-size:14px;color:var(--mute)}
+.eq{background:var(--soft);border-radius:8px;padding:6px 14px;overflow-x:auto;font-size:19px}
+.next{display:flex;flex-direction:column;gap:6px;border:1.5px solid var(--acc);border-radius:12px;padding:22px 24px;text-decoration:none;color:var(--ink)}
+.next .k{color:var(--acc);font-size:15px}.next b{font:400 clamp(24px,4vw,32px)/1.15 "Libre Caslon Text",Georgia,serif}
+.next .u{color:var(--acc);text-decoration:underline;font-size:15px}.next:hover{background:var(--soft)}
 </style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
-<body class="l1">
+<body class="ts">
 
 <section class="band"><div class="in">
-  <h1>Lab 1 : un agent local par site</h1>
-  <p>Six sites (A à F) produisent des cellules CHO en bioréacteur. Nous voulons entraîner un pipeline de ML commun : il exige les mêmes unités et le même format partout. Or chaque site reçoit de son équipe technique un export Excel fait à sa façon.</p>
-  <p><b>L'objectif&nbsp;:</b> convertir ces exports vers un format commun, sans lire le contenu exact des données.</p>
-  <div class="flow">
-    <svg viewBox="0 0 420 420" role="img" aria-label="Trois sites, chacun avec son export, convergent vers un pipeline de ML commun qui exige un format unique">
-      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="var(--acc)"/></marker></defs>
-      <path d="M110,70 C190,70 200,210 262,210" fill="none" stroke="var(--sa)" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#ar)"/><path d="M110,210 C190,210 200,210 262,210" fill="none" stroke="var(--sb)" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#ar)"/><path d="M110,350 C190,350 200,210 262,210" fill="none" stroke="var(--sc)" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#ar)"/>
-      <text x="196" y="150" text-anchor="middle" class="q">conversion ?</text>
-      <g class="node">
-      <path d="M36,36 v52 a34,10 0 0 0 68,0 v-52" fill="var(--bg)" stroke="var(--sa)" stroke-width="2"/>
-      <ellipse cx="70" cy="36" rx="34" ry="10" fill="var(--sa)" fill-opacity=".18" stroke="var(--sa)" stroke-width="2"/>
-      <path d="M36,54 a34,10 0 0 0 68,0 M36,72 a34,10 0 0 0 68,0" fill="none" stroke="var(--sa)" stroke-opacity=".45" stroke-width="1.5"/>
-      <text x="70" y="120" text-anchor="middle" class="lbl">Site A</text></g><g class="node">
-      <path d="M36,176 v52 a34,10 0 0 0 68,0 v-52" fill="var(--bg)" stroke="var(--sb)" stroke-width="2"/>
-      <ellipse cx="70" cy="176" rx="34" ry="10" fill="var(--sb)" fill-opacity=".18" stroke="var(--sb)" stroke-width="2"/>
-      <path d="M36,194 a34,10 0 0 0 68,0 M36,212 a34,10 0 0 0 68,0" fill="none" stroke="var(--sb)" stroke-opacity=".45" stroke-width="1.5"/>
-      <text x="70" y="260" text-anchor="middle" class="lbl">Site B</text></g><g class="node">
-      <path d="M36,316 v52 a34,10 0 0 0 68,0 v-52" fill="var(--bg)" stroke="var(--sc)" stroke-width="2"/>
-      <ellipse cx="70" cy="316" rx="34" ry="10" fill="var(--sc)" fill-opacity=".18" stroke="var(--sc)" stroke-width="2"/>
-      <path d="M36,334 a34,10 0 0 0 68,0 M36,352 a34,10 0 0 0 68,0" fill="none" stroke="var(--sc)" stroke-opacity=".45" stroke-width="1.5"/>
-      <text x="70" y="400" text-anchor="middle" class="lbl">Site C</text></g>
-      <rect x="266" y="160" width="146" height="100" rx="12" fill="var(--acc)"/>
-      <text x="339" y="198" text-anchor="middle" class="tg">Pipeline ML</text>
-      <text x="339" y="220" text-anchor="middle" class="tg2">mêmes unités</text>
-      <text x="339" y="238" text-anchor="middle" class="tg2">même format</text>
-    </svg>
-    <div class="fmts">
-      <div class="fmt"><p><i style="background:var(--sa)"></i>Site A</p><pre class="snip">ExpID,Time,Titer
-,Days,mg/L
-Exp 1,0,0.0
-Exp 1,1,12.4</pre><span>unités sur une ligne d'en-tête séparée</span></div>
-      <div class="fmt"><p><i style="background:var(--sb)"></i>Site B</p><pre class="snip">Lot;Jour;Titre (g/L)
-L-01;J0;0,00
-L-01;J1;0,01</pre><span>point-virgule, virgule décimale, g/L</span></div>
-      <div class="fmt"><p><i style="background:var(--sc)"></i>Site C</p><pre class="snip">run,t_h,titer_mgL
-r1,0,
-r1,24,12.4</pre><span>temps en heures, cellules vides</span></div>
-    </div>
-  </div>
-  <p class="tip">Exemples illustratifs.</p>
+  <h1>Lab 2 : adapter le modèle à votre site</h1>
+  <p>Au Lab 1, nous avons préparé les données de chaque site. Désormais, vous jouez le rôle du data scientist de votre site&nbsp;: vous avez un jeu de données en local, et vous voulez en tirer le meilleur modèle. Bien sûr, vous ne voyez pas les données des autres sites.</p>
   <h3>Déroulé du lab</h3>
-  <ol class="proc"><li><b>Modèle</b><span>choisir votre modèle</span></li><span class="pa" aria-hidden="true">→</span><li><b>Serveur</b><span>lancer le modèle sur une ou plusieurs machines</span></li><span class="pa" aria-hidden="true">→</span><li><b>Interroger</b><span>tous les sites via Flower, sans accès à leurs données</span></li><span class="pa" aria-hidden="true">→</span><li><b>Évaluer</b><span>vérifier les réponses</span></li></ol>
-</div></section>
-
-<section class="band"><div class="in">
-  <h2>Le défi</h2>
-  <p>L'idéal : un agent local qui transforme seul ce CSV en format d'entraînement. Mesuré : la plupart des modèles qui tiennent sur une carte de bureau échouent ; les très gros modèles et les agents commerciaux y parviennent (détail : <a href="models.html#level-3">https://manjahdani.github.io/fedsov-lab/models.html#level-3</a>).</p>
-  <p>Pour un agent commercial, la tâche est basique. Ce lab vise donc une étape plus modeste : interroger le format.</p>
-  <p class="tip">Au-delà : une coordination entre sites sur un format commun. Hors du périmètre de ce lab.</p>
-</div></section>
-
-<section class="band"><div class="in">
-  <h2>Votre niveau</h2>
-  <p>Collez la sortie de <code>nvidia-smi</code> : les niveaux accessibles à votre machine restent allumés.</p>
-  <textarea id="smi" rows="5" spellcheck="false" placeholder="|   0  NVIDIA RTX 4000 Ada Gene...    Off |   00000000:01:00.0 Off |   Off |
-| 51%   76C    P2    112W /  130W |    9139MiB /  20475MiB |   100%   Default |"></textarea>
-  <p class="tip" id="card" aria-live="polite"></p>
-  <div class="lv" id="lvl">
-    <button type="button" class="opt" data-v="0"><b>Niveau 0 : sans GPU</b><span>Modèle : SmolLM2 360M avec Ollama.</span><span>Test à blanc : le modèle répond à « Hello ».</span></button>
-    <button type="button" class="opt" data-v="1"><b>Niveau 1 : GPU de 12 Go ou plus</b><span>Modèle : Ministral 3B avec vLLM.</span><span>4 questions sur le format de votre fichier.</span></button>
-  </div>
-  <p class="tip">Pour chaque niveau, le modèle indiqué est le plus petit qui a réussi toutes les questions dans nos tests. Pour un autre modèle : cherchez sur <a href="https://huggingface.co/models?pipeline_tag=text-generation&sort=trending">https://huggingface.co/models?pipeline_tag=text-generation&amp;sort=trending</a>, lisez la fiche et choisissez selon votre besoin, ou utilisez notre outil de sélection : <i>lien à venir</i>.</p>
-</div></section>
-
-
-<section class="band step l0only"><div class="in">
-  <h2>Lancer le modèle avec Ollama</h2>
-  <p>Sans GPU, vous avez probablement installé Ollama (guide d'installation). Il fait tourner un petit modèle sur le processeur.</p>
-  <div class="cmd">ollama pull smollm2:360m</div>
-  <p>Ollama est prêt quand cette commande répond&nbsp;:</p>
-  <div class="cmd">curl http://127.0.0.1:11434/v1/models</div>
-  <p class="tip">Si rien ne répond : lancez <code>ollama serve</code> dans un terminal à part.</p>
-</div></section>
-
-<section class="band step l1only"><div class="in">
-  <h2>Lancer le serveur du modèle</h2>
-  <label>Modèle (recommandé : Ministral 3B, ou un nom Hugging Face)
-    <input id="mid" value="mistralai/Ministral-3-3B-Instruct-2512" autocomplete="off" spellcheck="false" style="max-width:100%">
-  </label>
-  <label>Nombre de serveurs sur cette carte (1 à 6)
-    <input id="nsrv" type="number" min="1" max="6" value="1" inputmode="numeric" style="max-width:120px">
-  </label>
-  <div id="serve"></div>
-  <p>Le serveur est prêt quand cette commande répond&nbsp;:</p>
-  <div class="cmd">curl http://127.0.0.1:8000/v1/models</div>
-  <p class="tip">Plusieurs serveurs se partagent la carte : chacun prend une part de la mémoire et son propre port.</p>
-</div></section>
-
-<section class="band step"><div class="in">
-  <h2>Rejoindre avec Flower</h2>
-  <p>Le coordinateur envoie la même question à chaque site ; chaque site répond avec son modèle. Seule la réponse quitte la machine.</p>
-  <figure class="arch">
-    <img class="lt" src="flower-architecture-light.png" alt="Architecture Flower : un serveur (ServerApp, SuperLink, SuperExec) relié à trois clients (SuperNode, SuperExec, ClientApp)">
-    <img class="dk" src="flower-architecture-dark.png" alt="">
-    <figcaption class="tip">Source&nbsp;: documentation Flower, <a href="https://flower.ai/docs/framework/explanation-flower-architecture.html">https://flower.ai/docs/framework/explanation-flower-architecture.html</a></figcaption>
+  <p>Un modèle de fondation (FM) est pré-entraîné sur de très grands volumes de données génériques&nbsp;: il sait déjà beaucoup, mais n'a jamais vu vos données. On l'adapte par fine-tuning avec LoRA&nbsp;: ses poids restent figés, on lui ajoute une petite couche, l'adaptateur, et on n'entraîne qu'elle.</p>
+  <figure class="lora">
+    <svg viewBox="0 0 640 215" role="img" aria-label="Une matrice de poids W de taille d × d, figée, plus le produit de B (d × r) et A (r × d), entraînés, donne la matrice adaptée W prime.">
+      <text class="s" x="85" y="18">figée</text>
+      <rect class="fz" x="10" y="30" width="150" height="150" rx="4"/>
+      <text class="m" x="85" y="112">W</text>
+      <text class="s" x="85" y="200">d × d</text>
+      <text class="op" x="190" y="115">+</text>
+      <text class="s" x="308" y="18">entraînées</text>
+      <rect class="tr" x="220" y="30" width="16" height="150" rx="3"/>
+      <text class="m" x="228" y="212" style="font-size:20px">B</text>
+      <rect class="tr" x="246" y="97" width="150" height="16" rx="3"/>
+      <text class="m" x="321" y="86" style="font-size:20px">A</text>
+      <text class="s" x="321" y="134">r × d</text>
+      <text class="s" x="262" y="200">d × r</text>
+      <text class="op" x="432" y="115">=</text>
+      <text class="s" x="545" y="18">adaptée</text>
+      <rect class="ad" x="470" y="30" width="150" height="150" rx="4"/>
+      <text class="m" x="545" y="112">W′</text>
+      <text class="s" x="545" y="200">d × d</text>
+    </svg>
+    <figcaption>Chaque matrice de poids W du modèle reste figée. LoRA lui ajoute le produit de deux matrices fines, B et A, de rang r très petit devant d. Seules A et B s'entraînent&nbsp;: 2&nbsp;×&nbsp;d&nbsp;×&nbsp;r paramètres au lieu de d². Pour d = 1024 et r = 8&nbsp;: 16&nbsp;384 au lieu de 1&nbsp;048&nbsp;576, soit 1,56&nbsp;%. Au départ B = 0, donc W′ = W&nbsp;: on part exactement du modèle pré-entraîné. Le rang r est le principal hyperparamètre de LoRA.</figcaption>
   </figure>
-  <ul class="map">
-    <li><b>Server</b> = le coordinateur, déjà en service.</li>
-    <li><b>ServerApp</b> = <code>lab1/server_app.py</code> : envoie la question.</li>
-    <li><b>Client</b> = votre site. <b>SuperNode</b> = la commande ci-dessous.</li>
-    <li><b>ClientApp</b> = <code>lab1/client_app.py</code> : lit vos données et interroge votre modèle. Flower l'envoie au lancement.</li>
-  </ul>
+  <ol class="proc"><li><b>Données</b><span class="ts">20 lots pour entraîner, 50 pour valider, 50 pour tester</span><span class="img">40 images pour entraîner, 30 pour valider, le reste pour tester</span></li><span class="pa" aria-hidden="true">→</span><li><b>Tel quel</b><span>noter le FM, sur la validation et sur le test</span></li><span class="pa" aria-hidden="true">→</span><li><b>LoRA</b><span class="ts">entraîner l'adaptateur sur vos 20 lots</span><span class="img">entraîner l'adaptateur sur vos 40 images</span></li><span class="pa" aria-hidden="true">→</span><li><b>Comparer</b><span>noter à nouveau, sur la validation et sur le test</span></li></ol>
+  <h3>Votre use case</h3>
+  <div class="ds" id="ds">
+    <button type="button" class="opt" data-v="ts"><b>Biomanufacturing</b></button>
+    <button type="button" class="opt" data-v="img"><b>Détection d'objets</b></button>
+  </div>
+  <p class="ts"><b>L'objectif&nbsp;:</b> à partir des jours 0 à 7 d'un lot, prévoir les jours 8 à 14.</p>
+  <p class="img"><b>L'objectif&nbsp;:</b> repérer les véhicules sur les images de votre caméra.</p>
+</div></section>
 
-  <h3>a. Votre site</h3>
-  <div class="row" id="site"></div>
-  <label>Adresse URL du coordinateur (⚠ elle doit être accessible depuis votre serveur)
-    <input id="addr" value="127.0.0.1" autocomplete="off" spellcheck="false">
-  </label>
-  <p>Vérifiez l'accès au coordinateur&nbsp;:</p>
-  <div id="ping"></div>
-  <p class="tip">Attendu : <code>succeeded!</code> Sinon : adresse erronée ou pare-feu.</p>
-
-  <h3>b. Lancer, depuis le dossier fedsov-lab</h3>
-  <div id="node"></div>
-  <p>Le terminal reste occupé : le site attend la question. Laissez-le ouvert.</p>
-  <p class="tip">Si le terminal répond <code>Command not found</code>, tapez <code>bash</code> d'abord.</p>
+<section class="band step img"><div class="in">
+  <h2>Passer aux images</h2>
+  <p>Les images doivent être dans le dossier <code>fedsov-lab</code>, un dossier par caméra&nbsp;:</p>
+  <pre class="out">fedsov-lab/
+├── lab2/
+└── WALT_FL/
+    ├── cam1/test/images/   # les images (.jpg)
+    ├── cam1/test/labels/   # leurs boîtes (.txt)
+    ├── …
+    └── cam15/</pre>
+  <p>Si vous ne les avez pas encore, téléchargez-les depuis le dossier <code>fedsov-lab</code> (865 Mo)&nbsp;:</p>
+  <div class="cmd">curl -LO https://github.com/manjahdani/fedsov-lab/releases/download/data-v1/WALT_FL.zip
+unzip -q WALT_FL.zip && rm WALT_FL.zip</div>
+  <p>Si vous les avez déjà décompressées ailleurs, déplacez le dossier (adaptez les deux chemins)&nbsp;:</p>
+  <div class="cmd">mv ~/Downloads/WALT_FL ~/fedsov-lab/</div>
+  <p class="tip">Sous WSL, les téléchargements de Windows sont dans <code>/mnt/c/Users/&lt;votre nom&gt;/Downloads</code>. Source des images&nbsp;: <a href="https://github.com/manjahdani/fedsov-lab/releases/download/data-v1/WALT_FL.zip">https://github.com/manjahdani/fedsov-lab/releases/download/data-v1/WALT_FL.zip</a></p>
+  <p>Puis dans <code>lab2/main.py</code>, commentez le bloc « Time series » et décommentez le bloc « Detection ».</p>
 </div></section>
 
 <section class="band step"><div class="in">
-  <h2>Interroger tous les sites : flwr run</h2>
-  <p>Quand tous les sites sont connectés, une seule personne lance la question ; tous les sites répondent.</p>
-  <h3>a. Une fois : déclarer le coordinateur</h3>
-  <p>Ajoutez ces lignes à <code>~/.flwr/config.toml</code>&nbsp;:</p>
-  <div id="conf"></div>
-  <h3>b. Lancer, depuis le dossier fedsov-lab</h3>
+  <h2>Lancer</h2>
+  <p><b>L'objectif&nbsp;:</b> vérifier que tout tourne proprement chez vous. Lancez la commande et comparez vos chiffres aux valeurs attendues. S'ils correspondent, votre installation est prête.</p>
+  <div class="row" id="site"></div>
   <div id="run"></div>
-  <h3>c. Évaluer</h3>
-  <p>Une ligne par site, par exemple&nbsp;:</p>
-  <div class="cmd" id="obs"></div>
-  <ul class="map" id="look"></ul>
-  <div class="l1only" style="display:flex;flex-direction:column;gap:12px">
-    <p>Vérifiez avec votre propre export (remplacez A par votre site)&nbsp;:</p>
-    <div class="cmd">head -n 12 dataset_cho/site_A/insilico_noisy_A_train.csv</div>
-  </div>
-  <p class="tip">À titre d'exercice : en déploiement, l'évaluation ne sera pas aussi simple, car personne n'a accès aux données de tous les sites.</p>
+  <p class="ts">Environ 15 secondes sur GPU. Attendu, à l'identique&nbsp;:</p>
+  <p class="img">D'une à trois minutes sur GPU, selon le nombre d'images de test de votre caméra. Attendu&nbsp;:</p>
+  <pre class="out" id="obs"></pre>
+  <p class="tip">Chaque ligne donne deux notes. <code>val</code>&nbsp;: la validation (<span class="ts">50 lots</span><span class="img">30 images</span>), pour choisir vos réglages. <code>test</code>&nbsp;: <span class="ts">les 50 lots</span><span class="img">les images</span> jamais utilisés, la note à retenir.</p>
+  <h3 class="ts">Lire la note&nbsp;: ADE</h3>
+  <div class="eq ts"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mrow><mi mathvariant="normal">A</mi><mi mathvariant="normal">D</mi><mi mathvariant="normal">E</mi></mrow><mo>=</mo><mfrac><mn>1</mn><mrow><mi>N</mi><mtext> </mtext><mi>H</mi></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>8</mn></mrow><mn>14</mn></munderover><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">∥</mo><msub><mover accent="true"><mi>y</mi><mo>^</mo></mover><mrow><mi>i</mi><mo separator="true">,</mo><mi>t</mi></mrow></msub><mo>−</mo><msub><mi>y</mi><mrow><mi>i</mi><mo separator="true">,</mo><mi>t</mi></mrow></msub><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">∥</mo></mrow></semantics></math></span></div>
+  <p class="tip ts">N = 50 lots à noter, H = 7 jours prévus (jours 8 à 14), ŷ = la prévision, y = la vraie mesure.</p>
+  <p class="ts">L'ADE (<i>Average Displacement Error</i>) est la distance moyenne, jour par jour, entre la prévision et la réalité. Plus bas, c'est mieux&nbsp;; 0 serait une prévision parfaite. Pour l'interpréter, regardez la baisse relative&nbsp;: au site A, passer de 2,16 à 1,46, c'est une erreur réduite d'environ 32&nbsp;%. Un écart de quelques centièmes, en revanche, ne dit rien.</p>
+  <h3 class="img">Lire la note&nbsp;: mAP50-95</h3>
+  <div class="eq img"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">U</mi></mrow><mo>=</mo><mfrac><mrow><mo stretchy="false">∣</mo><mover accent="true"><mi>B</mi><mo>^</mo></mover><mo>∩</mo><mi>B</mi><mo stretchy="false">∣</mo></mrow><mrow><mo stretchy="false">∣</mo><mover accent="true"><mi>B</mi><mo>^</mo></mover><mo>∪</mo><mi>B</mi><mo stretchy="false">∣</mo></mrow></mfrac></mrow></semantics></math></span><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mrow><mi mathvariant="normal">A</mi><mi mathvariant="normal">P</mi></mrow><mi>τ</mi></msub><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mn>1</mn></msubsup><msub><mtext>précision</mtext><mi>τ</mi></msub><mo stretchy="false">(</mo><mtext>rappel</mtext><mo stretchy="false">)</mo><mtext> </mtext><mi>d</mi><mtext> </mtext><mtext>rappel</mtext></mrow></semantics></math></span><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">A</mi><mi mathvariant="normal">P</mi></mrow><mrow><mn>50</mn><mtext>-</mtext><mn>95</mn></mrow></msub><mo>=</mo><mfrac><mn>1</mn><mn>10</mn></mfrac><munder><mo>∑</mo><mrow><mi>τ</mi><mo>∈</mo><mo stretchy="false">{</mo><mn>0,50</mn><mo separator="true">;</mo><mtext> </mtext><mn>0,55</mn><mo separator="true">;</mo><mtext> </mtext><mo>…</mo><mtext> </mtext><mo separator="true">;</mo><mtext> </mtext><mn>0,95</mn><mo stretchy="false">}</mo></mrow></munder><msub><mrow><mi mathvariant="normal">A</mi><mi mathvariant="normal">P</mi></mrow><mi>τ</mi></msub></mrow></semantics></math></span></div>
+  <p class="tip img">B̂ = la boîte prédite, B = la vraie boîte. Une boîte compte comme juste si IoU ≥ τ.</p>
+  <p class="img">L'IoU mesure le recouvrement entre la boîte trouvée et la vraie, de 0 (aucun) à 1 (parfait). L'AP résume en un seul chiffre deux questions&nbsp;: trouve-t-on tous les véhicules (rappel), et sans fausses alarmes (précision)&nbsp;? Le mAP50-95 fait la moyenne de l'AP en exigeant un recouvrement de plus en plus strict. Le mAP50 ne demande qu'une boîte grossière (IoU ≥ 0,5)&nbsp;; le mAP50-95 récompense aussi des boîtes bien ajustées. De 0 à 1, plus haut, c'est mieux. Un mAP50 élevé avec un mAP50-95 bas veut dire que le modèle voit les véhicules mais les cadre mal.</p>
+  <p class="tip img">Sur GPU, l'entraînement varie un peu d'une exécution à l'autre&nbsp;: ± donne l'écart-type des notes après LoRA sur 4 exécutions. Les caméras 4 à 8 ne sont pas proposées : ce sont des rafales vidéo, leurs images à noter répètent presque celles d'entraînement.</p>
+  <p><b>À savoir&nbsp;:</b> LoRA n'améliore pas toujours la note. Avec peu d'exemples pour entraîner (<span class="ts">20 lots</span><span class="img">40 images</span>), l'adaptateur peut retenir leurs particularités plutôt qu'apprendre la tâche&nbsp;: c'est le sur-apprentissage. Avec peu d'exemples pour noter (<span class="ts">50 lots</span><span class="img">30 images</span>), la note elle-même est imprécise&nbsp;: quelques exemples difficiles suffisent à la faire bouger.</p>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Le code&nbsp;: où agir</h2>
+  <p>Les réglages sont en haut de <code>lab2/main.py</code>&nbsp;:</p>
+  <pre class="out ts">NAME = "amazon/chronos-2"
+SETTINGS = dict(context=8,              # days observed before the forecast: 8 to 12
+                rank=8,                 # LoRA rank: try 2, 8, 32
+                learning_rate=5e-4)
+STEPS = 200                             # fine-tuning steps</pre>
+  <pre class="out img">NAME = "florence-community/Florence-2-base"    # or Florence-2-large
+SETTINGS = dict(rank=16,              # LoRA rank: try 4, 16, 64
+                learning_rate=1e-4)
+STEPS = 400                           # fine-tuning steps: 10 passes over your 40 images</pre>
+  <h3>Les hyperparamètres centraux de LoRA</h3>
+  <ul class="map">
+    <li><b>Le rang <code>rank</code> (r).</b> C'est la largeur de B et A dans le schéma, donc la capacité de l'adaptateur. Trop petit, il n'apprend pas assez&nbsp;; trop grand, il retient vos exemples par cœur.</li>
+    <li><b>Le taux d'apprentissage <code>learning_rate</code>.</b> C'est la taille de chaque pas. Trop grand, l'entraînement devient instable&nbsp;; trop petit, l'adaptateur bouge à peine.</li>
+    <li><b>Le nombre de pas <code>STEPS</code>.</b> C'est la durée de l'entraînement. Trop peu, l'adaptateur n'a pas fini&nbsp;; trop, il sur-apprend vos exemples.</li>
+  </ul>
+  <p class="tip">Il y en a bien sûr d'autres&nbsp;: alpha (l'échelle de B·A), le dropout, les couches auxquelles on ajoute un adaptateur… Commencez par ces trois-là, un à la fois, et notez sur la validation.</p>
+  <p>Tout le reste est de la plomberie, sauf deux fichiers à remplacer pour aller plus loin&nbsp;:</p>
+  <pre class="out">lab2/
+├── main.py              # à régler : le bloc ci-dessus
+├── foundation_model.py  # plomberie : ce que tout modèle doit fournir
+└── <span class="ts">timeseries/</span><span class="img">detection/</span>
+    ├── data.py          # à remplacer pour vos données : load_data rend train, val ; load_test rend le test
+    └── model.py         # à remplacer pour un autre modèle</pre>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Exercices&nbsp;: à vous de jouer</h2>
+  <p>Choisissez-en un.</p>
+  <ol class="map">
+    <li><b>LoRA hyperparameter tuning&nbsp;:</b> changez les réglages et relancez. Choisissez sur <code>val</code>&nbsp;; <code>test</code> ne se lit qu'à la fin.<span class="img"> Notre mesure sur les caméras 1 à 3, 27 réglages chacune&nbsp;: ceux par défaut sont les meilleurs en moyenne, et 30 images de validation ne départagent pas les autres.</span></li>
+    <li><b>Un autre FM&nbsp;:</b> remplacez <code>model.py</code>, puis comparez tel quel et avec LoRA.</li>
+    <li><b>Vos données&nbsp;:</b> remplacez <code>data.py</code> pour lire votre propre jeu de données.</li>
+  </ol>
+</div></section>
+
+<section class="band"><div class="in">
+  <a class="next" href="https://manjahdani.github.io/fedsov-lab/lab3.html"><span class="k">Suite</span><b>Lab 3 : entraîner ensemble</b><span class="u">https://manjahdani.github.io/fedsov-lab/lab3.html</span></a>
 </div></section>
 
 <script>
 {
-const LVL=[
-  {runs:["trivial"],obs:"site 0: {'hello': 'Hello, world!'}",
-   look:["Chaque site a-t-il répondu ?","Les réponses sont enregistrées chez le coordinateur : results/trivial/site0.json, site1.json…"]},
-  {runs:["trivial","easy"],obs:"site 0: {'experiment_id_column': 'ExpID', 'time_column': 'Time', 'titer_unit': 'mg/L', 'quality_attributes': ['Aggr', 'HCP', 'LMW', 'C_A', 'C_B', 'C_N']}",
-   look:["Ouvrez votre fichier dataset_cho/site_X/insilico_noisy_X_train.csv : les réponses sont-elles justes ?","Comparez avec les autres sites.","Changez de modèle et relancez : qu'est-ce qui change ?"]}
-];
-const S={n:1,site:0,lvl:1,cap:null};
-const $=id=>document.getElementById(id);
-const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const cmd=t=>`<div class="cmd"><button type="button">Copier</button>${esc(t)}</div>`;
-const buttons=(el,items,key)=>{
-  $(el).innerHTML=items.map(([l,v])=>`<button type="button" class="opt" data-v="${v}" aria-pressed="${S[key]==v}">${esc(l)}</button>`).join("");
-  $(el).onclick=e=>{const b=e.target.closest(".opt");if(!b)return;S[key]=+b.dataset.v;draw()};
-};
-$("lvl").onclick=e=>{const b=e.target.closest(".opt");if(!b||b.getAttribute("aria-disabled")==="true")return;S.lvl=+b.dataset.v;draw()};
-function draw(){
-  const smi=$("smi").value,names=[...smi.matchAll(/^\|\s+\d+\s+(.+?)\s+(?:On|Off)\s+\|/gm)].map(x=>x[1]),
-        mems=[...smi.matchAll(/(\d+)MiB\s*\/\s*(\d+)MiB/g)].map(x=>+x[2]);
-  if(!smi.trim()){S.cap=null;$("card").textContent=""}
-  else if(!mems.length){S.cap=0;$("card").textContent="Aucune carte NVIDIA lue : niveau 0."}
-  else{const k=mems.indexOf(Math.max(...mems));S.cap=mems[k]/1024;$("card").textContent=`Carte lue : ${names[k]||"GPU "+k}, ${Math.round(S.cap)} Go.`}
-  const ok=[true,S.cap===null||S.cap>=11.5];
-  if(!ok[S.lvl])S.lvl=0;
-  for(const b of $("lvl").children){const v=+b.dataset.v;b.setAttribute("aria-pressed",v===S.lvl);b.setAttribute("aria-disabled",!ok[v])}
-  document.body.className="l"+S.lvl;
-  const lv=LVL[S.lvl];
-  buttons("site",[..."ABCDEF"].map((l,i)=>["Site "+l,i]),"site");
-  const id=$("mid").value.trim()||"mistralai/Ministral-3-3B-Instruct-2512",extra=id.startsWith("mistralai/")?" --tokenizer-mode mistral --config-format mistral --load-format mistral":"";
-  S.n=S.lvl?Math.min(6,Math.max(1,parseInt($("nsrv").value)||1)):1;
-  const util=Math.floor(90/S.n)/100;
-  $("serve").innerHTML=Array.from({length:S.n},(_,k)=>
-    (S.n>1?`<p>Terminal ${k+1}</p>`:"")+cmd(`vllm serve ${id} --port ${8000+k} --max-model-len 8192 --gpu-memory-utilization ${util}${extra}`)).join("");
-  const addr=$("addr").value.trim()||"127.0.0.1";
-  $("ping").innerHTML=cmd(`nc -vz -w 3 ${addr} 9190`);
-  $("node").innerHTML=Array.from({length:S.n},(_,k)=>{
-    const i=(S.site+k)%6,l="ABCDEF"[i];
-    const url=S.lvl?`http://127.0.0.1:${8000+k}/v1`:"http://127.0.0.1:11434/v1";
-    return (S.n>1?`<p>Terminal ${S.n+k+1}, site ${l}</p>`:"")+cmd(`SITE_DATA=dataset_cho/site_${l} flower-supernode --insecure --superlink ${addr}:9190${S.n>1?` --port ${9194+k}`:""} --node-config "partition-id=${i} llm-url='${url}' llm-model='${S.lvl?id:"smollm2:360m"}'"`);
-  }).join("")+(S.n>1?`<p class="tip">${S.n} serveurs, ${S.n} sites : chaque site interroge son propre serveur.</p>`:"");
-  $("conf").innerHTML=cmd(`[superlink.lab-deploy]\naddress = "${addr}:9190"\ninsecure = true`);
-  $("run").innerHTML=lv.runs.map((q,k)=>(lv.runs.length>1?`<p>${k?"Puis les questions de format":"D'abord le test à blanc"}&nbsp;:</p>`:"")+cmd(`flwr run . lab-deploy --stream --run-config "questions='${q}'"`)).join("");
-  $("obs").textContent=lv.obs;
-  $("look").innerHTML=lv.look.map(t=>`<li>${esc(t)}</li>`).join("");
+// Measured with lab2/main.py as shipped (seed 0), context 8: ADE [as is val, as is test, + LoRA val, + LoRA test], 50 validation and 50 test batches (lower is better; repeats exactly; first digits as printed)
+const ADE={A:[2.16,2.05,1.46,1.49],B:[1.90,2.07,1.24,1.29],C:[0.94,0.91,0.79,0.88],D:[0.88,0.98,0.68,0.86],E:[2.37,2.07,1.64,1.42],F:[2.18,2.00,1.50,1.46]};
+// Measured with lab2/main.py as shipped (seed 0): mAP50-95 [as is val, as is test, + LoRA val, + LoRA test (means of 4 runs; as is = first digits as printed), std val, std test], 30 validation images and the remaining test images (higher is better); cameras 4-8 left out
+const MAP={1:[0.24,0.26,0.35,0.34,0.002,0.003],2:[0.43,0.37,0.45,0.40,0.009,0.006],3:[0.45,0.42,0.49,0.44,0.011,0.004],9:[0.29,0.28,0.24,0.22,0.005,0.004],10:[0.60,0.62,0.66,0.67,0.006,0.015],11:[0.17,0.23,0.28,0.27,0.006,0.005],12:[0.47,0.54,0.52,0.63,0.008,0.006],13:[0.39,0.38,0.47,0.42,0.007,0.009],14:[0.25,0.35,0.38,0.41,0.006,0.011],15:[0.47,0.47,0.61,0.57,0.005,0.007]};
+// Each participant gets a site (and a camera) drawn at random on first visit, kept for later visits.
+let R=null;
+try{R=JSON.parse(localStorage.getItem("lab2-site"))}catch(e){}
+if(!R||!ADE[R.site]||!MAP[R.cam]){
+  const cams=Object.keys(MAP);
+  R={site:"ABCDEF"[Math.floor(Math.random()*6)],cam:cams[Math.floor(Math.random()*cams.length)]};
+  try{localStorage.setItem("lab2-site",JSON.stringify(R))}catch(e){}
 }
+const S={ds:"ts",site:R.site,cam:R.cam};
+const $=id=>document.getElementById(id);
+const pick=(items,key)=>items.map(([l,v])=>`<button type="button" class="opt" data-k="${key}" data-v="${v}" aria-pressed="${S[key]===v}">${l}</button>`).join("");
+function draw(){
+  document.body.className=S.ds;
+  for(const b of $("ds").children)b.setAttribute("aria-pressed",b.dataset.v===S.ds);
+  if(S.ds==="ts"){
+    $("site").innerHTML=`<p style="flex-basis:100%">Votre site, tiré au sort&nbsp;: <b>${R.site}</b>. Les autres sites sont distants&nbsp;: leurs données ne vous sont pas accessibles.</p>`+pick([..."ABCDEF"].map(l=>["Site "+l+(l===R.site?" (vous)":""),l]),"site");
+    $("run").innerHTML=`<div class="cmd"><button type="button">Copier</button>SITE_DATA=dataset_cho/site_${S.site} .venv/bin/python -m lab2.main</div>`;
+    const [a,at,l,lt]=ADE[S.site].map(v=>v.toFixed(2));
+    $("obs").textContent=`as is:  val {'ade': ${a}…} test {'ade': ${at}…}\n+ LoRA: val {'ade': ${l}…} test {'ade': ${lt}…}`;
+  }else{
+    $("site").innerHTML=`<p style="flex-basis:100%">Votre caméra, tirée au sort&nbsp;: <b>${R.cam}</b>. Les autres caméras sont sur des sites distants&nbsp;: leurs images ne vous sont pas accessibles.</p>`+pick(Object.keys(MAP).map(c=>["Caméra "+c+(c===R.cam?" (vous)":""),c]),"cam");
+    $("run").innerHTML=`<div class="cmd"><button type="button">Copier</button>SITE_DATA=WALT_FL/cam${S.cam} .venv/bin/python -m lab2.main</div>`;
+    const [a,at,l,lt,sl,st]=MAP[S.cam].map((v,i)=>v.toFixed(i>3?3:2));
+    $("obs").textContent=`as is:  val {'map50_95': ${a}…, 'map50': …} test {'map50_95': ${at}…, 'map50': …}\n+ LoRA: val {'map50_95': ${l}…, 'map50': …} test {'map50_95': ${lt}…, 'map50': …}\n        # val ± ${sl}, test ± ${st}`;
+  }
+}
+$("ds").onclick=e=>{const b=e.target.closest(".opt");if(!b)return;S.ds=b.dataset.v;draw()};
+$("site").onclick=e=>{const b=e.target.closest(".opt");if(!b)return;S[b.dataset.k]=b.dataset.v;draw()};
 document.addEventListener("click",e=>{
   const b=e.target.closest(".cmd button");if(!b)return;
   const t=b.parentElement.textContent.replace(/^Copier/,"");
   navigator.clipboard.writeText(t).then(()=>{b.textContent="Copié";setTimeout(()=>b.textContent="Copier",1500)},()=>{b.textContent="Sélectionnez"});
 });
-for(const k of ["addr","nsrv","mid","smi"])$(k).addEventListener("input",draw);
-document.querySelectorAll(".cmd:not(:has(button)):not(#obs)").forEach(c=>c.insertAdjacentHTML("afterbegin",'<button type="button">Copier</button>'));
+document.querySelectorAll(".cmd:not(:has(button))").forEach(c=>c.insertAdjacentHTML("afterbegin",'<button type="button">Copier</button>'));
 draw();
 }
 </script>

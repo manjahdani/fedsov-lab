@@ -5,26 +5,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Atelier A6K : installation</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Mono&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
 /* VOICE: plain, colleague-to-colleague.
    IDEA: the form's questions as a decision tree; each answer adds or removes installation steps.
    PICTURE: the tree itself, a vertical trunk with one question per node and the answers branching off, each labelled with what it leads to.
-   COLOUR and TYPE: the workshop's look, white, ink, teal #14B8A6; Noto Sans.
+   COLOUR and TYPE: same look as the lab pages: white, ink, one deep teal; Libre Caslon titles, Inter text, mono commands.
    LAYOUT: short intro, the tree, then "votre installation" built from the answers. */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1416);--ink:light-dark(#0f1a1e,#e6eef0);--mute:light-dark(#56666c,#9db0b5);--line:light-dark(#d5e0e3,#2a3b41);--teal:#14B8A6;--tealink:light-dark(#0b7d71,#5ee0d2);--tint:light-dark(#e6f7f5,#123331);--code:light-dark(#f3f7f8,#152126);--warn:light-dark(#fff6d6,#3a3214)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e4ecee);--mute:light-dark(#5b636b,#9aa9ad);--line:light-dark(#dde2e5,#24343a);--teal:light-dark(#0b5d63,#5fc3c9);--tealink:light-dark(#0b5d63,#5fc3c9);--tint:light-dark(#e6f1f1,#13272a);--code:#0f1a1c;--codeink:#dbe7e8;--warn:light-dark(#fff6d6,#3a3214)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 main{max-width:880px;margin:0 auto;padding:clamp(24px,4vw,56px) max(5vw,16px) 80px}
-h1{font-size:clamp(30px,5vw,40px);line-height:1.1;margin:0 0 12px;text-wrap:balance}
-h2{font-size:24px;line-height:1.25;margin:44px 0 12px}
+h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;text-wrap:balance}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.08;margin:0 0 12px}
+h2{font-size:30px;line-height:1.08;margin:44px 0 12px}
 p{max-width:70ch}.lead{font-size:17px}.who{font-size:14px;color:var(--tealink);font-weight:600;margin:0 0 6px}
 .tree{list-style:none;margin:0;padding:0;position:relative}
 .tree::before{content:"";position:absolute;left:17px;top:18px;bottom:18px;width:2px;background:var(--line)}
 .node{position:relative;padding:0 0 26px 52px}
 .node .dot{position:absolute;left:4px;top:2px;width:28px;height:28px;border-radius:50%;background:var(--bg);border:2px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:14px;color:var(--mute)}
-.node.done .dot{background:var(--teal);border-color:var(--teal);color:#fff}
+.node.done .dot{background:var(--teal);border-color:var(--teal);color:var(--bg)}
 .node.wait{opacity:.45}
 .q{font-weight:700;font-size:18px;line-height:1.35;margin:0 0 2px}
 .help{font-size:14px;color:var(--mute);margin:0 0 10px}
@@ -39,26 +41,29 @@ button:focus-visible{outline:3px solid var(--tealink);outline-offset:2px}
 .leaf{border:2px solid var(--teal);border-radius:10px;padding:14px 16px;background:var(--tint)}
 .leaf ol{margin:6px 0 0;padding-left:22px}.leaf li{margin:2px 0}
 .leaf .empty{color:var(--mute);margin:0}
-.reset{font:600 14px "Noto Sans",sans-serif;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;margin-top:10px}
+.reset{font:600 14px Inter,sans-serif;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;margin-top:10px}
 #steps{position:relative}
 #steps::before{content:"";position:absolute;left:17px;top:-20px;height:22px;width:2px;background:var(--line)}
 .step{position:relative;padding:0 0 30px 52px}
 .step::before{content:"";position:absolute;left:17px;top:0;bottom:0;width:2px;background:var(--line)}
 .step.last{padding-bottom:0}.step.last::before{display:none}
 .step h3{font-size:19px;line-height:1.35;margin:0 0 6px}
-.step h3 .n{position:absolute;left:4px;top:0;width:28px;height:28px;border-radius:50%;background:var(--teal);color:#fff;font-size:14px;display:grid;place-items:center}
+.step h3 .n{position:absolute;left:4px;top:0;width:28px;height:28px;border-radius:50%;background:var(--teal);color:var(--bg);font-size:14px;display:grid;place-items:center}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .box{position:relative;margin:10px 0 14px}
-pre{margin:0;background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px 16px;padding-right:92px;overflow-x:auto;font:14px/1.5 "Noto Sans Mono",ui-monospace,monospace}
+pre{margin:0;background:var(--code);color:var(--codeink);border-radius:8px;padding:14px 16px;padding-right:92px;overflow-x:auto;font:14px/1.5 "JetBrains Mono",ui-monospace,monospace}
 .box.long pre{max-height:300px}
-.copy{position:absolute;top:6px;right:6px;font:600 13px "Noto Sans",sans-serif;min-height:36px;padding:0 12px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-a{overflow-wrap:anywhere}
-code{font-family:"Noto Sans Mono",ui-monospace,monospace;font-size:.92em;overflow-wrap:anywhere}
+.copy{position:absolute;top:8px;right:8px;font:13px Inter,sans-serif;min-height:36px;padding:0 12px;border-radius:6px;border:0;background:#24383b;color:#fff;cursor:pointer}
+a{color:var(--tealink);overflow-wrap:anywhere}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em;overflow-wrap:anywhere;background:var(--tint);padding:.05em .35em;border-radius:4px}
 table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}
 th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--mute)}
 .note{background:var(--warn);border-radius:8px;padding:10px 14px;font-size:15px;margin:14px 0}
-.f{max-width:none}.f .help{display:block;margin:0 0 6px}.ck label{display:flex;gap:10px;align-items:center;font-weight:600;min-height:44px;cursor:pointer}.f.ck input{width:20px;height:20px;accent-color:var(--teal);flex:none}.f label{display:block;font-weight:600;margin-bottom:4px}.f input,.f textarea{width:100%;font:16px "Noto Sans",sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}.f textarea{min-height:110px;font:14px/1.5 "Noto Sans Mono",ui-monospace,monospace}
+.f{max-width:none}.f .help{display:block;margin:0 0 6px}.ck label{display:flex;gap:10px;align-items:center;font-weight:600;min-height:44px;cursor:pointer}.f.ck input{width:20px;height:20px;accent-color:var(--teal);flex:none}.f label{display:block;font-weight:600;margin-bottom:4px}.f input,.f textarea{width:100%;font:16px Inter,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}.f textarea{min-height:110px;font:14px/1.5 "JetBrains Mono",ui-monospace,monospace}
 .ph{border:1px dashed var(--tealink);border-radius:4px;padding:0 6px;color:var(--tealink)}
+.next{display:flex;flex-direction:column;gap:6px;border:1.5px solid var(--teal);border-radius:12px;padding:22px 24px;margin:36px 0 20px;text-decoration:none;color:var(--ink)}
+.next .k{color:var(--tealink);font-size:15px}.next b{font:400 clamp(24px,4vw,32px)/1.15 "Libre Caslon Text",Georgia,serif}
+.next .u{color:var(--tealink);text-decoration:underline;font-size:15px}.next:hover{background:var(--tint)}
 .fb{margin:10px 0 0;padding:8px 12px;border-radius:8px;background:var(--tint);font-size:15px}
 [hidden]{display:none!important}
 @media(max-width:600px){.node{padding-left:44px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}}
@@ -148,10 +153,21 @@ uv pip install --python .venv -r pyproject.toml --torch-backend=auto</pre></div>
 <section class="step" data-s="ollama"><h3><span class="n"></span>Ollama</h3>
 <p data-os="windows">Installez Ollama depuis <a href="https://ollama.com/download">https://ollama.com/download</a>, rouvrez le terminal, puis :</p>
 <div class="box" data-os="linux"><pre>curl -fsSL https://ollama.com/install.sh | sh</pre></div>
+<p>Réglez le contexte d'Ollama à 8 192 tokens. Par défaut il s'arrête à 4 096, trop court pour les questions du Lab 1 (environ 6 000 tokens).</p>
+<div class="box" data-os="windows"><pre>setx OLLAMA_CONTEXT_LENGTH 8192</pre></div>
+<p data-os="windows">Quittez ensuite Ollama (icône près de l'horloge) et relancez-le depuis le menu Démarrer.</p>
+<div class="box" data-os="linux"><pre>sudo mkdir -p /etc/systemd/system/ollama.service.d
+printf '[Service]\nEnvironment="OLLAMA_CONTEXT_LENGTH=8192"\n' | sudo tee /etc/systemd/system/ollama.service.d/context.conf
+sudo systemctl daemon-reload
+sudo systemctl restart ollama</pre></div>
+<p>Téléchargez le modèle et vérifiez qu'il répond :</p>
 <div class="box" data-only="smol"><pre>ollama pull smollm2:360m
-ollama run smollm2:360m "Bonjour, qui es-tu ?"</pre></div>
+ollama run smollm2:360m "Bonjour, qui es-tu ?"
+ollama ps</pre></div>
 <div class="box" data-only="gpu"><pre>ollama pull ministral-3:3b
-ollama run ministral-3:3b "Bonjour, qui es-tu ?"</pre></div>
+ollama run ministral-3:3b "Bonjour, qui es-tu ?"
+ollama ps</pre></div>
+<p>La dernière commande doit afficher <code>8192</code> dans la colonne CONTEXT.</p>
 <p data-only="smol">Le modèle, SmolLM2 360M, fait 0,7 Go et tourne même sans carte graphique.</p>
 <p data-only="gpu">Le modèle, Ministral 3 3B, fait 3 Go.</p></section>
 
@@ -163,8 +179,8 @@ ollama run ministral-3:3b "Bonjour, qui es-tu ?"</pre></div>
 cd ~/vllm
 uv venv vllm-env --python 3.12
 uv pip install --python vllm-env "vllm==0.34.0" --torch-backend=auto
-vllm-env/bin/vllm serve mistralai/Ministral-3-3B-Instruct-2512 --tokenizer_mode mistral --config_format mistral --load_format mistral --max-model-len 16384 --port 8000</pre></div>
-<p>Laissez ce terminal ouvert.</p>
+vllm-env/bin/vllm serve mistralai/Ministral-3-3B-Instruct-2512 --port 8000 --max-model-len 8192 --tokenizer-mode mistral --config-format mistral --load-format mistral</pre></div>
+<p>Laissez ce terminal ouvert. <code>--max-model-len 8192</code> fixe le contexte à 8 192 tokens, la valeur des labs.</p>
 <p>Si vLLM tourne sur une autre machine que votre laptop, ajoutez <code>--host 127.0.0.1</code> à la dernière commande : vLLM n'est alors joignable que depuis cette machine. Puis, depuis votre laptop, ouvrez un tunnel vers elle ; la commande n'affiche rien et doit rester ouverte :</p>
 <div class="box"><pre>ssh -N -L 8000:127.0.0.1:8000 UTILISATEUR@ADRESSE_DE_LA_MACHINE</pre></div>
 <p>Votre laptop joint alors vLLM à l'adresse <code>http://127.0.0.1:8000/v1</code>, comme s'il tournait chez vous.</p></section>
@@ -179,8 +195,10 @@ vllm-env/bin/vllm serve mistralai/Ministral-3-3B-Instruct-2512 --tokenizer_mode 
 </div>
 <section id="help">
 <h2>Un problème ?</h2>
-<p>Écrivez-nous à <a href="mailto:dani.manjah@uclouvain.be">dani.manjah@uclouvain.be</a>, même ce week-end : nous vous aidons avant lundi.</p>
+<p>Les problèmes courants et leurs corrections : <a href="https://manjahdani.github.io/fedsov-lab/troubleshooting.html">https://manjahdani.github.io/fedsov-lab/troubleshooting.html</a></p>
+<p>Sinon, écrivez-nous à dani.manjah at uclouvain.be</p>
 </section>
+<a class="next" href="https://manjahdani.github.io/fedsov-lab/introduction.html"><span class="k">Suite, le jour de l'atelier</span><b>Introduction : le problème</b><span class="u">https://manjahdani.github.io/fedsov-lab/introduction.html</span></a>
 <p class="note" style="background:var(--tint)">Le code de l'atelier est sur GitHub : <a href="https://github.com/manjahdani/fedsov-lab">https://github.com/manjahdani/fedsov-lab</a>. Ajoutez-lui une étoile ★ pour suivre ses évolutions et améliorations.</p>
 </main>
 <script>

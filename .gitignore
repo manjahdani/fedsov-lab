@@ -3,3 +3,4 @@ results/
 __pycache__/
 lab2.png
 WALT_FL/
+.venv/

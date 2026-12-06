@@ -25,7 +25,19 @@ h1{font-size:clamp(32px,6vw,48px)}h2{font-size:30px}
 h3{font-size:17px;margin:8px 0 0}
 p{margin:0}.mute{color:var(--mute)}
 .step h2::before{counter-increment:step;content:"Étape " counter(step);display:block;color:var(--acc);font:16px Inter,sans-serif;margin-bottom:6px}
-.l0 .l1only,.l1 .l0only{display:none!important}
+.l0 .l1only,.l1 .l0only,.e-ollama .vonly,.e-vllm .oonly{display:none!important}
+.box{display:flex;flex-direction:column;gap:12px}
+.next{display:flex;flex-direction:column;gap:6px;border:1.5px solid var(--acc);border-radius:12px;padding:22px 24px;text-decoration:none;color:var(--ink)}
+.next .k{color:var(--acc);font-size:15px}.next b{font:400 clamp(24px,4vw,32px)/1.15 "Libre Caslon Text",Georgia,serif}
+.next .u{color:var(--acc);text-decoration:underline;font-size:15px}.next:hover{background:var(--soft)}
+.where{font:600 13px Inter,sans-serif;color:var(--acc);letter-spacing:.02em;margin-bottom:-8px}
+.os-linux .wsl,.os-mac .wsl,.os-win .wsl,.os-mac .nomac,.os-win .nomac,.os-linux .mac,.os-wsl .mac,.os-win .mac,.os-linux .win,.os-wsl .win,.os-mac .win,.os-win .nowin,.os-mac .nonv{display:none!important}
+.set{display:grid;grid-template-columns:10.5em minmax(0,1fr);gap:14px 18px;align-items:start}
+.set>.k{font-weight:600;font-size:15px;padding-top:11px}
+.set>.v{display:flex;flex-direction:column;gap:8px}
+.sum{background:var(--soft);border-left:3px solid var(--acc);border-radius:6px;padding:12px 14px;font-size:15px;display:flex;flex-direction:column;gap:6px}.sum ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:3px}.warn{color:light-dark(#9a3412,#fdba74);font-weight:600}
+details summary{cursor:pointer;font-size:14px;color:var(--acc)}details[open]{display:flex;flex-direction:column;gap:8px}
+@media(max-width:600px){.set{grid-template-columns:1fr;gap:6px}.set>.k{padding-top:10px}}
 a{color:var(--acc);overflow-wrap:anywhere}
 .cmd{position:relative;background:var(--code);color:var(--codeink);border-radius:8px;padding:14px 92px 14px 16px;font:14px/1.5 "JetBrains Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 .cmd button{position:absolute;top:8px;right:8px;background:#24383b;color:#fff;border:0;border-radius:6px;padding:0 12px;height:36px;font:13px Inter,sans-serif;cursor:pointer}
@@ -82,7 +94,7 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 <section class="band"><div class="in">
   <h1>Lab 1 : un agent local par site</h1>
   <p>Six sites (A à F) produisent des cellules CHO en bioréacteur. Nous voulons entraîner un pipeline de ML commun : il exige les mêmes unités et le même format partout. Or chaque site reçoit de son équipe technique un export Excel fait à sa façon.</p>
-  <p><b>L'objectif&nbsp;:</b> convertir ces exports vers un format commun, sans lire le contenu exact des données.</p>
+  <p><b>L'objectif&nbsp;:</b> convertir ces exports vers un format commun, à distance, sans lire le contenu exact des données.</p>
   <div class="flow">
     <svg viewBox="0 0 420 420" role="img" aria-label="Trois sites, chacun avec son export, convergent vers un pipeline de ML commun qui exige un format unique">
       <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="var(--acc)"/></marker></defs>
@@ -120,52 +132,85 @@ r1,24,12.4</pre><span>temps en heures, cellules vides</span></div>
     </div>
   </div>
   <p class="tip">Exemples illustratifs.</p>
+  <p><b>La limite&nbsp;:</b> la taille du modèle décide de ce qu'on peut lui demander. Décrire le format d'un export&nbsp;: un modèle de 3 milliards de paramètres y arrive. Convertir tout le fichier&nbsp;: il faut des modèles nettement plus puissants, ou commerciaux (nos mesures&nbsp;: <a href="https://manjahdani.github.io/fedsov-lab/models.html">https://manjahdani.github.io/fedsov-lab/models.html</a>). Ce lab s'en tient donc à interroger le format&nbsp;; voir où s'arrête un modèle local fait partie de l'atelier.</p>
+  <p class="tip">Au-delà&nbsp;: une coordination entre sites sur un format commun, hors du périmètre de ce lab.</p>
   <h3>Déroulé du lab</h3>
-  <ol class="proc"><li><b>Modèle</b><span>choisir votre modèle</span></li><span class="pa" aria-hidden="true">→</span><li><b>Serveur</b><span>lancer le modèle sur une ou plusieurs machines</span></li><span class="pa" aria-hidden="true">→</span><li><b>Interroger</b><span>tous les sites via Flower, sans accès à leurs données</span></li><span class="pa" aria-hidden="true">→</span><li><b>Évaluer</b><span>vérifier les réponses</span></li></ol>
+  <ol class="proc"><li><b>Modèle</b><span>choisir votre modèle</span></li><span class="pa" aria-hidden="true">→</span><li><b>Serveur</b><span>lancer le modèle sur une ou plusieurs machines</span></li><span class="pa" aria-hidden="true">→</span><li><b>Interroger</b><span>vos sites via votre coordinateur Flower, sans accès à leurs données</span></li><span class="pa" aria-hidden="true">→</span><li><b>Évaluer</b><span>vérifier les réponses</span></li></ol>
+  <p><b>Avant de commencer&nbsp;:</b> le dépôt fedsov-lab doit être installé avec Ollama ou vLLM, et <code>python -m lab0</code> doit réussir. Sinon, suivez d'abord l'installation&nbsp;: <a href="https://manjahdani.github.io/fedsov-lab/">https://manjahdani.github.io/fedsov-lab/</a>, puis les vérifications du Lab 0&nbsp;: <a href="https://manjahdani.github.io/fedsov-lab/lab0.html">https://manjahdani.github.io/fedsov-lab/lab0.html</a>. En cas de problème&nbsp;: <a href="https://manjahdani.github.io/fedsov-lab/troubleshooting.html">https://manjahdani.github.io/fedsov-lab/troubleshooting.html</a></p>
+  <p class="tip">Toutes les commandes se tapent dans un terminal, depuis le dossier fedsov-lab, environnement activé (<code class="act">source .venv/bin/activate</code>). Choisissez votre système dans « Vos réglages »&nbsp;: les commandes s'y adaptent. Windows et macOS ont été peu testés.</p>
 </div></section>
 
-<section class="band"><div class="in">
-  <h2>Le défi</h2>
-  <p>L'idéal : un agent local qui transforme seul ce CSV en format d'entraînement. Mesuré : la plupart des modèles qui tiennent sur une carte de bureau échouent ; les très gros modèles et les agents commerciaux y parviennent (détail : <a href="models.html#level-3">https://manjahdani.github.io/fedsov-lab/models.html#level-3</a>).</p>
-  <p>Pour un agent commercial, la tâche est basique. Ce lab vise donc une étape plus modeste : interroger le format.</p>
-  <p class="tip">Au-delà : une coordination entre sites sur un format commun. Hors du périmètre de ce lab.</p>
-</div></section>
 
 <section class="band"><div class="in">
-  <h2>Votre niveau</h2>
-  <p>Collez la sortie de <code>nvidia-smi</code> : les niveaux accessibles à votre machine restent allumés.</p>
-  <textarea id="smi" rows="5" spellcheck="false" placeholder="|   0  NVIDIA RTX 4000 Ada Gene...    Off |   00000000:01:00.0 Off |   Off |
-| 51%   76C    P2    112W /  130W |    9139MiB /  20475MiB |   100%   Default |"></textarea>
-  <p class="tip" id="card" aria-live="polite"></p>
-  <div class="lv" id="lvl">
+  <h2>Vos réglages</h2>
+  <p>Tout se règle ici&nbsp;; les commandes des étapes suivantes suivent ces réglages.</p>
+  <div class="set">
+    <div class="k">Système</div>
+    <div class="v">
+      <div class="row" id="os"></div>
+      <p class="tip wsl">Ollama tourne dans Windows&nbsp;: ses commandes se tapent dans PowerShell. Toutes les autres, dans Ubuntu (WSL). Peu testé.</p>
+      <p class="tip win">Tout dans PowerShell, depuis le dossier fedsov-lab. Ollama seulement&nbsp;: vLLM ne tourne pas sous Windows sans WSL. Peu testé.</p>
+      <p class="tip mac">Terminal de macOS. Pas de carte NVIDIA&nbsp;: Ollama seulement. Peu testé.</p>
+    </div>
+    <div class="k">Niveau</div>
+    <div class="v">
+      <div class="lv" id="lvl">
     <button type="button" class="opt" data-v="0"><b>Niveau 0 : sans GPU</b><span>Modèle : SmolLM2 360M avec Ollama.</span><span>Test à blanc : le modèle répond à « Hello ».</span></button>
-    <button type="button" class="opt" data-v="1"><b>Niveau 1 : GPU de 12 Go ou plus</b><span>Modèle : Ministral 3B avec vLLM.</span><span>4 questions sur le format de votre fichier.</span></button>
+    <button type="button" class="opt" data-v="1"><b>Niveau 1 : GPU de 12 Go ou plus</b><span>Modèle : Ministral 3B, avec Ollama ou vLLM.</span><span>4 questions sur le format de votre fichier.</span></button>
+      </div>
+      <details class="nonv"><summary>Quel niveau pour ma machine&nbsp;?</summary>
+        <p class="tip">Collez la sortie de <code>nvidia-smi</code>&nbsp;: les niveaux accessibles à votre machine restent allumés.</p>
+        <textarea id="smi" rows="4" spellcheck="false" placeholder="|   0  NVIDIA RTX 4000 Ada Gene...    Off |   00000000:01:00.0 Off |   Off |
+| 51%   76C    P2    112W /  130W |    9139MiB /  20475MiB |   100%   Default |"></textarea>
+        <p class="tip" id="card" aria-live="polite"></p>
+      </details>
+    </div>
+    <div class="k l1only nomac">Outil</div>
+    <div class="v l1only nomac"><div class="row" id="eng"></div></div>
+    <div class="k">Modèle</div>
+    <div class="v">
+      <input id="mid" value="" autocomplete="off" spellcheck="false" style="max-width:100%" aria-label="Modèle">
+      <p class="tip"><span class="oonly">Nom dans la bibliothèque Ollama.</span><span class="vonly">Nom Hugging Face.</span></p>
+    </div>
+    <div class="k">Vos sites</div>
+    <div class="v">
+      <p>Combien de sites voulez-vous faire tourner sur cette machine&nbsp;?</p>
+      <div class="row" id="count"></div>
+      <p>Lesquels&nbsp;?</p>
+      <div class="row" id="site"></div>
+      <p class="tip">Chaque site de plus&nbsp;: un terminal de plus, et avec vLLM un serveur de plus sur la même carte.</p>
+    </div>
+    <div class="k">Coordinateur</div>
+    <div class="v">
+      <input id="addr" value="127.0.0.1" autocomplete="off" spellcheck="false" aria-label="Adresse du coordinateur">
+      <p class="tip">Votre coordinateur tourne sur cette machine&nbsp;: laissez <code>127.0.0.1</code>. Pour rejoindre celui d'une autre machine, mettez son adresse.</p>
+    </div>
   </div>
-  <p class="tip">Pour chaque niveau, le modèle indiqué est le plus petit qui a réussi toutes les questions dans nos tests. Pour un autre modèle : cherchez sur <a href="https://huggingface.co/models?pipeline_tag=text-generation&sort=trending">https://huggingface.co/models?pipeline_tag=text-generation&amp;sort=trending</a>, lisez la fiche et choisissez selon votre besoin, ou utilisez notre outil de sélection : <i>lien à venir</i>.</p>
+  <div class="sum" id="sum" aria-live="polite"></div>
+  <p class="tip">Le modèle indiqué est le plus petit qui a réussi toutes les questions dans nos tests, faits avec vLLM ; Ministral 3B avec Ollama n'a pas encore été mesuré. Pour un autre modèle : cherchez sur Hugging Face pour vLLM, <a href="https://huggingface.co/models?pipeline_tag=text-generation&sort=trending">https://huggingface.co/models?pipeline_tag=text-generation&amp;sort=trending</a>, ou dans la bibliothèque Ollama, <a href="https://ollama.com/library">https://ollama.com/library</a>. Lisez la fiche et choisissez selon votre besoin.</p>
 </div></section>
 
 
-<section class="band step l0only"><div class="in">
-  <h2>Lancer le modèle avec Ollama</h2>
-  <p>Sans GPU, vous avez probablement installé Ollama (guide d'installation). Il fait tourner un petit modèle sur le processeur.</p>
-  <div class="cmd">ollama pull smollm2:360m</div>
-  <p>Ollama est prêt quand cette commande répond&nbsp;:</p>
-  <div class="cmd">curl http://127.0.0.1:11434/v1/models</div>
-  <p class="tip">Si rien ne répond : lancez <code>ollama serve</code> dans un terminal à part.</p>
-</div></section>
-
-<section class="band step l1only"><div class="in">
+<section class="band step"><div class="in">
   <h2>Lancer le serveur du modèle</h2>
-  <label>Modèle (recommandé : Ministral 3B, ou un nom Hugging Face)
-    <input id="mid" value="mistralai/Ministral-3-3B-Instruct-2512" autocomplete="off" spellcheck="false" style="max-width:100%">
-  </label>
-  <label>Nombre de serveurs sur cette carte (1 à 6)
-    <input id="nsrv" type="number" min="1" max="6" value="1" inputmode="numeric" style="max-width:120px">
-  </label>
-  <div id="serve"></div>
-  <p>Le serveur est prêt quand cette commande répond&nbsp;:</p>
-  <div class="cmd">curl http://127.0.0.1:8000/v1/models</div>
-  <p class="tip">Plusieurs serveurs se partagent la carte : chacun prend une part de la mémoire et son propre port.</p>
+  <div class="box oonly" id="oll"></div>
+  <div class="box vonly">
+    <p class="where wsl">Ubuntu (WSL)</p>
+    <div id="serve"></div>
+    <p>Le serveur est prêt quand cette commande répond&nbsp;:</p>
+    <div class="cmd">curl http://127.0.0.1:8000/v1/models</div>
+    <p class="tip">Un serveur par site&nbsp;: chacun prend une part de la mémoire de la carte et son propre port.</p>
+  </div>
+  <p class="tip">Contexte réglé à 8&nbsp;192 tokens&nbsp;: la question du lab en fait environ 6&nbsp;000. Les valeurs par défaut ne conviennent pas&nbsp;: Ollama s'arrête à 4&nbsp;096 tokens sur une carte de moins de 24&nbsp;Go&nbsp;; vLLM prend le maximum du modèle (262&nbsp;144 pour Ministral 3B), qui ne tient pas en mémoire sur une carte de 20&nbsp;Go.</p>
+</div></section>
+
+<section class="band step"><div class="in">
+  <h2>Lancer votre coordinateur</h2>
+  <p>Vous jouez les deux rôles&nbsp;: le coordinateur, qui envoie la question et rassemble les réponses, et vos sites, qui y répondent. Dans un terminal à part, depuis le dossier fedsov-lab&nbsp;:</p>
+  <p class="where wsl">Ubuntu (WSL)</p>
+  <div id="coord"></div>
+  <p>Prêt quand il affiche <code>Uvicorn running on http://127.0.0.1:9190</code>. Le terminal reste occupé&nbsp;: laissez-le ouvert.</p>
+  <p class="tip"><code>LAB_RESULTS=results</code> envoie les réponses dans <code>fedsov-lab/results/</code>. Sans lui, le coordinateur tente d'écrire dans <code>/results</code> et s'arrête (permission refusée). Pour accepter des sites d'autres machines, ajoutez <code>--host 0.0.0.0</code>.</p>
 </div></section>
 
 <section class="band step"><div class="in">
@@ -177,62 +222,110 @@ r1,24,12.4</pre><span>temps en heures, cellules vides</span></div>
     <figcaption class="tip">Source&nbsp;: documentation Flower, <a href="https://flower.ai/docs/framework/explanation-flower-architecture.html">https://flower.ai/docs/framework/explanation-flower-architecture.html</a></figcaption>
   </figure>
   <ul class="map">
-    <li><b>Server</b> = le coordinateur, déjà en service.</li>
+    <li><b>Server</b> = votre coordinateur, lancé à l'étape précédente.</li>
     <li><b>ServerApp</b> = <code>lab1/server_app.py</code> : envoie la question.</li>
     <li><b>Client</b> = votre site. <b>SuperNode</b> = la commande ci-dessous.</li>
     <li><b>ClientApp</b> = <code>lab1/client_app.py</code> : lit vos données et interroge votre modèle. Flower l'envoie au lancement.</li>
   </ul>
 
-  <h3>a. Votre site</h3>
-  <div class="row" id="site"></div>
-  <label>Adresse URL du coordinateur (⚠ elle doit être accessible depuis votre serveur)
-    <input id="addr" value="127.0.0.1" autocomplete="off" spellcheck="false">
-  </label>
-  <p>Vérifiez l'accès au coordinateur&nbsp;:</p>
+  <h3>a. Vérifier l'accès au coordinateur</h3>
+  <p class="where wsl">Ubuntu (WSL)</p>
   <div id="ping"></div>
-  <p class="tip">Attendu : <code>succeeded!</code> Sinon : adresse erronée ou pare-feu.</p>
+  <p class="tip" id="pingok"></p>
 
-  <h3>b. Lancer, depuis le dossier fedsov-lab</h3>
+  <h3>b. Lancer vos sites, depuis le dossier fedsov-lab</h3>
+  <p class="where wsl">Ubuntu (WSL)</p>
   <div id="node"></div>
   <p>Le terminal reste occupé : le site attend la question. Laissez-le ouvert.</p>
-  <p class="tip">Si le terminal répond <code>Command not found</code>, tapez <code>bash</code> d'abord.</p>
+  <p class="tip nowin">Si le terminal répond <code>Command not found</code>, tapez <code>bash</code> d'abord.</p>
+  <details><summary>Ce que dit cette commande</summary>
+    <ul class="map tip" id="nodex"></ul>
+  </details>
 </div></section>
 
 <section class="band step"><div class="in">
-  <h2>Interroger tous les sites : flwr run</h2>
-  <p>Quand tous les sites sont connectés, une seule personne lance la question ; tous les sites répondent.</p>
+  <h2>Interroger vos sites : flwr run</h2>
+  <p>Quand vos sites sont connectés, lancez la question&nbsp;: chaque site répond.</p>
   <h3>a. Une fois : déclarer le coordinateur</h3>
-  <p>Ajoutez ces lignes à <code>~/.flwr/config.toml</code>&nbsp;:</p>
+  <p>Cette commande ajoute votre coordinateur à <code>~/.flwr/config.toml</code>&nbsp;:</p>
+  <p class="where wsl">Ubuntu (WSL)</p>
   <div id="conf"></div>
+  <p class="tip">Une seule fois&nbsp;: lancée deux fois, elle ajoute le bloc deux fois et <code>flwr</code> refuse le fichier (<code>Please ensure it is valid TOML</code>). Pour changer d'adresse, modifiez le fichier.</p>
   <h3>b. Lancer, depuis le dossier fedsov-lab</h3>
+  <p class="where wsl">Ubuntu (WSL)</p>
   <div id="run"></div>
+  <p class="tip">À lancer dans un nouveau terminal, depuis le dossier fedsov-lab, environnement activé (<code class="act">source .venv/bin/activate</code>).</p>
+  <p class="tip l0only">Sans GPU, comptez quelques minutes par site.</p>
   <h3>c. Évaluer</h3>
   <p>Une ligne par site, par exemple&nbsp;:</p>
   <div class="cmd" id="obs"></div>
   <ul class="map" id="look"></ul>
   <div class="l1only" style="display:flex;flex-direction:column;gap:12px">
-    <p>Vérifiez avec votre propre export (remplacez A par votre site)&nbsp;:</p>
-    <div class="cmd">head -n 12 dataset_cho/site_A/insilico_noisy_A_train.csv</div>
+    <p>Vérifiez avec votre propre export&nbsp;:</p>
+    <div id="head"></div>
   </div>
   <p class="tip">À titre d'exercice : en déploiement, l'évaluation ne sera pas aussi simple, car personne n'a accès aux données de tous les sites.</p>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>À vous de jouer</h2>
+  <p>Changez la question, le modèle ou ce que le site lui montre, relancez&nbsp;: les réponses s'améliorent-elles ou se dégradent-elles&nbsp;? Tout se modifie dans le dossier fedsov-lab, sur la machine du coordinateur. Inutile de relancer vos sites&nbsp;: <code>flwr run</code> leur envoie le code à chaque lancement.</p>
+
+  <h3>1. La question&nbsp;: <code>lab1/prompt.py</code></h3>
+  <p>Ajoutez ces lignes à la fin du fichier&nbsp;: une nouvelle série nommée <code>mine</code>, avec pour chaque question une clé, le texte et le type de réponse (<code>"text"</code>, <code>"name"</code> ou <code>"names"</code>). Elle reprend la mise en forme de <code>easy</code>.</p>
+  <div class="cmd">QUESTIONS["mine"] = {
+    "feed_columns": ("Which columns describe the bolus feed?", "names"),
+}
+TEMPLATES["mine"] = TEMPLATES["easy"]</div>
+  <p>Puis posez-la&nbsp;:</p>
+  <div class="cmd">flwr run . lab-deploy --stream --run-config "questions='mine'"</div>
+
+  <h3>2. Le modèle&nbsp;: « Vos réglages » et <code>lab1/model.py</code></h3>
+  <p>Le nom du modèle se change dans « Vos réglages »&nbsp;; relancez alors le serveur et les sites. La requête envoyée au serveur est dans <code>lab1/model.py</code>&nbsp;:</p>
+  <pre class="snip">body = {"model": model, "temperature": 0, "max_tokens": 500, ...</pre>
+  <p class="tip"><code>temperature</code> 0&nbsp;: la même question donne la même réponse. <code>max_tokens</code>&nbsp;: longueur maximale de la réponse.</p>
+
+  <h3>3. Ce que le site montre au modèle&nbsp;: <code>lab1/client_app.py</code></h3>
+  <pre class="snip">head = "\n".join(open(...).read().splitlines()[:30])</pre>
+  <p class="tip">Les 30 premières lignes de votre fichier, soit environ 5&nbsp;500 tokens. Plus de lignes donnent plus d'exemples au modèle, mais le prompt et la réponse doivent tenir dans les 8&nbsp;192 tokens du contexte.</p>
+
+  <div class="box l1only">
+    <h3>4. Votre évaluation&nbsp;: un script à part</h3>
+    <p>Les réponses arrivent dans <code id="respath"></code>. Créez <code>mon_evaluation.py</code> dans le dossier fedsov-lab, remplacez les <code>...</code> par vos réponses, lues dans votre fichier&nbsp;:</p>
+    <div id="evalpy"></div>
+    <div class="cmd">python mon_evaluation.py</div>
+    <p class="tip">Hors de <code>lab1/</code>, le script reste séparé du code du lab&nbsp;: le modèle ne voit jamais vos réponses attendues.</p>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <a class="next" href="https://manjahdani.github.io/fedsov-lab/lab2.html"><span class="k">Suite</span><b>Lab 2 : adapter le modèle à votre site</b><span class="u">https://manjahdani.github.io/fedsov-lab/lab2.html</span></a>
 </div></section>
 
 <script>
 {
 const LVL=[
   {runs:["trivial"],obs:"site 0: {'hello': 'Hello, world!'}",
-   look:["Chaque site a-t-il répondu ?","Les réponses sont enregistrées chez le coordinateur : results/trivial/site0.json, site1.json…"]},
+   look:["Chaque site a-t-il répondu ?","Les réponses sont enregistrées par votre coordinateur : results/trivial/site0.json, site1.json…"]},
   {runs:["trivial","easy"],obs:"site 0: {'experiment_id_column': 'ExpID', 'time_column': 'Time', 'titer_unit': 'mg/L', 'quality_attributes': ['Aggr', 'HCP', 'LMW', 'C_A', 'C_B', 'C_N']}",
-   look:["Ouvrez votre fichier dataset_cho/site_X/insilico_noisy_X_train.csv : les réponses sont-elles justes ?","Comparez avec les autres sites.","Changez de modèle et relancez : qu'est-ce qui change ?"]}
+   look:["Ouvrez votre fichier dataset_cho/site_X/insilico_noisy_X_train.csv : les réponses sont-elles justes ?","Le modèle donne-t-il le nom exact de la colonne (Time) ou sa description (Reaction Time) ?","Comparez avec les autres sites.","Changez de modèle et relancez : qu'est-ce qui change ?"]}
 ];
-const S={n:1,site:0,lvl:1,cap:null};
+const MODEL={"0ollama":"smollm2:360m","1ollama":"ministral-3:3b","1vllm":"mistralai/Ministral-3-3B-Instruct-2512"};
+const S={os:"linux",n:1,sites:[0],lvl:1,eng:"vllm",cap:null,key:""};
+const VLLM_GB=6.1; // Ministral 3B, vLLM, 8192 tokens: measured on a 20 GB card, fails at 30 % (6 GB)
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const cmd=t=>`<div class="cmd"><button type="button">Copier</button>${esc(t)}</div>`;
 const buttons=(el,items,key)=>{
   $(el).innerHTML=items.map(([l,v])=>`<button type="button" class="opt" data-v="${v}" aria-pressed="${S[key]==v}">${esc(l)}</button>`).join("");
-  $(el).onclick=e=>{const b=e.target.closest(".opt");if(!b)return;S[key]=+b.dataset.v;draw()};
+  $(el).onclick=e=>{const b=e.target.closest(".opt");if(!b)return;const v=b.dataset.v;S[key]=isNaN(v)?v:+v;draw()};
 };
+$("site").onclick=e=>{const b=e.target.closest(".opt");if(!b)return;const v=+b.dataset.v;
+  if(S.sites.includes(v))return;S.sites=[...S.sites.slice(1),v];draw()};  // full: the oldest choice gives way
+$("count").onclick=e=>{const b=e.target.closest(".opt");if(!b)return;S.n=+b.dataset.v;
+  while(S.sites.length>S.n)S.sites.pop();
+  for(let i=S.sites.at(-1);S.sites.length<S.n;){i=(i+1)%6;if(!S.sites.includes(i))S.sites.push(i)}
+  draw()};
 $("lvl").onclick=e=>{const b=e.target.closest(".opt");if(!b||b.getAttribute("aria-disabled")==="true")return;S.lvl=+b.dataset.v;draw()};
 function draw(){
   const smi=$("smi").value,names=[...smi.matchAll(/^\|\s+\d+\s+(.+?)\s+(?:On|Off)\s+\|/gm)].map(x=>x[1]),
@@ -243,23 +336,76 @@ function draw(){
   const ok=[true,S.cap===null||S.cap>=11.5];
   if(!ok[S.lvl])S.lvl=0;
   for(const b of $("lvl").children){const v=+b.dataset.v;b.setAttribute("aria-pressed",v===S.lvl);b.setAttribute("aria-disabled",!ok[v])}
-  document.body.className="l"+S.lvl;
+  const win=S.os==="win",eng=S.lvl&&S.os!=="mac"&&!win?S.eng:"ollama",vl=eng==="vllm",key=S.lvl+eng;
+  document.body.className="l"+S.lvl+" e-"+eng+" os-"+S.os;
+  buttons("os",[["Linux","linux"],["Windows (WSL 2)","wsl"],["Windows (sans WSL)","win"],["macOS","mac"]],"os");
+  const env=(k,v)=>win?`$env:${k}="${v}"; `:`${k}=${v} `;
+  for(const c of document.querySelectorAll(".act"))c.textContent=win?".venv\\Scripts\\Activate.ps1":"source .venv/bin/activate";
+  if(S.key!==key){S.key=key;$("mid").value=MODEL[key]}
   const lv=LVL[S.lvl];
-  buttons("site",[..."ABCDEF"].map((l,i)=>["Site "+l,i]),"site");
-  const id=$("mid").value.trim()||"mistralai/Ministral-3-3B-Instruct-2512",extra=id.startsWith("mistralai/")?" --tokenizer-mode mistral --config-format mistral --load-format mistral":"";
-  S.n=S.lvl?Math.min(6,Math.max(1,parseInt($("nsrv").value)||1)):1;
-  const util=Math.floor(90/S.n)/100;
+  $("count").innerHTML=[1,2,3,4,5,6].map(k=>`<button type="button" class="opt" data-v="${k}" aria-pressed="${S.n===k}">${k} site${k>1?"s":""}</button>`).join("");
+  $("site").innerHTML=[..."ABCDEF"].map((l,i)=>`<button type="button" class="opt" data-v="${i}" aria-pressed="${S.sites.includes(i)}">Site ${l}</button>`).join("");
+  const sites=[...S.sites].sort();
+  buttons("eng",[["Ollama","ollama"],["vLLM","vllm"]],"eng");
+  const id=$("mid").value.trim()||MODEL[key],extra=id.startsWith("mistralai/")?" --tokenizer-mode mistral --config-format mistral --load-format mistral":"";
+  const util=Math.floor(90/S.n)/100,letter=k=>"ABCDEF"[sites[k]];
   $("serve").innerHTML=Array.from({length:S.n},(_,k)=>
-    (S.n>1?`<p>Terminal ${k+1}</p>`:"")+cmd(`vllm serve ${id} --port ${8000+k} --max-model-len 8192 --gpu-memory-utilization ${util}${extra}`)).join("");
+    (S.n>1?`<p>Terminal du serveur ${k+1}, pour le site ${letter(k)}</p>`:"")+cmd(`~/vllm/vllm-env/bin/vllm serve ${id} --port ${8000+k} --max-model-len 8192 --gpu-memory-utilization ${util}${extra}`)).join("");
+  const ready=`<p>Le serveur est prêt quand cette commande répond&nbsp;:</p>${S.os==="wsl"?'<p class="where">Ubuntu (WSL)</p>':""}${cmd(win?"curl.exe http://127.0.0.1:11434/v1/models":"curl http://127.0.0.1:11434/v1/models")}`,
+        shared=`Un seul serveur Ollama sert tous les sites de la machine.`;
+  const ps=S.os==="wsl"?'<p class="where">Windows (PowerShell)</p>':"";
+  $("oll").innerHTML=S.os==="wsl"||win
+    ?`<p>Ollama tourne dans Windows. Réglez une fois son contexte, puis quittez Ollama (icône près de l'horloge) et relancez-le depuis le menu Démarrer&nbsp;:</p>${ps}${cmd("setx OLLAMA_CONTEXT_LENGTH 8192")}<p>Téléchargez le modèle&nbsp;:</p>${ps}${cmd(`ollama pull ${id}`)}${ready}<p class="tip">${shared}${win?"":" Si <code>curl</code> ne répond pas depuis Ubuntu alors qu'Ollama tourne&nbsp;: WSL doit partager le réseau de Windows (mode miroir, voir le Lab 0&nbsp;: <a href=\"https://manjahdani.github.io/fedsov-lab/lab0.html\">https://manjahdani.github.io/fedsov-lab/lab0.html</a>)."}</p>`
+    :(S.os==="mac"
+      ?`<p>Quittez l'application Ollama (icône dans la barre des menus), puis lancez le serveur dans un terminal à part&nbsp;:</p>${cmd("OLLAMA_CONTEXT_LENGTH=8192 ollama serve")}<p>Puis, dans un autre terminal, téléchargez le modèle&nbsp;:</p>`
+      :`<p>Ollama tourne déjà depuis l'installation, avec un contexte de 8&nbsp;192 tokens. Téléchargez le modèle&nbsp;:</p>`)
+    +`${cmd(`ollama pull ${id}`)}${ready}<p class="tip">${shared}${S.os==="linux"?" Si <code>curl</code> ne répond pas, lancez le serveur dans un terminal à part&nbsp;: <code>OLLAMA_CONTEXT_LENGTH=8192 ollama serve</code>. Après une première question, <code>ollama ps</code> doit afficher 8192 dans la colonne CONTEXT&nbsp;; sinon, reprenez le réglage du contexte dans l'installation, <a href=\"https://manjahdani.github.io/fedsov-lab/\">https://manjahdani.github.io/fedsov-lab/</a>.":""}</p>`;
   const addr=$("addr").value.trim()||"127.0.0.1";
-  $("ping").innerHTML=cmd(`nc -vz -w 3 ${addr} 9190`);
+  $("coord").innerHTML=cmd(`${env("LAB_RESULTS","results")}flower-superlink --insecure --port 9190 --disable-runtime-dependency-installation`);
+  $("ping").innerHTML=cmd(win?`Test-NetConnection ${addr} -Port 9190`:`nc -vz -w 3 ${addr} 9190`);
+  $("pingok").innerHTML=`Attendu&nbsp;: <code>${win?"TcpTestSucceeded : True":"succeeded!"}</code> Sinon&nbsp;: adresse erronée ou pare-feu.`;
   $("node").innerHTML=Array.from({length:S.n},(_,k)=>{
-    const i=(S.site+k)%6,l="ABCDEF"[i];
-    const url=S.lvl?`http://127.0.0.1:${8000+k}/v1`:"http://127.0.0.1:11434/v1";
-    return (S.n>1?`<p>Terminal ${S.n+k+1}, site ${l}</p>`:"")+cmd(`SITE_DATA=dataset_cho/site_${l} flower-supernode --insecure --superlink ${addr}:9190${S.n>1?` --port ${9194+k}`:""} --node-config "partition-id=${i} llm-url='${url}' llm-model='${S.lvl?id:"smollm2:360m"}'"`);
-  }).join("")+(S.n>1?`<p class="tip">${S.n} serveurs, ${S.n} sites : chaque site interroge son propre serveur.</p>`:"");
-  $("conf").innerHTML=cmd(`[superlink.lab-deploy]\naddress = "${addr}:9190"\ninsecure = true`);
+    const i=sites[k],l="ABCDEF"[i];
+    const url=vl?`http://127.0.0.1:${8000+k}/v1`:"http://127.0.0.1:11434/v1";
+    return (S.n>1?`<p>Terminal du site ${l}</p>`:"")+cmd(`${env("SITE_DATA",win?`dataset_cho\\site_${l}`:`dataset_cho/site_${l}`)}flower-supernode --insecure --superlink ${addr}:9190${S.n>1?` --port ${9194+k}`:""} --node-config "partition-id=${i} llm-url='${url}' llm-model='${id}'"`);
+  }).join("")+(S.n>1?`<p class="tip">${S.n} sites, ${vl?`${S.n} serveurs vLLM : chaque site interroge son propre serveur`:"un seul serveur Ollama : tous interrogent le même modèle"}.</p>`:"");
+  const x=sites[0],xl="ABCDEF"[x],xu=vl?"http://127.0.0.1:8000/v1":"http://127.0.0.1:11434/v1";
+  $("nodex").innerHTML=`<li><code>${esc(env("SITE_DATA",win?`dataset_cho\\site_${xl}`:`dataset_cho/site_${xl}`).trim())}</code>&nbsp;: dossier de données du site.</li>
+    <li><code>flower-supernode</code>&nbsp;: le programme Flower du site.</li>
+    <li><code>--insecure</code>&nbsp;: sans chiffrement, pour l'atelier seulement.</li>
+    <li><code>--superlink ${esc(addr)}:9190</code>&nbsp;: adresse du coordinateur.</li>
+    ${S.n>1?`<li><code>--port 9194</code>&nbsp;: port local propre à chaque site.</li>`:""}
+    <li><code>partition-id=${x}</code>&nbsp;: numéro du site (A&nbsp;=&nbsp;0 … F&nbsp;=&nbsp;5), qui choisit le fichier lu.</li>
+    <li><code>llm-url='${xu}'</code>&nbsp;: serveur de modèle interrogé par ce site. Avec <code>127.0.0.1</code>, les lignes du fichier ne quittent pas la machine.</li>
+    <li><code>llm-model='${esc(id)}'</code>&nbsp;: nom du modèle sur ce serveur.</li>`;
+  $("conf").innerHTML=cmd(win?`New-Item -ItemType Directory -Force "$HOME\\.flwr" | Out-Null\nAdd-Content "$HOME\\.flwr\\config.toml" @"\n[superlink.lab-deploy]\naddress = "${addr}:9190"\ninsecure = true\n"@`:`mkdir -p ~/.flwr && cat >> ~/.flwr/config.toml <<'EOF'\n[superlink.lab-deploy]\naddress = "${addr}:9190"\ninsecure = true\nEOF`);
   $("run").innerHTML=lv.runs.map((q,k)=>(lv.runs.length>1?`<p>${k?"Puis les questions de format":"D'abord le test à blanc"}&nbsp;:</p>`:"")+cmd(`flwr run . lab-deploy --stream --run-config "questions='${q}'"`)).join("");
+  const sl="ABCDEF"[sites[0]],chosen=sites.map(i=>"ABCDEF"[i]).join(", "),pl=S.n>1?"s":"";
+  const gb=S.cap?util*S.cap:null,small=vl&&id===MODEL["1vllm"]&&(gb?gb<VLLM_GB:S.n>2);
+  $("sum").innerHTML=`<b>Ce que vous lancez&nbsp;:</b><ul>
+    <li>Votre coordinateur, ${esc(addr)}:9190.</li>
+    <li>${S.n} site${pl} (${chosen}), chacun dans son terminal, chacun ne lisant que son propre fichier.</li>
+    <li>${vl?`${S.n} serveur${pl} vLLM avec <code>${esc(id)}</code>, un par site${S.n>1?`, chacun avec ${Math.round(util*100)}&nbsp;% de la mémoire de la carte${gb?` (${gb.toFixed(1).replace(".",",")}&nbsp;Go)`:""}`:""}.`:`1 serveur Ollama avec <code>${esc(id)}</code>, partagé par ${S.n>1?`les ${S.n} sites`:"votre site"} : un seul modèle en mémoire.`}</li>
+    <li>Soit ${2+S.n+(vl?S.n:S.os==="mac"?1:0)} terminaux ouverts, avec celui de <code>flwr run</code>.</li>
+    <li>Questions&nbsp;: ${lv.runs.join(", puis ")}.</li></ul>`
+  +(vl&&id===MODEL["1vllm"]?`<p class="${small?"warn":"tip"}">${small?(gb?"Ne tiendra pas sur votre carte&nbsp;: ":"À vérifier&nbsp;: "):""}Ministral 3B avec vLLM demande environ 6&nbsp;Go par serveur&nbsp;; sur une carte de 20&nbsp;Go, 2 serveurs au plus.${small?(gb?" Réduisez le nombre de sites ou passez à Ollama.":" Collez la sortie de <code>nvidia-smi</code> (réglage Niveau) pour le calcul exact."):""}</p>`:"");
+  $("head").innerHTML=cmd(win?`Get-Content dataset_cho\\site_${sl}\\insilico_noisy_${sl}_train.csv -TotalCount 12`:`head -n 12 dataset_cho/site_${sl}/insilico_noisy_${sl}_train.csv`);
+  const res=`results/easy/site${sites[0]}.json`;
+  $("respath").textContent=res;
+  $("evalpy").innerHTML=cmd(`"""Mon évaluation : compare les réponses du modèle aux miennes."""
+import json
+
+ATTENDU = {                     # vos réponses, site ${sl}
+    "experiment_id_column": "...",
+    "time_column": "...",
+    "titer_unit": "...",
+    "quality_attributes": ["..."],
+}
+reponse = json.load(open("${res}"))["answer"]
+for cle, attendu in ATTENDU.items():
+    obtenu = reponse.get(cle)
+    juste = sorted(obtenu or []) == sorted(attendu) if isinstance(attendu, list) else obtenu == attendu
+    print("juste" if juste else "faux ", cle, ":", obtenu)`);
   $("obs").textContent=lv.obs;
   $("look").innerHTML=lv.look.map(t=>`<li>${esc(t)}</li>`).join("");
 }
@@ -268,7 +414,7 @@ document.addEventListener("click",e=>{
   const t=b.parentElement.textContent.replace(/^Copier/,"");
   navigator.clipboard.writeText(t).then(()=>{b.textContent="Copié";setTimeout(()=>b.textContent="Copier",1500)},()=>{b.textContent="Sélectionnez"});
 });
-for(const k of ["addr","nsrv","mid","smi"])$(k).addEventListener("input",draw);
+for(const k of ["addr","mid","smi"])$(k).addEventListener("input",draw);
 document.querySelectorAll(".cmd:not(:has(button)):not(#obs)").forEach(c=>c.insertAdjacentHTML("afterbegin",'<button type="button">Copier</button>'));
 draw();
 }

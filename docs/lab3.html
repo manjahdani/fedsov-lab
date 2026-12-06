@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 3 : entraîner ensemble</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: professional lab protocol, few words. Same system as the Lab 1 and Lab 2 pages.
+   IDEA: Lab 2's adapter, trained by the six sites together with Flower; then each site compares alone and together.
+   LAYOUT: one column, bands, steps numbered by CSS; commands follow the chosen site and coordinator address. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e4ecee);--mute:light-dark(#5b636b,#9aa9ad);
+--acc:light-dark(#0b5d63,#5fc3c9);--soft:light-dark(#e6f1f1,#13272a);--rule:light-dark(#dde2e5,#24343a);--code:#0f1a1c;--codeink:#dbe7e8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;counter-reset:step}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px);border-bottom:1px solid var(--rule)}
+.in{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,6vw,48px)}h2{font-size:30px}
+h3{font-size:17px;margin:8px 0 0}
+p{margin:0}.tip{font-size:14px;color:var(--mute)}
+.step h2::before{counter-increment:step;content:"Étape " counter(step);display:block;color:var(--acc);font:16px Inter,sans-serif;margin-bottom:6px}
+a{color:var(--acc);overflow-wrap:anywhere}
+.cmd{position:relative;background:var(--code);color:var(--codeink);border-radius:8px;padding:14px 92px 14px 16px;font:14px/1.5 "JetBrains Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.cmd button{position:absolute;top:8px;right:8px;background:#24383b;color:#fff;border:0;border-radius:6px;padding:0 12px;height:36px;font:13px Inter,sans-serif;cursor:pointer}
+.out{margin:0;background:var(--soft);border-radius:8px;padding:12px 14px;font:13px/1.5 "JetBrains Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.opt{min-height:44px;padding:8px 14px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);font:15px Inter,sans-serif;cursor:pointer}
+.opt[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.opt:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+label{font-size:15px;display:flex;flex-direction:column;gap:6px}
+input{font:16px Inter,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);width:100%;max-width:420px}
+code{font-family:"JetBrains Mono",monospace;font-size:.9em;background:var(--soft);padding:.05em .35em;border-radius:4px}
+.proc{list-style:none;margin:0;padding:0;display:flex;align-items:stretch;gap:6px}
+.proc li{flex:1 1 0;background:var(--soft);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:2px}
+.proc b{font-size:15px}.proc li span{font-size:13px;color:var(--mute);line-height:1.35}
+.pa{align-self:center;color:var(--acc);font-size:16px}
+@media(max-width:640px){.proc{flex-direction:column}.pa{transform:rotate(90deg);align-self:flex-start;margin-left:14px;line-height:1}}
+.map{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{font-weight:600;font-size:14px;color:var(--mute)}
+th.n,td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.me td{background:var(--soft);font-weight:600}
+.fed{margin:0;display:flex;flex-direction:column;gap:8px}.fed svg{width:100%;max-width:640px;height:auto}
+.fed .bx{fill:var(--bg);stroke:var(--mute);stroke-width:1.5}.fed .fz{fill:var(--rule);stroke:var(--mute)}.fed .tr{fill:var(--acc)}
+.fed .ar{fill:none;stroke:var(--acc);stroke-width:1.5}
+.fed text{fill:var(--ink);font-family:Inter,sans-serif;text-anchor:middle}.fed .b{font:600 14px Inter,sans-serif}.fed .s{font-size:13px;fill:var(--mute)}
+.fed figcaption{font-size:14px;color:var(--mute)}
+.fedbar{display:flex;align-items:center;gap:14px}.fedbar p{font-size:15px;line-height:1.35}.fedbar span{color:var(--mute)}
+.fed text[data-ph]{transition:fill .2s}.fed text.on{fill:var(--acc);font-weight:600}
+.fed .tk{opacity:0;transition:transform .9s ease-in-out,opacity .15s}.fed .tk.show{opacity:1}.fed .tk.jump{transition:none}
+.fed .tk circle{fill:var(--bg);stroke:var(--acc);stroke-width:1.5}
+.fed .ad.busy{animation:fedbusy .5s ease-in-out infinite alternate}@keyframes fedbusy{to{opacity:.25}}
+.fed .curve{margin-top:4px}.fed .sg{stroke:var(--acc);stroke-width:2;opacity:0;transition:opacity .4s}.fed .pt{opacity:0;transition:opacity .4s}.fed .pt circle{fill:var(--acc)}
+.fed .pt .v{font-size:13px;fill:var(--ink)}.fed .sg.show,.fed .pt.show{opacity:1}
+details{background:var(--soft);border-radius:8px;padding:10px 14px;display:flex;flex-direction:column;gap:10px}
+summary{cursor:pointer;font-weight:600;min-height:28px}details[open] summary{margin-bottom:8px}details p{margin-top:10px}
+</style>
+</head>
+<body>
+
+<section class="band"><div class="in">
+  <h1>Lab 3 : entraîner ensemble</h1>
+  <p>Lab 1&nbsp;: données au même format. Lab 2&nbsp;: un adaptateur par site, seul.</p>
+  <p><b>Lab 3&nbsp;:</b> un seul adaptateur LoRA pour les quatre sites du même procédé (A, B, E, F), sans partager les lots. Puis comparaison avec le Lab 2. En exercice, C et D rejoignent.</p>
+  <h3>FedAvg, tour après tour</h3>
+  <p>Les lots restent sur place, seul l'adaptateur circule.</p>
+  <figure class="fed" id="fed">
+    <div class="fedbar"><button type="button" class="opt" id="fedplay">Pause</button><p><b id="fedround">Tour 1 sur 10</b><br><span id="fedphase"></span></p></div>
+    <svg viewBox="0 0 640 300" role="img" aria-label="Animation de dix tours : à chaque tour, le coordinateur envoie l'adaptateur aux sites A, B, E et F, chaque site l'entraîne sur ses 20 lots et le renvoie, le coordinateur fait la moyenne. Les lots ne quittent pas les sites.">
+      <defs><marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="var(--acc)"/></marker></defs>
+      <path class="ar" d="M252,90 L93,194" marker-end="url(#fa)"/><path class="ar" d="M117,196 L272,92" marker-end="url(#fa)"/>
+      <path class="ar" d="M310,90 L308,194" marker-end="url(#fa)"/><path class="ar" d="M332,196 L330,92" marker-end="url(#fa)"/>
+      <path class="ar" d="M368,90 L523,194" marker-end="url(#fa)"/><path class="ar" d="M547,196 L388,92" marker-end="url(#fa)"/>
+      <rect class="bx" x="215" y="8" width="210" height="80" rx="8"/>
+      <text class="b" x="320" y="32">Coordinateur</text>
+      <g class="ad coord"><rect class="tr" x="246" y="44" width="8" height="34" rx="2"/><rect class="tr" x="258" y="57" width="34" height="8" rx="2"/></g>
+      <text class="s" data-ph="4" x="355" y="66">④ moyenne</text>
+      <text class="s" data-ph="1" x="92" y="136">① envoie l'adaptateur</text>
+      <text class="s" data-ph="3" x="548" y="136">③ renvoie l'adaptateur</text>
+      <rect class="bx" x="10" y="200" width="190" height="92" rx="8"/>
+      <text class="b" x="105" y="222">Site A</text>
+      <path class="fz" d="M32,240 v26 a24,7 0 0 0 48,0 v-26"/><ellipse class="fz" cx="56" cy="240" rx="24" ry="7"/>
+      <text class="s" x="56" y="287">20 lots</text>
+      <g class="ad site"><rect class="tr" x="128" y="234" width="8" height="34" rx="2"/><rect class="tr" x="140" y="247" width="34" height="8" rx="2"/></g>
+      <text class="s" data-ph="2" x="151" y="287">② entraîne</text>
+      <rect class="bx" x="225" y="200" width="190" height="92" rx="8"/>
+      <text class="b" x="320" y="222">Site B</text>
+      <path class="fz" d="M247,240 v26 a24,7 0 0 0 48,0 v-26"/><ellipse class="fz" cx="271" cy="240" rx="24" ry="7"/>
+      <text class="s" x="271" y="287">20 lots</text>
+      <g class="ad site"><rect class="tr" x="343" y="234" width="8" height="34" rx="2"/><rect class="tr" x="355" y="247" width="34" height="8" rx="2"/></g>
+      <text class="s" data-ph="2" x="366" y="287">② entraîne</text>
+      <rect class="bx" x="440" y="200" width="190" height="92" rx="8"/>
+      <text class="b" x="535" y="222">Site F</text>
+      <path class="fz" d="M462,240 v26 a24,7 0 0 0 48,0 v-26"/><ellipse class="fz" cx="486" cy="240" rx="24" ry="7"/>
+      <text class="s" x="486" y="287">20 lots</text>
+      <g class="ad site"><rect class="tr" x="558" y="234" width="8" height="34" rx="2"/><rect class="tr" x="570" y="247" width="34" height="8" rx="2"/></g>
+      <text class="s" data-ph="2" x="581" y="287">② entraîne</text>
+      <text class="b" x="427" y="250">…</text>
+      <g class="tk"><circle r="16"/><rect class="tr" x="-8" y="-10" width="5" height="20" rx="1.5"/><rect class="tr" x="-1" y="-2.5" width="15" height="5" rx="1.5"/></g><g class="tk"><circle r="16"/><rect class="tr" x="-8" y="-10" width="5" height="20" rx="1.5"/><rect class="tr" x="-1" y="-2.5" width="15" height="5" rx="1.5"/></g><g class="tk"><circle r="16"/><rect class="tr" x="-8" y="-10" width="5" height="20" rx="1.5"/><rect class="tr" x="-1" y="-2.5" width="15" height="5" rx="1.5"/></g>
+    </svg>
+    <svg class="curve" viewBox="0 0 640 120" role="img" aria-label="ADE moyen de A, B, E et F : 2,16 pour le modèle tel quel, puis 1,62, 1,55, 1,51, 1,49, 1,48, 1,46, 1,46, 1,45, 1,44, 1,44 après les tours 1 à 10."><line class="sg" data-i="1" x1="60" y1="23.0" x2="114" y2="65.8"/><line class="sg" data-i="2" x1="114" y1="65.8" x2="168" y2="71.5"/><line class="sg" data-i="3" x1="168" y1="71.5" x2="222" y2="74.7"/><line class="sg" data-i="4" x1="222" y1="74.7" x2="276" y2="76.4"/><line class="sg" data-i="5" x1="276" y1="76.4" x2="330" y2="77.4"/><line class="sg" data-i="6" x1="330" y1="77.4" x2="384" y2="78.8"/><line class="sg" data-i="7" x1="384" y1="78.8" x2="438" y2="79.2"/><line class="sg" data-i="8" x1="438" y1="79.2" x2="492" y2="79.9"/><line class="sg" data-i="9" x1="492" y1="79.9" x2="546" y2="80.2"/><line class="sg" data-i="10" x1="546" y1="80.2" x2="600" y2="80.5"/><g class="pt" data-i="0"><circle cx="60" cy="23.0" r="5"/><text class="v" x="60" y="12.0">2,16</text></g><g class="pt" data-i="1"><circle cx="114" cy="65.8" r="5"/><text class="v" x="114" y="54.8">1,62</text></g><g class="pt" data-i="2"><circle cx="168" cy="71.5" r="5"/><text class="v" x="168" y="60.5">1,55</text></g><g class="pt" data-i="3"><circle cx="222" cy="74.7" r="5"/><text class="v" x="222" y="63.7">1,51</text></g><g class="pt" data-i="4"><circle cx="276" cy="76.4" r="5"/><text class="v" x="276" y="65.4">1,49</text></g><g class="pt" data-i="5"><circle cx="330" cy="77.4" r="5"/><text class="v" x="330" y="66.4">1,48</text></g><g class="pt" data-i="6"><circle cx="384" cy="78.8" r="5"/><text class="v" x="384" y="67.8">1,46</text></g><g class="pt" data-i="7"><circle cx="438" cy="79.2" r="5"/><text class="v" x="438" y="68.2">1,46</text></g><g class="pt" data-i="8"><circle cx="492" cy="79.9" r="5"/><text class="v" x="492" y="68.9">1,45</text></g><g class="pt" data-i="9"><circle cx="546" cy="80.2" r="5"/><text class="v" x="546" y="69.2">1,44</text></g><g class="pt" data-i="10"><circle cx="600" cy="80.5" r="5"/><text class="v" x="600" y="69.5">1,44</text></g><text class="s" x="60" y="112">tel quel</text><text class="s" x="114" y="112">tour 1</text><text class="s" x="168" y="112">2</text><text class="s" x="222" y="112">3</text><text class="s" x="276" y="112">4</text><text class="s" x="330" y="112">5</text><text class="s" x="384" y="112">6</text><text class="s" x="438" y="112">7</text><text class="s" x="492" y="112">8</text><text class="s" x="546" y="112">9</text><text class="s" x="600" y="112">10</text></svg>
+    <figcaption>En bas&nbsp;: ADE moyen de A, B, E, F après chaque tour (plus bas = mieux), 8 jours observés, moyenne de trois <code>seed</code>, mesuré chez nous.</figcaption>
+  </figure>
+  <h3>Que régler en FL, en plus du modèle</h3>
+  <ul class="map">
+    <li><b>Stratégie d'agrégation</b>&nbsp;: ici FedAvg.</li>
+    <li><b>Pas locaux par tour</b> (<code>local-steps</code>)&nbsp;: plus de pas, moins d'échanges, mais des sites qui s'écartent.</li>
+    <li><b>Nombre de tours</b> (<code>num-server-rounds</code>)&nbsp;: compromis efficacité / communication. Ici 10.</li>
+    <li><b>Qui participe</b>&nbsp;: plus les sites diffèrent, moins la moyenne convient à chacun.</li>
+  </ul>
+  <h3>Déroulé du lab</h3>
+  <ol class="proc"><li><b>Lancer</b><span>coordinateur, A, B, E, F</span></li><span class="pa" aria-hidden="true">→</span><li><b>Entraîner</b><span>flwr run</span></li><span class="pa" aria-hidden="true">→</span><li><b>Comparer</b><span>avec le Lab 2</span></li><span class="pa" aria-hidden="true">→</span><li><b>Exercice</b><span>ajouter C et D</span></li></ol>
+  <p class="tip">10 tours × 40 pas, 8 jours observés.</p>
+  <p><b>Quitte votre site&nbsp;:</b> l'adaptateur (5 Mo), le nombre de lots, la note. Aucun lot. Le coordinateur voit l'adaptateur en clair.</p>
+  <p><b>Deux procédés&nbsp;:</b> C et D diffèrent de A, B, E, F (<a href="https://manjahdani.github.io/fedsov-lab/introduction.html">https://manjahdani.github.io/fedsov-lab/introduction.html</a>). Le run principal réunit un seul procédé&nbsp;; l'exercice ajoute C et D.</p>
+</div></section>
+
+<section class="band step"><div class="in">
+  <h2>Lancer le coordinateur et les sites</h2>
+  <p>Comme au Lab 1&nbsp;: vous lancez le coordinateur, puis les sites. Chaque site est un SuperNode, dans son propre terminal.</p>
+
+  <h3>a. Le coordinateur</h3>
+  <p>Celui du Lab 1 tourne encore&nbsp;: gardez-le. Sinon, depuis le dossier fedsov-lab&nbsp;:</p>
+  <div class="cmd">LAB_RESULTS=results flower-superlink --insecure --port 9190 --disable-runtime-dependency-installation</div>
+  <p class="tip">Sites lancés sur une autre machine&nbsp;: ajoutez <code>--host 0.0.0.0</code> au coordinateur et saisissez ci-dessous l'adresse de sa machine.</p>
+  <label>Adresse URL du coordinateur (la même qu'au Lab 1)
+    <input id="addr" value="127.0.0.1" autocomplete="off" spellcheck="false">
+  </label>
+
+  <h3>b. Les sites A, B, E et F, depuis le dossier fedsov-lab</h3>
+  <div id="node"></div>
+  <p>Laissez les terminaux ouverts. Chaque site est connecté quand son terminal affiche <code>SuperNode ID:</code>.</p>
+  <p class="tip">Arrêtez d'abord les SuperNodes et le serveur du modèle du Lab 1 (Ctrl+C dans leurs terminaux)&nbsp;: Ollama ou vLLM occupe la mémoire du GPU. <code>Command not found</code>&nbsp;: tapez <code>bash</code>.</p>
+  <p class="tip">Chaque site charge son propre Chronos-2&nbsp;: mesuré, six sites sur une même carte occupent environ 10 Go.</p>
+
+  <h3>c. Votre site du Lab 2</h3>
+  <p>Il est surligné dans les tableaux de comparaison.</p>
+  <div class="row" id="site"></div>
+</div></section>
+
+<section class="band step"><div class="in">
+  <h2>Entraîner : flwr run</h2>
+  <p>Les quatre sites sont connectés&nbsp;: lancez l'entraînement, dans un autre terminal.</p>
+  <h3>a. Choisir le Lab 3</h3>
+  <p>Dans <code>pyproject.toml</code>&nbsp;:</p>
+  <pre class="out">[tool.flwr.app.components]
+# serverapp = "lab1.server_app:app"
+# clientapp = "lab1.client_app:app"
+serverapp = "lab3.server_app:app"
+clientapp = "lab3.client_app:app"</pre>
+  <h3>b. Lancer, depuis le dossier fedsov-lab</h3>
+  <div class="cmd">flwr run . lab-deploy --stream --run-config "num-server-rounds=10"</div>
+  <p>≈ 5 min (mesuré, un GPU). Attendu à chaque tour&nbsp;:</p>
+  <pre class="out" id="obs">INFO :      [ROUND 1/10]
+INFO :      configure_train: Sampled 4 nodes (out of 4)
+INFO :      aggregate_train: Received 4 results and 0 failures
+INFO :      configure_evaluate: Sampled 4 nodes (out of 4)
+INFO :      aggregate_evaluate: Received 4 results and 0 failures
+INFO :          └──> Aggregated MetricRecord: {'ade_site0': 1.610…, 'ade_site1': 1.488…, …}</pre>
+  <p class="tip"><code>ade_site0</code> = A, <code>ade_site1</code> = B, <code>ade_site4</code> = E, <code>ade_site5</code> = F.</p>
+</div></section>
+
+<section class="band step"><div class="in">
+  <h2>Comparer</h2>
+  <p>Votre note au tour 10 vs votre <code>+ LoRA</code> du Lab 2. Nos résultats, ADE, plus bas = mieux&nbsp;:</p>
+  <table>
+    <thead><tr><th>Site</th><th class="n">Seul (Lab 2)</th><th class="n">Ensemble, tour 10</th></tr></thead>
+    <tbody id="cmp"></tbody>
+  </table>
+  <p>Au tour 10, les quatre sites font mieux que seuls&nbsp;: de 0,02 à 0,06.</p>
+  <p class="tip">Vérifié aussi chez nous sur trois <code>seed</code> et sur 50 autres lots par site, jamais utilisés&nbsp;: les quatre sites gagnent en moyenne, B le plus, F le moins.</p>
+</div></section>
+
+<section class="band step"><div class="in">
+  <h2>Exercice : ajouter C et D</h2>
+  <p>Lancez les sites C et D, dans deux terminaux de plus&nbsp;:</p>
+  <div id="node2"></div>
+  <p>Puis la même commande&nbsp;:</p>
+  <div class="cmd">flwr run . lab-deploy --stream --run-config "num-server-rounds=10"</div>
+  <p class="tip">Attendu&nbsp;: <code>Sampled 6 nodes (out of 6)</code>.</p>
+  <p><b>Questions&nbsp;:</b> au tour 10, comparez avec le Lab 2 et avec le run à quatre. Qu'observez-vous pour C et D&nbsp;? Pour A, B, E, F&nbsp;? Pourquoi&nbsp;?</p>
+  <details>
+    <summary>Nos résultats</summary>
+    <table>
+      <thead><tr><th>Site</th><th class="n">Seul (Lab 2)</th><th class="n">A, B, E, F, tour 10</th><th class="n">Six sites, tour 10</th></tr></thead>
+      <tbody id="cmp6"></tbody>
+    </table>
+    <p>D perd nettement face au Lab 2 (+0,13), dans chacune de nos trois <code>seed</code>. C change peu. Pour A, B, E, F, l'écart avec le run à quatre est faible et change d'une <code>seed</code> à l'autre.</p>
+  </details>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Le code</h2>
+  <h3>Le site : <code>lab3/client_app.py</code></h3>
+  <p>Reçoit l'adaptateur, l'entraîne, note la moyenne&nbsp;:</p>
+  <pre class="out">@app.train()
+def train(msg, context):
+    train, _ = load_data(DATA)                    # vos 20 lots
+    model = TimeSeriesFM()                        # le modèle du Lab 2
+    model.set_adapter(msg.content["arrays"]...)   # l'adaptateur reçu
+    model.fine_tune(train, steps=40, seed=0)      # 40 pas sur vos lots
+    ...                                           # repart : model.adapter et len(train)
+
+@app.evaluate()
+def evaluate(msg, context):
+    _, val = load_data(DATA)                      # vos 50 lots à noter
+    model = TimeSeriesFM()
+    model.set_adapter(msg.content["arrays"]...)   # l'adaptateur moyenné
+    ...                                           # repart : model.evaluate(val)</pre>
+
+  <h3>Le coordinateur : <code>lab3/server_app.py</code></h3>
+  <pre class="out">adapter = TimeSeriesFM().adapter       # un adaptateur vide
+strategy = FedAvg(...)                 # la moyenne des adaptateurs reçus
+strategy.start(grid=grid, initial_arrays=ArrayRecord(adapter), num_rounds=...)   # num-server-rounds</pre>
+
+</div></section>
+
+<script>
+{
+// ADE on the 50 batches to score on, 8 days observed, seed 0 (lower is better). Alone = Lab 2's "+ LoRA" (200 steps).
+// FOUR = Flower, A, B, E, F only, rounds 1 and 10; SIX = Flower, the six sites, round 10.
+const ALONE=[1.4617,1.2496,0.7920,0.6885,1.6487,1.5078];
+const FOUR={0:[1.6103,1.4313],1:[1.4885,1.2257],4:[1.7511,1.5847],5:[1.5868,1.4650]};
+const SIX=[1.4715,1.2572,0.7834,0.8146,1.5879,1.4686];
+const ORDER=[0,1,4,5,2,3];   // A, B, E, F first: C and D join at the exercise
+const S={site:0};
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cmd=t=>`<div class="cmd"><button type="button">Copier</button>${esc(t)}</div>`;
+const fr=v=>v.toFixed(2).replace(".",",");
+function draw(){
+  $("site").innerHTML=[..."ABCDEF"].map((l,i)=>`<button type="button" class="opt" data-v="${i}" aria-pressed="${S.site===i}">Site ${l}</button>`).join("");
+  const addr=$("addr").value.trim()||"127.0.0.1";
+  const site=(i,k)=>`<p>Site ${"ABCDEF"[i]}</p>`+cmd(`SITE_DATA=dataset_cho/site_${"ABCDEF"[i]} flower-supernode --insecure --superlink ${addr}:9190 --port ${9194+k} --node-config "partition-id=${i}"`);
+  $("node").innerHTML=ORDER.slice(0,4).map((i,k)=>site(i,k)).join("");
+  $("node2").innerHTML=ORDER.slice(4).map((i,k)=>site(i,k+4)).join("");
+  $("cmp").innerHTML=[0,1,4,5].map(i=>`<tr${S.site===i?' class="me"':""}><td>${"ABCDEF"[i]}</td><td class="n">${fr(ALONE[i])}</td><td class="n">${fr(FOUR[i][1])}</td></tr>`).join("");
+  $("cmp6").innerHTML=[..."ABCDEF"].map((l,i)=>`<tr${S.site===i?' class="me"':""}><td>${l}</td><td class="n">${fr(ALONE[i])}</td><td class="n">${FOUR[i]?fr(FOUR[i][1]):"–"}</td><td class="n">${fr(SIX[i])}</td></tr>`).join("");
+}
+$("site").onclick=e=>{const b=e.target.closest(".opt");if(!b)return;S.site=+b.dataset.v;draw()};
+$("addr").addEventListener("input",draw);
+document.addEventListener("click",e=>{
+  const b=e.target.closest(".cmd button");if(!b)return;
+  const t=b.parentElement.textContent.replace(/^Copier/,"");
+  navigator.clipboard.writeText(t).then(()=>{b.textContent="Copié";setTimeout(()=>b.textContent="Copier",1500)},()=>{b.textContent="Sélectionnez"});
+});
+document.querySelectorAll(".cmd:not(:has(button))").forEach(c=>c.insertAdjacentHTML("afterbegin",'<button type="button">Copier</button>'));
+draw();
+}
+
+// ---- the FedAvg animation: ten rounds, four phases each; the score of the shared adapter appears after each round
+{
+const PH=["① Le coordinateur envoie l'adaptateur à chaque site","② Chaque site l'entraîne sur ses 20 lots, 40 pas","③ Chaque site renvoie son adaptateur, pas ses lots","④ Le coordinateur fait la moyenne des adaptateurs"];
+const AT=[[[252,100],[93,186]],[[310,100],[308,186]],[[368,100],[523,186]]], BACK=[[[272,100],[117,186]],[[330,100],[332,186]],[[388,100],[547,186]]];
+const fig=document.getElementById("fed"),tk=[...fig.querySelectorAll(".tk")],q=s=>[...fig.querySelectorAll(s)];
+let round=1,phase=0,timer=null,playing=true;
+const place=(t,[x,y],jump)=>{t.classList.toggle("jump",jump);t.style.transform=`translate(${x}px,${y}px)`};
+const reveal=n=>{q(".pt,.sg").forEach(e=>e.classList.toggle("show",+e.dataset.i<=n))};
+function step(){
+  const ph=phase+1;
+  document.getElementById("fedround").textContent=`Tour ${round} sur 10`;
+  document.getElementById("fedphase").textContent=PH[phase];
+  q("text[data-ph]").forEach(t=>t.classList.toggle("on",+t.dataset.ph===ph));
+  q(".ad.site").forEach(g=>g.classList.toggle("busy",ph===2));
+  q(".ad.coord").forEach(g=>g.classList.toggle("busy",ph===4));
+  if(round===1&&ph===1)reveal(0);
+  if(ph===1||ph===3){
+    const path=ph===1?AT:BACK,from=ph===1?0:1;
+    tk.forEach((t,i)=>{place(t,path[i][from],true);t.classList.add("show")});
+    requestAnimationFrame(()=>requestAnimationFrame(()=>tk.forEach((t,i)=>place(t,path[i][1-from],false))));
+  }else tk.forEach(t=>t.classList.remove("show"));
+  const wait=[1100,1300,1100,900][phase];
+  timer=setTimeout(()=>{
+    if(ph===4){reveal(round);round=round===10?1:round+1}
+    phase=(phase+1)%4;
+    timer=setTimeout(step,ph===4?(round===1?2600:500):0);
+  },wait);
+}
+document.getElementById("fedplay").onclick=e=>{
+  playing=!playing;e.currentTarget.textContent=playing?"Pause":"Lecture";
+  clearTimeout(timer);if(playing)step();
+};
+step();      // plays by itself as soon as the page opens, and loops
+}
+</script>
+</body>
+</html>
