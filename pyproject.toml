@@ -36,6 +36,6 @@ clientapp = "lab1.client_app:app"
 
 [tool.flwr.app.config]
 questions = "trivial"            # Lab 1: which entry of QUESTIONS (prompt.py) the coordinator asks
-num-server-rounds = 5            # Lab 3: rounds x local-steps = Lab 2's 200 steps
+num-server-rounds = 10           # Lab 3: 10 rounds x 40 local steps
 local-steps = 40
 seed = 0

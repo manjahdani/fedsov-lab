@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Introduction: le problème</title>
+<title>Introduction : le problème</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text&family=Inter:wght@400;600&display=swap" rel="stylesheet">
@@ -52,6 +52,12 @@ code{font-family:ui-monospace,monospace;font-size:.88em;background:var(--soft);p
 .lab h3{margin:0;font:400 21px/1.15 "Libre Caslon Text",Georgia,serif}
 .lab p{font-size:15px}
 .lab .out{margin-top:auto;background:var(--soft);border-radius:8px;padding:8px 10px;font-size:14px}
+.next{display:flex;flex-direction:column;gap:6px;border:1.5px solid var(--acc);border-radius:12px;padding:22px 24px;text-decoration:none;color:var(--ink)}
+.next .k{color:var(--acc);font-size:15px}.next b{font:400 clamp(24px,4vw,32px)/1.15 "Libre Caslon Text",Georgia,serif}
+.next .u{color:var(--acc);text-decoration:underline;font-size:15px}.next:hover{background:var(--soft)}
+.path svg{width:100%;height:auto}.path .pn{display:none;max-width:350px}
+.path .lb{font:600 15px Inter,sans-serif;fill:var(--ink)}.path .pb{font:13.5px Inter,sans-serif;fill:var(--mute)}.path .nm{font:600 16px Inter,sans-serif;fill:var(--bg)}
+@media(max-width:640px){.path .pw{display:none}.path .pn{display:block}}
 .note{background:var(--soft);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
 @media(max-width:760px){.labs{grid-template-columns:1fr}}
 .tl{gap:6px;margin-top:8px}
@@ -91,7 +97,7 @@ code{font-family:ui-monospace,monospace;font-size:.88em;background:var(--soft);p
 <body>
 
 <section class="band"><div class="in wide">
-  <h1>Lab 0 : le problème</h1>
+  <h1>Introduction : le problème</h1>
   <p>En thérapie cellulaire et génique, un lot est le traitement d'un patient. Pour un CAR-T, on prélève ses lymphocytes, on y transfère un gène, on les multiplie, puis on les réinjecte. Le lot est contrôlé tout au long du procédé.</p>
   <figure>
     <img src="car-t-process.png" alt="Procédé CAR-T : prélèvement sanguin du patient, isolement des PBMC, activation, transfert de gène, expansion en bioréacteur, formulation, produit final réinjecté" width="1400" height="835">
@@ -106,7 +112,7 @@ code{font-family:ui-monospace,monospace;font-size:.88em;background:var(--soft);p
 
 <section class="band"><div class="in">
   <h2>Le verdict arrive à la fin</h2>
-  <p>Un lot = un vecteur de CPP par jour. Les CQA ne tombent qu'au jour 14&nbsp;: une seule valeur hors spécifications et le lot est perdu.</p>
+  <p>Un lot = un vecteur de paramètres du procédé (CPP) par jour. Les attributs qualité (CQA) ne tombent qu'au jour 14&nbsp;: une seule valeur hors spécifications et le lot est perdu.</p>
   <figure class="vfig" aria-label="Un lot vu comme 15 vecteurs de CPP : x0 à x7 mesurés, x̂8 à x̂14 prédits, puis le vecteur des CQA ŷ, dont une valeur hors spécifications">
     <div class="vk" id="vec">
 <span class="h"><i>x</i><sub>0</sub></span><span></span><span class="h"><i>x</i><sub>7</sub></span><span class="st">①</span><span class="h a"><i>x̂</i><sub>8</sub></span><span></span><span class="h a"><i>x̂</i><sub>14</sub></span><span class="st">②</span><span class="h"><i>ŷ</i></span>
@@ -142,10 +148,18 @@ code{font-family:ui-monospace,monospace;font-size:.88em;background:var(--soft);p
   <p class="tip">Les sites C et D ne suivent pas le même procédé que les autres.</p>
 </div></section>
 
+<section class="band"><div class="in">
+  <h2>Les trois labs</h2>
+  <figure class="path" role="img" aria-label="Un parcours en trois étapes vers l'étage ① : Lab 1, préparer, car six sites distants ont des données mais nous ne sommes pas sûrs du format ; Lab 2, adapter, car une fois le format prêt pour le ML, on adapte localement à notre problème ; Lab 3, fédérer, car un site seul n'a pas assez de données : on entraîne un modèle commun, sans les partager.">
+    <svg class="pw" viewBox="0 0 760 224" aria-hidden="true"><defs><marker id="pw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="var(--acc)"/></marker></defs><path d="M16,40 C60,40 90,62 144,62 C240,62 284,122 380,122 C476,122 520,62 616,62 C672,62 700,40 736,40" fill="none" stroke="var(--acc)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0.1 10"/><path d="M736,40 L744,40" fill="none" stroke="var(--acc)" stroke-width="2" marker-end="url(#pw)"/><text class="pb" x="748" y="24" text-anchor="end">étage ①</text><circle cx="144" cy="62" r="27" fill="var(--bg)" stroke="var(--acc)" stroke-opacity=".3" stroke-width="1.5"/><circle cx="144" cy="62" r="19" fill="var(--acc)"/><text class="nm" x="144" y="68" text-anchor="middle">1</text><text class="lb" x="144" y="114" text-anchor="middle">Lab 1 : préparer</text><text class="pb" x="144" y="134" text-anchor="middle">Six sites distants ont des données,</text><text class="pb" x="144" y="152" text-anchor="middle">mais nous ne sommes pas sûrs du format</text><circle cx="380" cy="122" r="27" fill="var(--bg)" stroke="var(--acc)" stroke-opacity=".3" stroke-width="1.5"/><circle cx="380" cy="122" r="19" fill="var(--acc)"/><text class="nm" x="380" y="128" text-anchor="middle">2</text><text class="lb" x="380" y="174" text-anchor="middle">Lab 2 : adapter</text><text class="pb" x="380" y="194" text-anchor="middle">Une fois le format prêt pour le ML,</text><text class="pb" x="380" y="212" text-anchor="middle">on adapte localement à notre problème</text><circle cx="616" cy="62" r="27" fill="var(--bg)" stroke="var(--acc)" stroke-opacity=".3" stroke-width="1.5"/><circle cx="616" cy="62" r="19" fill="var(--acc)"/><text class="nm" x="616" y="68" text-anchor="middle">3</text><text class="lb" x="616" y="114" text-anchor="middle">Lab 3 : fédérer</text><text class="pb" x="616" y="134" text-anchor="middle">Un site seul n'a pas assez de données :</text><text class="pb" x="616" y="152" text-anchor="middle">un modèle commun, sans les partager</text></svg>
+    <svg class="pn" viewBox="0 0 350 366" aria-hidden="true"><defs><marker id="pn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="var(--acc)"/></marker></defs><path d="M46,8 L46,52 C46,107 78,117 78,172 C78,227 46,237 46,292 C46,318 52,330 60,340" fill="none" stroke="var(--acc)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0.1 10"/><path d="M60,340 L64,345" fill="none" stroke="var(--acc)" stroke-width="2" marker-end="url(#pn)"/><text class="pb" x="78" y="357">étage ①</text><circle cx="46" cy="52" r="27" fill="var(--bg)" stroke="var(--acc)" stroke-opacity=".3" stroke-width="1.5"/><circle cx="46" cy="52" r="19" fill="var(--acc)"/><text class="nm" x="46" y="58" text-anchor="middle">1</text><text class="lb" x="124" y="38">Lab 1 : préparer</text><text class="pb" x="124" y="58">Six sites distants ont des</text><text class="pb" x="124" y="76">données, mais nous ne sommes</text><text class="pb" x="124" y="94">pas sûrs du format</text><circle cx="78" cy="172" r="27" fill="var(--bg)" stroke="var(--acc)" stroke-opacity=".3" stroke-width="1.5"/><circle cx="78" cy="172" r="19" fill="var(--acc)"/><text class="nm" x="78" y="178" text-anchor="middle">2</text><text class="lb" x="124" y="158">Lab 2 : adapter</text><text class="pb" x="124" y="178">Une fois le format prêt pour</text><text class="pb" x="124" y="196">le ML, on adapte localement</text><text class="pb" x="124" y="214">à notre problème</text><circle cx="46" cy="292" r="27" fill="var(--bg)" stroke="var(--acc)" stroke-opacity=".3" stroke-width="1.5"/><circle cx="46" cy="292" r="19" fill="var(--acc)"/><text class="nm" x="46" y="298" text-anchor="middle">3</text><text class="lb" x="124" y="278">Lab 3 : fédérer</text><text class="pb" x="124" y="298">Un site seul n'a pas assez de</text><text class="pb" x="124" y="316">données : un modèle commun,</text><text class="pb" x="124" y="334">sans les partager</text></svg>
+  </figure>
+</div></section>
 
 <section class="band"><div class="in">
   <p class="tip">Source des données CHO&nbsp;: Helleckes, Wirnsperger, Polak, Guillén-Gosálbez, Butté &amp; von Stosch (2024), <i>Novel calibration design improves knowledge transfer across products for the characterization of pharmaceutical bioprocesses</i>, Biotechnology Journal 19(7), 2400080. Données&nbsp;: <a href="https://zenodo.org/records/10630629">https://zenodo.org/records/10630629</a></p>
-  <p>Ensuite&nbsp;: le Lab 1, <a href="lab1.html">https://manjahdani.github.io/fedsov-lab/lab1.html</a></p>
+  <a class="next" href="https://manjahdani.github.io/fedsov-lab/lab0.html"><span class="k">Suite</span><b>Lab 0 : vérifier votre installation</b><span class="u">https://manjahdani.github.io/fedsov-lab/lab0.html</span></a>
+  <p class="tip">Rien d'installé encore&nbsp;? Commencez par l'installation&nbsp;: <a href="https://manjahdani.github.io/fedsov-lab/">https://manjahdani.github.io/fedsov-lab/</a></p>
 </div></section>
 
 <script>

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 0 : vérifier votre installation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* Same look as lab1.html: white, ink, one deep teal; Libre Caslon titles, Inter text, mono commands.
+   One column, bands, steps numbered by CSS so hidden steps renumber. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e4ecee);--mute:light-dark(#5b636b,#9aa9ad);
+--acc:light-dark(#0b5d63,#5fc3c9);--soft:light-dark(#e6f1f1,#13272a);--rule:light-dark(#dde2e5,#24343a);--bad:light-dark(#a23b2a,#f0a090);--code:#0f1a1c;--codeink:#dbe7e8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;counter-reset:step}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px);border-bottom:1px solid var(--rule)}
+.in{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1,h2{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,6vw,48px)}h2{font-size:30px}
+h3{font-size:17px;margin:8px 0 0}
+p{margin:0}
+.step h2::before{counter-increment:step;content:"Étape " counter(step);display:block;color:var(--acc);font:16px Inter,sans-serif;margin-bottom:6px}
+a{color:var(--acc);overflow-wrap:anywhere}
+.cmd{position:relative;background:var(--code);color:var(--codeink);border-radius:8px;padding:14px 92px 14px 16px;font:14px/1.5 "JetBrains Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.cmd button{position:absolute;top:8px;right:8px;background:#24383b;color:#fff;border:0;border-radius:6px;padding:0 12px;height:36px;font:13px Inter,sans-serif;cursor:pointer}
+.out{background:var(--soft);border-radius:8px;padding:14px 16px;font:13px/1.55 "JetBrains Mono",monospace;white-space:pre;overflow-x:auto;margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.opt{min-height:44px;padding:8px 14px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);font:15px Inter,sans-serif;cursor:pointer;text-align:left}
+.opt[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.opt:focus-visible,textarea:focus-visible,.cmd button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.q{font-weight:600;font-size:15px;margin-top:6px}
+.where{font:600 13px Inter,sans-serif;color:var(--acc);letter-spacing:.02em;margin-bottom:-8px}
+textarea{font:13px/1.45 "JetBrains Mono",monospace;padding:10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);width:100%;resize:vertical}
+details summary{cursor:pointer;font-size:14px;color:var(--acc)}details[open]{display:flex;flex-direction:column;gap:8px}
+.tip{font-size:14px;color:var(--mute)}
+code{font-family:"JetBrains Mono",monospace;font-size:.9em;background:var(--soft);padding:.05em .35em;border-radius:4px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{font-weight:600;font-size:14px;color:var(--mute)}
+td:first-child{font-family:"JetBrains Mono",monospace;font-size:13.5px;white-space:nowrap}
+.map{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.next{display:flex;flex-direction:column;gap:6px;border:1.5px solid var(--acc);border-radius:12px;padding:22px 24px;text-decoration:none;color:var(--ink)}
+.next .k{color:var(--acc);font-size:15px}.next b{font:400 clamp(24px,4vw,32px)/1.15 "Libre Caslon Text",Georgia,serif}
+.next .u{color:var(--acc);text-decoration:underline;font-size:15px}.next:hover{background:var(--soft)}
+#talk{display:flex;flex-direction:column;gap:8px}
+[hidden]{display:none!important}
+@media(max-width:600px){table{font-size:13.5px}thead{display:none}tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}td{border:0;padding:2px 0}}
+</style>
+</head>
+<body>
+
+<section class="band"><div class="in">
+  <h1>Lab 0 : vérifier votre installation</h1>
+  <p>Il est impératif de vérifier votre installation avant les labs. Vous essayez d'abord chaque composant à la main (le terminal, le modèle de langage, les données), puis une commande vérifie le tout, dans votre terminal et par Flower.</p>
+  <p><b>Avant de commencer&nbsp;:</b> l'installation doit être faite, <a href="https://manjahdani.github.io/fedsov-lab/">https://manjahdani.github.io/fedsov-lab/</a></p>
+</div></section>
+
+<section class="band step"><div class="in">
+  <h2>Vos réglages</h2>
+  <p>Les commandes des étapes suivantes suivent ces réglages.</p>
+  <p class="q">Votre système</p>
+  <div class="row" id="os"></div>
+  <p class="tip" id="ostip"></p>
+  <p class="q">Votre modèle de langage</p>
+  <div class="row" id="llm"></div>
+  <details><summary>Quel modèle pour ma machine&nbsp;?</summary>
+    <p class="tip">Collez la sortie de <code>nvidia-smi</code>&nbsp;: le modèle est choisi selon la mémoire de votre carte.</p>
+    <textarea id="smi" rows="4" spellcheck="false" aria-label="Sortie de nvidia-smi" placeholder="|   0  NVIDIA RTX 4000 Ada Gene...    Off |   00000000:01:00.0 Off |   Off |
+| 51%   76C    P2    112W /  130W |    9139MiB /  20475MiB |   100%   Default |"></textarea>
+    <p class="tip" id="card" aria-live="polite"></p>
+    <p class="tip">Pour comparer d'autres modèles&nbsp;: <a href="https://manjahdani.github.io/fedsov-lab/models.html">https://manjahdani.github.io/fedsov-lab/models.html</a></p>
+  </details>
+  <p class="q" id="engq">Votre moteur d'inférence</p>
+  <div class="row" id="eng"></div>
+  <p class="q">Vos données</p>
+  <div class="row" id="track"></div>
+</div></section>
+
+<section class="band step"><div class="in">
+  <h2>Ouvrir un terminal</h2>
+  <p id="open"></p>
+  <p>Allez dans le dossier <code>fedsov-lab</code>, créé à l'installation&nbsp;:</p>
+  <div class="cmd">cd fedsov-lab</div>
+  <p>Vous y êtes si cette commande affiche <code>pyproject.toml</code>&nbsp;:</p>
+  <div class="cmd">ls</div>
+  <details><summary>Première fois dans un terminal&nbsp;?</summary>
+    <ul class="map">
+      <li>Une commande se tape ou se colle, puis se lance avec Entrée. Le bouton «&nbsp;Copier&nbsp;» de cette page copie la commande entière.</li>
+      <li id="paste"></li>
+      <li><b>Ctrl+C</b> arrête la commande en cours.</li>
+      <li>Un serveur occupe son terminal tant qu'il tourne&nbsp;: pour la suite, ouvrez un autre terminal et refaites <code>cd fedsov-lab</code>.</li>
+      <li>La flèche vers le haut rappelle la commande précédente.</li>
+    </ul>
+  </details>
+</div></section>
+
+<section class="band step"><div class="in">
+  <h2>Le serveur de votre modèle</h2>
+  <p id="servep"></p>
+  <p class="where" id="servew" hidden>Ubuntu (WSL 2)</p>
+  <div id="serve"></div>
+  <p>Le serveur est prêt quand cette commande affiche le nom de votre modèle&nbsp;:</p>
+  <div id="ready"></div>
+  <p class="tip" id="servetip"></p>
+  <h3>Parler à votre modèle</h3>
+  <p class="where" id="talkw" hidden>Ubuntu (WSL 2)</p>
+  <div id="talk"></div>
+  <p id="talkp"></p>
+</div></section>
+
+<section class="band step"><div class="in">
+  <h2>Regarder vos données</h2>
+  <p>Les premières lignes du fichier du site A, celui que le Lab 1 fera décrire au modèle&nbsp;:</p>
+  <div id="head"></div>
+  <p>Huit lignes d'en-tête (classe de chaque colonne, code, description, unité, limites, écart-type de mesure, type), puis une ligne par mesure.</p>
+</div></section>
+
+<section class="band step"><div class="in">
+  <h2>Vérifier le tout</h2>
+  <p>Dans le dossier <code>fedsov-lab</code>, pendant que le serveur du modèle tourne&nbsp;:</p>
+  <div id="check"></div>
+  <p>La commande fait deux fois les mêmes vérifications&nbsp;:</p>
+  <ul class="map">
+    <li><b>Dans votre terminal</b> : elle interroge votre modèle, télécharge <span id="dl"></span> s'il le faut, puis le fait tourner sur les données.</li>
+    <li><b>Par Flower</b> : elle démarre un coordinateur et un site sur votre machine, leur fait refaire ces vérifications, puis arrête tout. Vos réglages Flower ne sont pas modifiés.</li>
+  </ul>
+  <p>Vous devez obtenir&nbsp;:</p>
+  <pre class="out" id="expect"></pre>
+  <p class="tip">Les deux blocs doivent être identiques et sans <code>ECHEC</code>. Le premier lancement est plus long : il télécharge les modèles. Comptez une à deux minutes.</p>
+</div></section>
+
+<section class="band step"><div class="in">
+  <h2>Lire le résultat</h2>
+  <table>
+    <thead><tr><th>Ligne</th><th>Ce qu'elle prouve</th><th>Si elle affiche ECHEC</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p><b>Tout passe dans le terminal, mais pas par Flower&nbsp;?</b> Le problème vient de Flower : le fichier indiqué sur la dernière ligne (<code>Journal de Flower</code>) donne le détail.</p>
+  <p>Les problèmes courants et leurs corrections&nbsp;: <a href="https://manjahdani.github.io/fedsov-lab/troubleshooting.html">https://manjahdani.github.io/fedsov-lab/troubleshooting.html</a></p>
+</div></section>
+
+<section class="band"><div class="in">
+  <a class="next" href="https://manjahdani.github.io/fedsov-lab/lab1.html"><span class="k">Suite</span><b>Lab 1 : un agent local par site</b><span class="u">https://manjahdani.github.io/fedsov-lab/lab1.html</span></a>
+</div></section>
+
+<script>
+{
+const MODEL={smol:"smollm2:360m",ollama:"ministral-3:3b",vllm:"mistralai/Ministral-3-3B-Instruct-2512"};
+const S={os:"linux",llm:"smol",eng:"ollama",track:"ts"};
+const INSTALL="https://manjahdani.github.io/fedsov-lab/";
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cmd=t=>`<div class="cmd"><button type="button">Copier</button>${esc(t)}</div>`;
+const buttons=(el,items,key)=>{
+  $(el).innerHTML=items.map(([l,v])=>`<button type="button" class="opt" data-v="${v}" aria-pressed="${S[key]===v}">${esc(l)}</button>`).join("");
+  $(el).onclick=e=>{const b=e.target.closest(".opt");if(!b)return;S[key]=b.dataset.v;draw()};
+};
+// The card with the most memory decides: from 8 GB, Ministral 3B (an "8 GB" card reports 8188 MiB).
+function card(){
+  const smi=$("smi").value,names=[...smi.matchAll(/^\|\s+\d+\s+(.+?)\s+(?:On|Off)\s+\|/gm)].map(x=>x[1]),
+        mems=[...smi.matchAll(/(\d+)MiB\s*\/\s*(\d+)MiB/g)].map(x=>+x[2]);
+  if(!smi.trim()){$("card").textContent="";return}
+  if(!mems.length){S.llm="smol";$("card").textContent="Aucune carte NVIDIA lue : SmolLM2 360M."}
+  else{const k=mems.indexOf(Math.max(...mems)),gb=mems[k]/1024;S.llm=gb>=7.5?"ministral":"smol";
+    $("card").textContent=`Carte lue : ${names[k]||"GPU "+k}, ${Math.round(gb)} Go : ${gb>=11.5?"Ministral 3B, avec Ollama ou vLLM":gb>=7.5?"Ministral 3B, avec Ollama (vLLM demande 12 Go)":"SmolLM2 360M"}.`}
+  draw();
+}
+function draw(){
+  const win=S.os==="windows",smol=S.llm==="smol",eng=smol?"ollama":S.eng,vl=eng==="vllm",img=S.track==="img";
+  buttons("os",[["Linux","linux"],["Windows","windows"]],"os");
+  $("ostip").textContent=win?"Les commandes se tapent dans PowerShell ; vLLM, lui, tourne dans Ubuntu (WSL 2). Windows a été peu testé.":"";
+  buttons("llm",[["SmolLM2 360M : sans carte NVIDIA, ou moins de 8 Go","smol"],["Ministral 3B : carte NVIDIA de 8 Go ou plus","ministral"]],"llm");
+  buttons("eng",[["Ollama","ollama"],[win?"vLLM, dans Ubuntu (WSL 2) : carte de 12 Go ou plus":"vLLM : carte de 12 Go ou plus","vllm"]],"eng");
+  buttons("track",[["Séries temporelles (CHO)","ts"],["Images (WALT) : carte NVIDIA requise","img"]],"track");
+  for(const k of ["engq","eng"])$(k).hidden=smol;
+  const model=smol?MODEL.smol:MODEL[eng];
+  const port=vl?8000:11434,url=`http://127.0.0.1:${port}/v1`;
+  $("open").textContent=win
+    ?"Ouvrez PowerShell depuis le menu Démarrer."+(vl?" Pour vLLM, ouvrez aussi « Ubuntu », dans le même menu.":"")
+    :"Ouvrez un terminal : Ctrl+Alt+T sous Ubuntu.";
+  $("paste").innerHTML=win?"Coller&nbsp;: clic droit dans PowerShell.":"Coller&nbsp;: Ctrl+Maj+V dans le terminal.";
+  const mistral=model.startsWith("mistralai/")?" --tokenizer-mode mistral --config-format mistral --load-format mistral":"";
+  for(const k of ["servew","talkw"])$(k).hidden=!(vl&&win);
+  $("servep").textContent=vl
+    ?"Lancez vLLM dans un terminal à part :"
+    :"Ollama tourne déjà depuis l'installation. Vérifiez que votre modèle est téléchargé :";
+  $("serve").innerHTML=vl
+    ?cmd(`~/vllm/vllm-env/bin/vllm serve ${model} --port 8000 --max-model-len 8192${mistral}`)
+    :cmd(`ollama pull ${model}`);
+  $("ready").innerHTML=cmd(`${win?"curl.exe":"curl"} ${url}/models`);
+  $("servetip").textContent=vl
+    ?"Laissez ce terminal ouvert : le serveur y tourne. Le premier lancement télécharge le modèle."
+    :"Si rien ne répond : lancez « ollama serve » dans un terminal à part.";
+  $("talk").innerHTML=vl
+    ?cmd(`curl -s ${url}/chat/completions -H "Content-Type: application/json" -d '{"model": "${model}", "messages": [{"role": "user", "content": "Bonjour, qui es-tu ?"}], "max_tokens": 100}'`)
+    :cmd(`ollama run ${model} "Bonjour, qui es-tu ?"`)+cmd("ollama ps");
+  $("talkp").innerHTML=vl
+    ?"La réponse du modèle est dans <code>content</code>. Les labs lui envoient la même requête (<code>lab1/model.py</code>). Changez la question et relancez."
+    :`Changez la question et relancez. La seconde commande doit afficher <code>8192</code> dans la colonne CONTEXT ; sinon, reprenez le réglage du contexte dans l'installation&nbsp;: <a href="${INSTALL}">${INSTALL}</a>`;
+  $("head").innerHTML=cmd(win?"Get-Content dataset_cho\\site_A\\insilico_noisy_A_train.csv -TotalCount 9":"head -n 9 dataset_cho/site_A/insilico_noisy_A_train.csv");
+  const py=win?".venv\\Scripts\\python":".venv/bin/python";
+  $("check").innerHTML=cmd(`${py} -m lab0 A ${url} ${model}${img?(win?" WALT_FL\\cam1":" WALT_FL/cam1"):""}`);
+  $("dl").textContent=img?"Chronos-2 (0,5 Go) et Florence-2 (0,5 Go)":"Chronos-2 (0,5 Go)";
+  const block=[
+    `  machine     ${win?"Windows AMD64":"Linux x86_64"}, Python 3.12.3`,
+    `  compute     ${smol?"processeur":"GPU NVIDIA RTX 4000 Ada Generation, 20 Go"}`,
+    "  libraries   12 bibliotheques presentes, flwr 1.45.0",
+    "  data        site A, 308 lignes",
+    `  assistant   ${model} repond en 1 s : Hello!`,
+    "  forecaster  Chronos-2 prevoit 50 lots, erreur 2.16",
+    ...(img?["  detector    Florence-2 lit 30 images, mAP50 0.36"]:[])].join("\n");
+  $("expect").textContent=`1. Dans ce terminal\n${block}\n2. Par Flower (un coordinateur et votre site, sur cette machine)\nsite A\n${block}\n1 site(s) sur 1 ont repondu`;
+  const rows=[
+    ["machine","Votre système et votre Python.",""],
+    ["compute","La carte NVIDIA que PyTorch voit, ou « processeur ».","« processeur » alors que vous avez une carte NVIDIA : relancez la commande d'installation du guide, avec --torch-backend=auto."],
+    ["libraries","Toutes les bibliothèques des labs sont installées (Flower, Chronos, PyTorch, matplotlib…).","La ligne nomme celles qui manquent. Installez-les toutes : uv pip install --python .venv -r pyproject.toml --torch-backend=auto"],
+    ["data","Le fichier du site A est lisible.","Lancez la commande depuis le dossier fedsov-lab."],
+    ["assistant",`${model} est chargé et répond. Le temps de réponse est affiché.`,
+      vl
+        ?"« Connection refused » : le serveur vLLM ne tourne pas ou charge encore (étape 3). « n'est pas chargé » : la ligne donne le modèle que le serveur a chargé."
+        :"« Connection refused » : Ollama ne tourne pas (étape 3). « n'est pas chargé » : la ligne donne les modèles présents ; faites « ollama pull » du vôtre."],
+    ["forecaster","Chronos-2 est téléchargé et prévoit les lots (labs 2 et 3).","« ModuleNotFoundError » : une bibliothèque manque, voir la ligne libraries. Erreur de connexion : le téléchargement a échoué, vérifiez votre accès à https://huggingface.co"],
+    ...(img?[["detector","Florence-2 est téléchargé et détecte les véhicules de la caméra 1.","« ValueError » ou dossier introuvable : décompressez WALT_FL.zip dans fedsov-lab. « out of memory » : la carte n'a pas assez de mémoire libre."]]:[])];
+  $("rows").innerHTML=rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join("");
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest(".cmd button");if(!b)return;
+  const t=b.parentElement.textContent.replace(/^Copier/,"");
+  navigator.clipboard.writeText(t).then(()=>{b.textContent="Copié";setTimeout(()=>b.textContent="Copier",1500)},()=>{b.textContent="Sélectionnez"});
+});
+$("smi").addEventListener("input",card);
+document.querySelectorAll(".cmd:not(:has(button))").forEach(c=>c.insertAdjacentHTML("afterbegin",'<button type="button">Copier</button>'));
+draw();
+}
+</script>
+</body>
+</html>
