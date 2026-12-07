@@ -29,6 +29,7 @@ a{color:var(--acc);overflow-wrap:anywhere}
 .out{margin:0;background:var(--soft);border-radius:8px;padding:12px 14px;font:13px/1.5 "JetBrains Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 .opt{min-height:44px;padding:8px 14px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);font:15px Inter,sans-serif;cursor:pointer}
+.opt[aria-disabled=true]{opacity:.35;cursor:not-allowed}
 .opt[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
 .opt:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 code{font-family:"JetBrains Mono",monospace;font-size:.9em;background:var(--soft);padding:.05em .35em;border-radius:4px}
@@ -46,19 +47,91 @@ body.ts .img,body.img .ts{display:none!important}
 .lora .fz{fill:var(--rule);stroke:var(--mute)}.lora .tr{fill:var(--acc)}.lora .ad{fill:var(--rule);stroke:var(--acc);stroke-width:3}
 .lora text{fill:var(--ink);font-family:Inter,sans-serif;text-anchor:middle}.lora .m{font:400 30px "Libre Caslon Text",Georgia,serif}.lora .s{font-size:13px;fill:var(--mute)}.lora .op{font-size:30px;fill:var(--mute)}
 .lora figcaption{font-size:14px;color:var(--mute)}
+details.ann{margin-top:14px}details.ann>summary{cursor:pointer;font-weight:400;font-size:14px;color:var(--acc)}details.ann[open]>summary{margin-bottom:8px}details.ann>:not(summary){margin-left:18px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:7px 8px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}th{font-weight:600;font-size:14px;color:var(--mute)}
 .eq{background:var(--soft);border-radius:8px;padding:6px 14px;overflow-x:auto;font-size:19px}
 .next{display:flex;flex-direction:column;gap:6px;border:1.5px solid var(--acc);border-radius:12px;padding:22px 24px;text-decoration:none;color:var(--ink)}
 .next .k{color:var(--acc);font-size:15px}.next b{font:400 clamp(24px,4vw,32px)/1.15 "Libre Caslon Text",Georgia,serif}
 .next .u{color:var(--acc);text-decoration:underline;font-size:15px}.next:hover{background:var(--soft)}
+details.reg{background:var(--soft);border-radius:8px;padding:12px 16px;margin-top:18px}details.reg>summary{cursor:pointer;font-weight:600;font-size:15px;color:var(--ink)}details.reg[open]>summary{margin-bottom:10px}details.reg:not([open]){display:block}.os-windows .nowin{display:none}
 </style>
 </head>
 <body class="ts">
 
 <section class="band"><div class="in">
   <h1>Lab 2 : adapter le modèle à votre site</h1>
-  <p>Au Lab 1, nous avons préparé les données de chaque site. Désormais, vous jouez le rôle du data scientist de votre site&nbsp;: vous avez un jeu de données en local, et vous voulez en tirer le meilleur modèle. Bien sûr, vous ne voyez pas les données des autres sites.</p>
-  <h3>Déroulé du lab</h3>
-  <p>Un modèle de fondation (FM) est pré-entraîné sur de très grands volumes de données génériques&nbsp;: il sait déjà beaucoup, mais n'a jamais vu vos données. On l'adapte par fine-tuning avec LoRA&nbsp;: ses poids restent figés, on lui ajoute une petite couche, l'adaptateur, et on n'entraîne qu'elle.</p>
+  <p>Lab 1 fini&nbsp;: on sait que les données de chaque site sont au bon format. Désormais, vous jouez le rôle du data scientist de votre site&nbsp;: vous avez un jeu de données en local, et vous voulez en tirer le meilleur modèle. Bien sûr, vous ne voyez pas les données des autres sites.</p>
+  <h3>Cadre méthodologique</h3>
+  <p><b>La question&nbsp;:</b> un modèle de fondation (FM) a appris les fondamentaux sur de très grands volumes de données génériques. Gagne-t-on en performance en le ré-entraînant de façon légère sur vos données, avec LoRA&nbsp;?</p>
+  <p><b>La méthode&nbsp;:</b></p>
+  <ol class="proc"><li><b>1. Données</b><span class="ts">20 lots pour entraîner, 50 pour valider, 50 pour tester</span><span class="img">40 images pour entraîner, 30 pour valider, le reste pour tester</span></li><span class="pa" aria-hidden="true">→</span><li><b>2. Tel quel</b><span>noter le FM, sur la validation et sur le test</span></li><span class="pa" aria-hidden="true">→</span><li><b>3. LoRA</b><span class="ts">entraîner l'adaptateur sur vos 20 lots</span><span class="img">entraîner l'adaptateur sur vos 40 images</span></li><span class="pa" aria-hidden="true">→</span><li><b>4. Comparer</b><span>noter à nouveau, sur la validation et sur le test</span></li></ol>
+  <p class="tip">Pour en apprendre davantage, voir <a href="#tab-lora">Annexe technique, LoRA</a>.</p>
+  <details class="reg" id="reg"><summary id="regsum"></summary>
+    <p class="tip">Votre use case</p>
+    <div class="ds" id="ds">
+      <button type="button" class="opt" data-v="ts"><b>Bioproduction (CHO)</b></button>
+      <button type="button" class="opt" data-v="img" title="GPU NVIDIA requis"><b>Détection de véhicules (WALT)</b></button>
+    </div>
+    <p class="tip">Votre système</p>
+    <div class="row" id="os"></div>
+  </details>
+  <details class="ann img" id="walt-d"><summary>Images pas encore dans <code>fedsov-lab/WALT_FL</code>&nbsp;?</summary>
+  <p>Les images doivent être dans le dossier <code>fedsov-lab</code>, un dossier par caméra&nbsp;:</p>
+  <pre class="out">fedsov-lab/
+├── lab2/
+└── WALT_FL/
+    ├── cam1/test/images/   # les images (.jpg)
+    ├── cam1/test/labels/   # leurs boîtes (.txt)
+    ├── …
+    └── cam15/</pre>
+  <p>Si vous ne les avez pas encore, téléchargez-les (865 Mo)&nbsp;:</p>
+  <div id="walt"></div>
+  <p>Si vous les avez déjà décompressées ailleurs, déplacez le dossier (adaptez les deux chemins)&nbsp;:</p>
+  <div id="mv"></div>
+  <p class="tip"><span class="nowin">Sous WSL, les téléchargements de Windows sont dans <code>/mnt/c/Users/&lt;votre nom&gt;/Downloads</code>. </span>Source des images&nbsp;: <a href="https://github.com/manjahdani/fedsov-lab/releases/download/data-v1/WALT_FL.zip">https://github.com/manjahdani/fedsov-lab/releases/download/data-v1/WALT_FL.zip</a></p>
+  </details>
+  <p class="ts"><b>L'objectif&nbsp;:</b> à partir des jours 0 à 7 d'un lot, prévoir les jours 8 à 14.</p>
+  <p class="img"><b>L'objectif&nbsp;:</b> repérer les véhicules sur les images de votre caméra.</p>
+</div></section>
+
+<section class="band step"><div class="in">
+  <h2>Lancer</h2>
+  <p><b>L'objectif&nbsp;:</b> lancer la commande et retrouver les valeurs attendues.</p>
+  <p class="img">Dans <code>lab2/main.py</code>, commentez le bloc « Time series » et décommentez le bloc « Detection ».</p>
+  <div class="row" id="site"></div>
+  <div id="run"></div>
+  <p class="ts">Environ 15 secondes sur GPU. Attendu, à l'identique&nbsp;:</p>
+  <p class="img">D'une à trois minutes sur GPU, selon le nombre d'images de test de votre caméra. Attendu&nbsp;:</p>
+  <pre class="out" id="obs"></pre>
+  <p class="ts">L'ADE est l'erreur de prévision&nbsp;: plus bas, c'est mieux. Pour en apprendre davantage&nbsp;: <a href="#tab-ade">annexe technique, « Qu'est-ce que la métrique ADE&nbsp;? »</a>.</p>
+  <p class="img">Le mAP50-95 note la détection de 0 à 1&nbsp;: plus haut, c'est mieux. Pour en apprendre davantage&nbsp;: <a href="#tab-map">annexe technique, « Qu'est-ce que la métrique mAP50-95&nbsp;? »</a>.</p>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>Exercices&nbsp;: à vous de jouer</h2>
+  <p>Choisissez-en un.</p>
+  <h3>1. LoRA hyperparameter tuning&nbsp;: <code>lab2/main.py</code></h3>
+  <p>Changez les réglages, en haut du fichier, et relancez. Choisissez sur <code>val</code>&nbsp;; <code>test</code> ne se lit qu'à la fin.</p>
+  <pre class="out ts">NAME = "amazon/chronos-2"
+SETTINGS = dict(context=8,              # days observed before the forecast: 8 to 12
+                rank=8,                 # LoRA rank: try 2, 8, 32
+                learning_rate=5e-4)
+STEPS = 200                             # fine-tuning steps</pre>
+  <pre class="out img">NAME = "florence-community/Florence-2-base"    # or Florence-2-large
+SETTINGS = dict(rank=16,              # LoRA rank: try 4, 16, 64
+                learning_rate=1e-4)
+STEPS = 400                           # fine-tuning steps: 10 passes over your 40 images</pre>
+  <p class="tip">Ce que règle chaque hyperparamètre&nbsp;: <a href="#tab-hp">Annexe technique, Les hyperparamètres de LoRA</a>.</p>
+  <h3>2. Un autre FM&nbsp;: <code>lab2/<span class="ts">timeseries</span><span class="img">detection</span>/model.py</code></h3>
+  <p>Remplacez ce fichier, puis comparez tel quel et avec LoRA.</p>
+  <h3>3. Vos données&nbsp;: <code>lab2/<span class="ts">timeseries</span><span class="img">detection</span>/data.py</code></h3>
+  <p>Remplacez ce fichier pour lire votre propre jeu de données.</p>
+  <p class="tip">Ce que ces deux fichiers doivent fournir&nbsp;: <a href="#tab-code">Annexe technique, La structure du code</a>.</p>
+</div></section>
+
+<section class="band" id="annexe"><div class="in">
+  <h2>Annexe technique</h2>
+  <details class="ann" id="tab-lora"><summary>LoRA</summary>
   <figure class="lora">
     <svg viewBox="0 0 640 215" role="img" aria-label="Une matrice de poids W de taille d × d, figée, plus le produit de B (d × r) et A (r × d), entraînés, donne la matrice adaptée W prime.">
       <text class="s" x="85" y="18">figée</text>
@@ -79,94 +152,38 @@ body.ts .img,body.img .ts{display:none!important}
       <text class="m" x="545" y="112">W′</text>
       <text class="s" x="545" y="200">d × d</text>
     </svg>
-    <figcaption>Chaque matrice de poids W du modèle reste figée. LoRA lui ajoute le produit de deux matrices fines, B et A, de rang r très petit devant d. Seules A et B s'entraînent&nbsp;: 2&nbsp;×&nbsp;d&nbsp;×&nbsp;r paramètres au lieu de d². Pour d = 1024 et r = 8&nbsp;: 16&nbsp;384 au lieu de 1&nbsp;048&nbsp;576, soit 1,56&nbsp;%. Au départ B = 0, donc W′ = W&nbsp;: on part exactement du modèle pré-entraîné. Le rang r est le principal hyperparamètre de LoRA.</figcaption>
   </figure>
-  <ol class="proc"><li><b>Données</b><span class="ts">20 lots pour entraîner, 50 pour valider, 50 pour tester</span><span class="img">40 images pour entraîner, 30 pour valider, le reste pour tester</span></li><span class="pa" aria-hidden="true">→</span><li><b>Tel quel</b><span>noter le FM, sur la validation et sur le test</span></li><span class="pa" aria-hidden="true">→</span><li><b>LoRA</b><span class="ts">entraîner l'adaptateur sur vos 20 lots</span><span class="img">entraîner l'adaptateur sur vos 40 images</span></li><span class="pa" aria-hidden="true">→</span><li><b>Comparer</b><span>noter à nouveau, sur la validation et sur le test</span></li></ol>
-  <h3>Votre use case</h3>
-  <div class="ds" id="ds">
-    <button type="button" class="opt" data-v="ts"><b>Biomanufacturing</b></button>
-    <button type="button" class="opt" data-v="img"><b>Détection d'objets</b></button>
-  </div>
-  <p class="ts"><b>L'objectif&nbsp;:</b> à partir des jours 0 à 7 d'un lot, prévoir les jours 8 à 14.</p>
-  <p class="img"><b>L'objectif&nbsp;:</b> repérer les véhicules sur les images de votre caméra.</p>
-</div></section>
-
-<section class="band step img"><div class="in">
-  <h2>Passer aux images</h2>
-  <p>Les images doivent être dans le dossier <code>fedsov-lab</code>, un dossier par caméra&nbsp;:</p>
-  <pre class="out">fedsov-lab/
-├── lab2/
-└── WALT_FL/
-    ├── cam1/test/images/   # les images (.jpg)
-    ├── cam1/test/labels/   # leurs boîtes (.txt)
-    ├── …
-    └── cam15/</pre>
-  <p>Si vous ne les avez pas encore, téléchargez-les depuis le dossier <code>fedsov-lab</code> (865 Mo)&nbsp;:</p>
-  <div class="cmd">curl -LO https://github.com/manjahdani/fedsov-lab/releases/download/data-v1/WALT_FL.zip
-unzip -q WALT_FL.zip && rm WALT_FL.zip</div>
-  <p>Si vous les avez déjà décompressées ailleurs, déplacez le dossier (adaptez les deux chemins)&nbsp;:</p>
-  <div class="cmd">mv ~/Downloads/WALT_FL ~/fedsov-lab/</div>
-  <p class="tip">Sous WSL, les téléchargements de Windows sont dans <code>/mnt/c/Users/&lt;votre nom&gt;/Downloads</code>. Source des images&nbsp;: <a href="https://github.com/manjahdani/fedsov-lab/releases/download/data-v1/WALT_FL.zip">https://github.com/manjahdani/fedsov-lab/releases/download/data-v1/WALT_FL.zip</a></p>
-  <p>Puis dans <code>lab2/main.py</code>, commentez le bloc « Time series » et décommentez le bloc « Detection ».</p>
-</div></section>
-
-<section class="band step"><div class="in">
-  <h2>Lancer</h2>
-  <p><b>L'objectif&nbsp;:</b> vérifier que tout tourne proprement chez vous. Lancez la commande et comparez vos chiffres aux valeurs attendues. S'ils correspondent, votre installation est prête.</p>
-  <div class="row" id="site"></div>
-  <div id="run"></div>
-  <p class="ts">Environ 15 secondes sur GPU. Attendu, à l'identique&nbsp;:</p>
-  <p class="img">D'une à trois minutes sur GPU, selon le nombre d'images de test de votre caméra. Attendu&nbsp;:</p>
-  <pre class="out" id="obs"></pre>
-  <p class="tip">Chaque ligne donne deux notes. <code>val</code>&nbsp;: la validation (<span class="ts">50 lots</span><span class="img">30 images</span>), pour choisir vos réglages. <code>test</code>&nbsp;: <span class="ts">les 50 lots</span><span class="img">les images</span> jamais utilisés, la note à retenir.</p>
-  <h3 class="ts">Lire la note&nbsp;: ADE</h3>
-  <div class="eq ts"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mrow><mi mathvariant="normal">A</mi><mi mathvariant="normal">D</mi><mi mathvariant="normal">E</mi></mrow><mo>=</mo><mfrac><mn>1</mn><mrow><mi>N</mi><mtext> </mtext><mi>H</mi></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>8</mn></mrow><mn>14</mn></munderover><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">∥</mo><msub><mover accent="true"><mi>y</mi><mo>^</mo></mover><mrow><mi>i</mi><mo separator="true">,</mo><mi>t</mi></mrow></msub><mo>−</mo><msub><mi>y</mi><mrow><mi>i</mi><mo separator="true">,</mo><mi>t</mi></mrow></msub><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">∥</mo></mrow></semantics></math></span></div>
-  <p class="tip ts">N = 50 lots à noter, H = 7 jours prévus (jours 8 à 14), ŷ = la prévision, y = la vraie mesure.</p>
-  <p class="ts">L'ADE (<i>Average Displacement Error</i>) est la distance moyenne, jour par jour, entre la prévision et la réalité. Plus bas, c'est mieux&nbsp;; 0 serait une prévision parfaite. Pour l'interpréter, regardez la baisse relative&nbsp;: au site A, passer de 2,16 à 1,46, c'est une erreur réduite d'environ 32&nbsp;%. Un écart de quelques centièmes, en revanche, ne dit rien.</p>
-  <h3 class="img">Lire la note&nbsp;: mAP50-95</h3>
-  <div class="eq img"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">U</mi></mrow><mo>=</mo><mfrac><mrow><mo stretchy="false">∣</mo><mover accent="true"><mi>B</mi><mo>^</mo></mover><mo>∩</mo><mi>B</mi><mo stretchy="false">∣</mo></mrow><mrow><mo stretchy="false">∣</mo><mover accent="true"><mi>B</mi><mo>^</mo></mover><mo>∪</mo><mi>B</mi><mo stretchy="false">∣</mo></mrow></mfrac></mrow></semantics></math></span><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mrow><mi mathvariant="normal">A</mi><mi mathvariant="normal">P</mi></mrow><mi>τ</mi></msub><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mn>1</mn></msubsup><msub><mtext>précision</mtext><mi>τ</mi></msub><mo stretchy="false">(</mo><mtext>rappel</mtext><mo stretchy="false">)</mo><mtext> </mtext><mi>d</mi><mtext> </mtext><mtext>rappel</mtext></mrow></semantics></math></span><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">A</mi><mi mathvariant="normal">P</mi></mrow><mrow><mn>50</mn><mtext>-</mtext><mn>95</mn></mrow></msub><mo>=</mo><mfrac><mn>1</mn><mn>10</mn></mfrac><munder><mo>∑</mo><mrow><mi>τ</mi><mo>∈</mo><mo stretchy="false">{</mo><mn>0,50</mn><mo separator="true">;</mo><mtext> </mtext><mn>0,55</mn><mo separator="true">;</mo><mtext> </mtext><mo>…</mo><mtext> </mtext><mo separator="true">;</mo><mtext> </mtext><mn>0,95</mn><mo stretchy="false">}</mo></mrow></munder><msub><mrow><mi mathvariant="normal">A</mi><mi mathvariant="normal">P</mi></mrow><mi>τ</mi></msub></mrow></semantics></math></span></div>
-  <p class="tip img">B̂ = la boîte prédite, B = la vraie boîte. Une boîte compte comme juste si IoU ≥ τ.</p>
-  <p class="img">L'IoU mesure le recouvrement entre la boîte trouvée et la vraie, de 0 (aucun) à 1 (parfait). L'AP résume en un seul chiffre deux questions&nbsp;: trouve-t-on tous les véhicules (rappel), et sans fausses alarmes (précision)&nbsp;? Le mAP50-95 fait la moyenne de l'AP en exigeant un recouvrement de plus en plus strict. Le mAP50 ne demande qu'une boîte grossière (IoU ≥ 0,5)&nbsp;; le mAP50-95 récompense aussi des boîtes bien ajustées. De 0 à 1, plus haut, c'est mieux. Un mAP50 élevé avec un mAP50-95 bas veut dire que le modèle voit les véhicules mais les cadre mal.</p>
-  <p class="tip img">Sur GPU, l'entraînement varie un peu d'une exécution à l'autre&nbsp;: ± donne l'écart-type des notes après LoRA sur 4 exécutions. Les caméras 4 à 8 ne sont pas proposées : ce sont des rafales vidéo, leurs images à noter répètent presque celles d'entraînement.</p>
-  <p><b>À savoir&nbsp;:</b> LoRA n'améliore pas toujours la note. Avec peu d'exemples pour entraîner (<span class="ts">20 lots</span><span class="img">40 images</span>), l'adaptateur peut retenir leurs particularités plutôt qu'apprendre la tâche&nbsp;: c'est le sur-apprentissage. Avec peu d'exemples pour noter (<span class="ts">50 lots</span><span class="img">30 images</span>), la note elle-même est imprécise&nbsp;: quelques exemples difficiles suffisent à la faire bouger.</p>
-</div></section>
-
-<section class="band"><div class="in">
-  <h2>Le code&nbsp;: où agir</h2>
-  <p>Les réglages sont en haut de <code>lab2/main.py</code>&nbsp;:</p>
-  <pre class="out ts">NAME = "amazon/chronos-2"
-SETTINGS = dict(context=8,              # days observed before the forecast: 8 to 12
-                rank=8,                 # LoRA rank: try 2, 8, 32
-                learning_rate=5e-4)
-STEPS = 200                             # fine-tuning steps</pre>
-  <pre class="out img">NAME = "florence-community/Florence-2-base"    # or Florence-2-large
-SETTINGS = dict(rank=16,              # LoRA rank: try 4, 16, 64
-                learning_rate=1e-4)
-STEPS = 400                           # fine-tuning steps: 10 passes over your 40 images</pre>
-  <h3>Les hyperparamètres centraux de LoRA</h3>
-  <ul class="map">
-    <li><b>Le rang <code>rank</code> (r).</b> C'est la largeur de B et A dans le schéma, donc la capacité de l'adaptateur. Trop petit, il n'apprend pas assez&nbsp;; trop grand, il retient vos exemples par cœur.</li>
-    <li><b>Le taux d'apprentissage <code>learning_rate</code>.</b> C'est la taille de chaque pas. Trop grand, l'entraînement devient instable&nbsp;; trop petit, l'adaptateur bouge à peine.</li>
-    <li><b>Le nombre de pas <code>STEPS</code>.</b> C'est la durée de l'entraînement. Trop peu, l'adaptateur n'a pas fini&nbsp;; trop, il sur-apprend vos exemples.</li>
-  </ul>
-  <p class="tip">Il y en a bien sûr d'autres&nbsp;: alpha (l'échelle de B·A), le dropout, les couches auxquelles on ajoute un adaptateur… Commencez par ces trois-là, un à la fois, et notez sur la validation.</p>
-  <p>Tout le reste est de la plomberie, sauf deux fichiers à remplacer pour aller plus loin&nbsp;:</p>
+  <p>Chaque matrice de poids W du modèle reste figée. LoRA lui ajoute le produit de deux matrices fines, B et A, de rang r très petit devant d. Seules A et B s'entraînent&nbsp;: 2&nbsp;×&nbsp;d&nbsp;×&nbsp;r paramètres au lieu de d². Pour d = 1024 et r = 8&nbsp;: 16&nbsp;384 au lieu de 1&nbsp;048&nbsp;576, soit 1,56&nbsp;%. Au départ B = 0, donc W′ = W&nbsp;: on part exactement du modèle pré-entraîné. Le rang r est le principal hyperparamètre de LoRA.</p>
+  </details>
+  <details class="ann" id="tab-hp"><summary>Les hyperparamètres de LoRA</summary>
+  <div class="tw"><table>
+    <thead><tr><th>Réglage</th><th>Ce que c'est</th><th>Trop petit</th><th>Trop grand</th></tr></thead>
+    <tbody>
+      <tr><td><code>rank</code></td><td>la largeur de B et A</td><td>n'apprend pas assez</td><td>retient vos exemples par cœur</td></tr>
+      <tr><td><code>learning_rate</code></td><td>la taille de chaque pas</td><td>l'adaptateur bouge à peine</td><td>entraînement instable</td></tr>
+      <tr><td><code>STEPS</code></td><td>la durée de l'entraînement</td><td>l'adaptateur n'a pas fini</td><td>sur-apprend vos exemples</td></tr>
+    </tbody>
+  </table></div>
+  </details>
+  <details class="ann ts" id="tab-ade"><summary>Qu'est-ce que la métrique ADE&nbsp;?</summary>
+  <div class="eq"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mrow><mi mathvariant="normal">A</mi><mi mathvariant="normal">D</mi><mi mathvariant="normal">E</mi></mrow><mo>=</mo><mfrac><mn>1</mn><mrow><mi>N</mi><mtext> </mtext><mi>H</mi></mrow></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></munderover><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>8</mn></mrow><mn>14</mn></munderover><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">∥</mo><msub><mover accent="true"><mi>y</mi><mo>^</mo></mover><mrow><mi>i</mi><mo separator="true">,</mo><mi>t</mi></mrow></msub><mo>−</mo><msub><mi>y</mi><mrow><mi>i</mi><mo separator="true">,</mo><mi>t</mi></mrow></msub><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">∥</mo></mrow></semantics></math></span></div>
+  <p class="tip">N = 50 lots à noter, H = 7 jours prévus (jours 8 à 14), ŷ = la prévision, y = la vraie mesure. Chaque variable est divisée par son écart-type, calculé une fois sur l'ensemble des sites, pour que les 8 variables pèsent autant.</p>
+  <p>L'ADE (<i>Average Displacement Error</i>) est la distance moyenne, jour par jour, entre la prévision et la réalité. Plus bas, c'est mieux&nbsp;; 0 serait une prévision parfaite. Pour l'interpréter, regardez la baisse relative&nbsp;: au site A, passer de 2,16 à 1,46, c'est une erreur réduite d'environ 32&nbsp;%. Un écart de quelques centièmes, en revanche, ne dit rien.</p>
+  </details>
+  <details class="ann img" id="tab-map"><summary>Qu'est-ce que la métrique mAP50-95&nbsp;?</summary>
+  <div class="eq"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">U</mi></mrow><mo>=</mo><mfrac><mrow><mo stretchy="false">∣</mo><mover accent="true"><mi>B</mi><mo>^</mo></mover><mo>∩</mo><mi>B</mi><mo stretchy="false">∣</mo></mrow><mrow><mo stretchy="false">∣</mo><mover accent="true"><mi>B</mi><mo>^</mo></mover><mo>∪</mo><mi>B</mi><mo stretchy="false">∣</mo></mrow></mfrac></mrow></semantics></math></span><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mrow><mi mathvariant="normal">A</mi><mi mathvariant="normal">P</mi></mrow><mi>τ</mi></msub><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mn>1</mn></msubsup><msub><mtext>précision</mtext><mi>τ</mi></msub><mo stretchy="false">(</mo><mtext>rappel</mtext><mo stretchy="false">)</mo><mtext> </mtext><mi>d</mi><mtext> </mtext><mtext>rappel</mtext></mrow></semantics></math></span><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">A</mi><mi mathvariant="normal">P</mi></mrow><mrow><mn>50</mn><mtext>-</mtext><mn>95</mn></mrow></msub><mo>=</mo><mfrac><mn>1</mn><mn>10</mn></mfrac><munder><mo>∑</mo><mrow><mi>τ</mi><mo>∈</mo><mo stretchy="false">{</mo><mn>0,50</mn><mo separator="true">;</mo><mtext> </mtext><mn>0,55</mn><mo separator="true">;</mo><mtext> </mtext><mo>…</mo><mtext> </mtext><mo separator="true">;</mo><mtext> </mtext><mn>0,95</mn><mo stretchy="false">}</mo></mrow></munder><msub><mrow><mi mathvariant="normal">A</mi><mi mathvariant="normal">P</mi></mrow><mi>τ</mi></msub></mrow></semantics></math></span></div>
+  <p class="tip">B̂ = la boîte prédite, B = la vraie boîte. Une boîte compte comme juste si IoU ≥ τ.</p>
+  <p>L'IoU mesure le recouvrement entre la boîte trouvée et la vraie, de 0 (aucun) à 1 (parfait). L'AP résume en un seul chiffre deux questions&nbsp;: trouve-t-on tous les véhicules (rappel), et sans fausses alarmes (précision)&nbsp;? Le mAP50-95 fait la moyenne de l'AP en exigeant un recouvrement de plus en plus strict. Le mAP50 ne demande qu'une boîte grossière (IoU ≥ 0,5)&nbsp;; le mAP50-95 récompense aussi des boîtes bien ajustées. De 0 à 1, plus haut, c'est mieux. Un mAP50 élevé avec un mAP50-95 bas veut dire que le modèle voit les véhicules mais les cadre mal.</p>
+  </details>
+  <details class="ann" id="tab-code"><summary>La structure du code</summary>
+  <p>Deux fichiers sont à remplacer pour aller plus loin, le reste est de la plomberie&nbsp;:</p>
   <pre class="out">lab2/
-├── main.py              # à régler : le bloc ci-dessus
+├── main.py              # à régler : les réglages, en haut
 ├── foundation_model.py  # plomberie : ce que tout modèle doit fournir
 └── <span class="ts">timeseries/</span><span class="img">detection/</span>
     ├── data.py          # à remplacer pour vos données : load_data rend train, val ; load_test rend le test
     └── model.py         # à remplacer pour un autre modèle</pre>
-</div></section>
-
-<section class="band"><div class="in">
-  <h2>Exercices&nbsp;: à vous de jouer</h2>
-  <p>Choisissez-en un.</p>
-  <ol class="map">
-    <li><b>LoRA hyperparameter tuning&nbsp;:</b> changez les réglages et relancez. Choisissez sur <code>val</code>&nbsp;; <code>test</code> ne se lit qu'à la fin.<span class="img"> Notre mesure sur les caméras 1 à 3, 27 réglages chacune&nbsp;: ceux par défaut sont les meilleurs en moyenne, et 30 images de validation ne départagent pas les autres.</span></li>
-    <li><b>Un autre FM&nbsp;:</b> remplacez <code>model.py</code>, puis comparez tel quel et avec LoRA.</li>
-    <li><b>Vos données&nbsp;:</b> remplacez <code>data.py</code> pour lire votre propre jeu de données.</li>
-  </ol>
+  </details>
 </div></section>
 
 <section class="band"><div class="in">
@@ -187,25 +204,41 @@ if(!R||!ADE[R.site]||!MAP[R.cam]){
   R={site:"ABCDEF"[Math.floor(Math.random()*6)],cam:cams[Math.floor(Math.random()*cams.length)]};
   try{localStorage.setItem("lab2-site",JSON.stringify(R))}catch(e){}
 }
-const S={ds:"ts",site:R.site,cam:R.cam};
+const S={ds:"ts",site:R.site,cam:R.cam,os:"linux"};
+const REG="fedsov-reglages";   // settings chosen in Lab 0, shared by the lab pages of the same site
+const regLoad=()=>{try{const r=JSON.parse(localStorage.getItem(REG));return r&&typeof r==="object"?r:null}catch(e){return null}};
+const regSave=o=>{try{localStorage.setItem(REG,JSON.stringify({...(regLoad()||{}),...o}))}catch(e){}};
+const ACT={linux:"cd ~/fedsov-lab\nsource .venv/bin/activate\n",mac:"cd ~/fedsov-lab\nsource .venv/bin/activate\n",windows:"cd ~\\fedsov-lab\nSet-ExecutionPolicy -Scope Process Bypass -Force\n.venv\\Scripts\\activate.ps1\n"};
+const R0=regLoad();
+if(R0){S.os=["windows","mac"].includes(R0.os)?R0.os:"linux";if(["ts","img"].includes(R0.track))S.ds=R0.track}
+const WALT="https://github.com/manjahdani/fedsov-lab/releases/download/data-v1/WALT_FL.zip";
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cmd=t=>`<div class="cmd"><button type="button">Copier</button>${esc(t)}</div>`;
 const $=id=>document.getElementById(id);
 const pick=(items,key)=>items.map(([l,v])=>`<button type="button" class="opt" data-k="${key}" data-v="${v}" aria-pressed="${S[key]===v}">${l}</button>`).join("");
 function draw(){
-  document.body.className=S.ds;
-  for(const b of $("ds").children)b.setAttribute("aria-pressed",b.dataset.v===S.ds);
+  const mac=S.os==="mac";if(mac&&S.ds==="img")S.ds="ts";   // macOS: commands as on Linux; no NVIDIA GPU, so no WALT use case (as in Lab 0)
+  document.body.className=S.ds+" os-"+S.os;
+  const win=S.os==="windows",act=ACT[S.os],py=win?".venv\\Scripts\\python":".venv/bin/python",env=v=>win?`$env:SITE_DATA="${v}"; `:`SITE_DATA=${v} `;
+  $("os").innerHTML=pick([["Linux","linux"],["Windows","windows"],["macOS","mac"]],"os");
+  $("regsum").innerHTML=`Vos réglages${R0?", repris du Lab 0":""}&nbsp;: <b>${{linux:"Linux",windows:"Windows",mac:"macOS"}[S.os]} · ${S.ds==="ts"?"Bioproduction (CHO)":"Détection de véhicules (WALT)"}</b>`;
+  $("walt").innerHTML=cmd(act+(win?`curl.exe -LO ${WALT}\ntar -xf WALT_FL.zip\nRemove-Item WALT_FL.zip`:`curl -LO ${WALT}\nunzip -q WALT_FL.zip && rm WALT_FL.zip`));
+  $("mv").innerHTML=cmd(win?"Move-Item ~\\Downloads\\WALT_FL ~\\fedsov-lab\\":"mv ~/Downloads/WALT_FL ~/fedsov-lab/");
+  for(const b of $("ds").children){b.setAttribute("aria-pressed",b.dataset.v===S.ds);b.setAttribute("aria-disabled",mac&&b.dataset.v==="img")}
   if(S.ds==="ts"){
     $("site").innerHTML=`<p style="flex-basis:100%">Votre site, tiré au sort&nbsp;: <b>${R.site}</b>. Les autres sites sont distants&nbsp;: leurs données ne vous sont pas accessibles.</p>`+pick([..."ABCDEF"].map(l=>["Site "+l+(l===R.site?" (vous)":""),l]),"site");
-    $("run").innerHTML=`<div class="cmd"><button type="button">Copier</button>SITE_DATA=dataset_cho/site_${S.site} .venv/bin/python -m lab2.main</div>`;
+    $("run").innerHTML=cmd(act+env(win?`dataset_cho\\site_${S.site}`:`dataset_cho/site_${S.site}`)+py+" -m lab2.main");
     const [a,at,l,lt]=ADE[S.site].map(v=>v.toFixed(2));
     $("obs").textContent=`as is:  val {'ade': ${a}…} test {'ade': ${at}…}\n+ LoRA: val {'ade': ${l}…} test {'ade': ${lt}…}`;
   }else{
     $("site").innerHTML=`<p style="flex-basis:100%">Votre caméra, tirée au sort&nbsp;: <b>${R.cam}</b>. Les autres caméras sont sur des sites distants&nbsp;: leurs images ne vous sont pas accessibles.</p>`+pick(Object.keys(MAP).map(c=>["Caméra "+c+(c===R.cam?" (vous)":""),c]),"cam");
-    $("run").innerHTML=`<div class="cmd"><button type="button">Copier</button>SITE_DATA=WALT_FL/cam${S.cam} .venv/bin/python -m lab2.main</div>`;
+    $("run").innerHTML=cmd(act+env(win?`WALT_FL\\cam${S.cam}`:`WALT_FL/cam${S.cam}`)+py+" -m lab2.main");
     const [a,at,l,lt,sl,st]=MAP[S.cam].map((v,i)=>v.toFixed(i>3?3:2));
-    $("obs").textContent=`as is:  val {'map50_95': ${a}…, 'map50': …} test {'map50_95': ${at}…, 'map50': …}\n+ LoRA: val {'map50_95': ${l}…, 'map50': …} test {'map50_95': ${lt}…, 'map50': …}\n        # val ± ${sl}, test ± ${st}`;
+    $("obs").textContent=`as is:  val {'map50_95': ${a}…, 'map50': …} test {'map50_95': ${at}…, 'map50': …}\n+ LoRA: val {'map50_95': ${l}…, 'map50': …} test {'map50_95': ${lt}…, 'map50': …}\n        # écart-type sur 4 exécutions : val ± ${sl}, test ± ${st}`;
   }
 }
-$("ds").onclick=e=>{const b=e.target.closest(".opt");if(!b)return;S.ds=b.dataset.v;draw()};
+$("ds").onclick=e=>{const b=e.target.closest(".opt");if(!b||b.getAttribute("aria-disabled")==="true")return;S.ds=b.dataset.v;regSave({track:S.ds});draw()};
+$("os").onclick=e=>{const b=e.target.closest(".opt");if(!b)return;S.os=b.dataset.v;regSave({os:S.os});draw()};
 $("site").onclick=e=>{const b=e.target.closest(".opt");if(!b)return;S[b.dataset.k]=b.dataset.v;draw()};
 document.addEventListener("click",e=>{
   const b=e.target.closest(".cmd button");if(!b)return;
@@ -213,6 +246,9 @@ document.addEventListener("click",e=>{
   navigator.clipboard.writeText(t).then(()=>{b.textContent="Copié";setTimeout(()=>b.textContent="Copier",1500)},()=>{b.textContent="Sélectionnez"});
 });
 document.querySelectorAll(".cmd:not(:has(button))").forEach(c=>c.insertAdjacentHTML("afterbegin",'<button type="button">Copier</button>'));
+$("reg").open=!R0||!["ts","img"].includes(R0.track);   // folded only when Lab 0 gave both the system and the use case
+// Technical annex: one foldable block per topic, closed at first; a link in the text opens its block and scrolls to it.
+document.querySelectorAll('a[href^="#tab-"]').forEach(l=>l.onclick=()=>{$(l.hash.slice(1)).open=true});
 draw();
 }
 </script>

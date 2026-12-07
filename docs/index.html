@@ -91,7 +91,9 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-a
 <div class="ans">
 <button type="button" data-v="linux"><b>Linux</b></button>
 <button type="button" data-v="windows"><b>Windows</b></button>
-</div></li>
+<button type="button" data-v="mac"><b>macOS</b></button>
+</div>
+<p class="fb" data-os="mac" hidden>Sur macOS : Ollama et Bioproduction (CHO). vLLM et la détection de véhicules demandent un GPU NVIDIA.</p></li>
 <li class="node" data-q="wsl" hidden><span class="dot"></span>
 <p class="q">Avez-vous déjà WSL 2 ?</p>
 <p class="help">WSL 2 fait tourner Linux dans Windows. Dans PowerShell, tapez <code>wsl -l -v</code> : si une ligne affiche la version 2, c'est oui.</p>
@@ -101,26 +103,28 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-a
 <button type="button" data-v="refus"><b>Non, et je ne veux pas l'installer</b><span>→ Ollama</span></button>
 </div></li>
 <li class="node" data-q="gpu"><span class="dot">3</span>
-<p class="q">Avez-vous accès à une carte graphique NVIDIA ?</p>
-<p class="help">Sur votre laptop ou sur une autre machine (serveur de votre organisation, cloud). Sur cette machine, tapez <code>nvidia-smi</code> dans un terminal : si un tableau s'affiche, c'est oui ; sa colonne Memory-Usage donne la mémoire de la carte, après la barre oblique (<code>8188MiB</code> = 8 Go). Le jour de l'atelier, un formulaire vous aidera à déterminer quel modèle votre machine peut faire tourner.</p>
+<p class="q">Avez-vous accès à un GPU ?</p>
+<p class="help">Sur votre laptop ou sur une autre machine (serveur de votre organisation, cloud). Sur cette machine, tapez <code>nvidia-smi</code> dans un terminal : si un tableau s'affiche, c'est oui ; sa colonne Memory-Usage donne la mémoire du GPU, après la barre oblique (<code>8188MiB</code> = 8 Go). Le jour de l'atelier, un formulaire vous aidera à déterminer quel modèle votre machine peut faire tourner.</p>
+<p class="help">Seuils mesurés sur un GPU NVIDIA RTX 4000 Ada de 20 Go ; Ministral 3B avec Ollama : estimé.</p>
+<p class="help" data-os="mac" hidden>Sur un Mac, Ollama utilise la puce Apple : répondez selon la mémoire de la machine (menu Pomme, « À propos de ce Mac »).</p>
 <div class="ans">
 <button type="button" data-v="ge8"><b>Oui, 8 Go ou plus</b><span>→ Ministral 3 3B</span></button>
 <button type="button" data-v="lt8"><b>Oui, moins de 8 Go</b><span>→ SmolLM2, avec Ollama</span></button>
-<button type="button" data-v="non"><b>Non</b><span>→ séries temporelles, SmolLM2 avec Ollama</span></button>
+<button type="button" data-v="non"><b>Non</b><span>→ Bioproduction (CHO), SmolLM2 avec Ollama</span></button>
 </div>
-<p class="fb" id="fb-gpu" hidden>Sans carte NVIDIA : séries temporelles et Ollama. Les images demandent une carte NVIDIA.</p></li>
+<p class="fb" id="fb-gpu" hidden>Sans GPU : Bioproduction (CHO) et Ollama. La détection de véhicules (WALT) demande un GPU de 6 Go.</p></li>
 <li class="node" data-q="model"><span class="dot">4</span>
 <p class="q">Choix du moteur d'inférence</p>
 <p class="help">L'atelier est agnostique au framework d'inférence. vLLM offre de hautes performances en production, tandis qu'Ollama est facile à prendre en main.</p>
 <div class="ans">
 <button type="button" data-v="light"><b>Ollama</b></button>
-<button type="button" data-v="big"><b>vLLM (avancé)</b><span>demande Linux et une carte NVIDIA<span data-only="needwsl"> ; sur ce laptop, WSL 2 à installer d'abord</span></span></button>
+<button type="button" data-v="big"><b>vLLM (avancé)</b><span>demande Linux et un GPU de 12 Go<span data-only="needwsl"> ; sur ce laptop, WSL 2 à installer d'abord</span></span></button>
 </div></li>
 <li class="node" data-q="track"><span class="dot">1</span>
-<p class="q">Vous voulez travailler sur</p>
+<p class="q">Votre use case</p>
 <div class="ans">
-<button type="button" data-v="ts"><b>des séries temporelles</b><span>lots de bioproduction (CHO), prévision</span></button>
-<button type="button" data-v="img"><b>des images</b><span>caméras fixes (WALT), détection de véhicules. Minimum : une carte graphique NVIDIA avec 2 Go de mémoire.</span></button>
+<button type="button" data-v="ts"><b>Bioproduction (CHO)</b><span>séries temporelles, prévision</span></button>
+<button type="button" data-v="img"><b>Détection de véhicules (WALT)</b><span>images de caméras fixes. Minimum : un GPU de 6 Go.</span></button>
 </div>
 <p class="fb" id="fb-track" hidden></p></li>
 <li class="node" data-q="end"><span class="dot">✓</span>
@@ -140,18 +144,19 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-a
 <section class="step" data-s="env"><h3><span class="n"></span>Le dépôt GitHub, Python et Flower</h3>
 <p>uv installe Python et les bibliothèques sans droits administrateur :</p>
 <div class="box" data-os="windows"><pre>powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"</pre></div>
-<div class="box" data-os="linux"><pre>curl -LsSf https://astral.sh/uv/install.sh | sh</pre></div>
+<div class="box" data-os="linux mac"><pre>curl -LsSf https://astral.sh/uv/install.sh | sh</pre></div>
 <p>Rouvrez le terminal, récupérez le dépôt de l'atelier et installez son environnement. Comptez 1 à 6 Go à télécharger, presque entièrement pour PyTorch :</p>
 <div class="box"><pre>git clone https://github.com/manjahdani/fedsov-lab.git
 cd fedsov-lab
 uv venv --python 3.12
 uv pip install --python .venv -r pyproject.toml --torch-backend=auto</pre></div>
 <p>La dernière commande installe toutes les bibliothèques des labs, listées dans <code>pyproject.toml</code>.</p>
-<p data-only="img">Pour les images, faites cette étape sur la machine qui a la carte NVIDIA, puis téléchargez <a href="https://github.com/manjahdani/fedsov-lab/releases/download/data-v1/WALT_FL.zip">https://github.com/manjahdani/fedsov-lab/releases/download/data-v1/WALT_FL.zip</a> (0,9 Go) et décompressez-le dans le dossier <code>fedsov-lab</code> : vous obtenez <code>fedsov-lab/WALT_FL/cam1</code> à <code>cam15</code>.</p>
+<p data-os="mac">Au premier <code>git</code>, macOS propose d'installer les outils de développement : acceptez, puis relancez la commande.</p>
+<p data-only="img">Pour les images, faites cette étape sur la machine qui a le GPU, puis téléchargez <a href="https://github.com/manjahdani/fedsov-lab/releases/download/data-v1/WALT_FL.zip">https://github.com/manjahdani/fedsov-lab/releases/download/data-v1/WALT_FL.zip</a> (0,9 Go) et décompressez-le dans le dossier <code>fedsov-lab</code> : vous obtenez <code>fedsov-lab/WALT_FL/cam1</code> à <code>cam15</code>.</p>
 </section>
 
 <section class="step" data-s="ollama"><h3><span class="n"></span>Ollama</h3>
-<p data-os="windows">Installez Ollama depuis <a href="https://ollama.com/download">https://ollama.com/download</a>, rouvrez le terminal, puis :</p>
+<p data-os="windows mac">Installez Ollama depuis <a href="https://ollama.com/download">https://ollama.com/download</a>, rouvrez le terminal, puis :</p>
 <div class="box" data-os="linux"><pre>curl -fsSL https://ollama.com/install.sh | sh</pre></div>
 <p>Réglez le contexte d'Ollama à 8 192 tokens. Par défaut il s'arrête à 4 096, trop court pour les questions du Lab 1 (environ 6 000 tokens).</p>
 <div class="box" data-os="windows"><pre>setx OLLAMA_CONTEXT_LENGTH 8192</pre></div>
@@ -160,6 +165,9 @@ uv pip install --python .venv -r pyproject.toml --torch-backend=auto</pre></div>
 printf '[Service]\nEnvironment="OLLAMA_CONTEXT_LENGTH=8192"\n' | sudo tee /etc/systemd/system/ollama.service.d/context.conf
 sudo systemctl daemon-reload
 sudo systemctl restart ollama</pre></div>
+<p data-os="mac">Quittez l'application Ollama (icône dans la barre des menus) et lancez le serveur dans un terminal à part, que vous laissez ouvert :</p>
+<div class="box" data-os="mac"><pre>OLLAMA_CONTEXT_LENGTH=8192 ollama serve</pre></div>
+<p data-os="mac">Les commandes suivantes se tapent dans un autre terminal.</p>
 <p>Téléchargez le modèle et vérifiez qu'il répond :</p>
 <div class="box" data-only="smol"><pre>ollama pull smollm2:360m
 ollama run smollm2:360m "Bonjour, qui es-tu ?"
@@ -168,11 +176,11 @@ ollama ps</pre></div>
 ollama run ministral-3:3b "Bonjour, qui es-tu ?"
 ollama ps</pre></div>
 <p>La dernière commande doit afficher <code>8192</code> dans la colonne CONTEXT.</p>
-<p data-only="smol">Le modèle, SmolLM2 360M, fait 0,7 Go et tourne même sans carte graphique.</p>
+<p data-only="smol">Le modèle, SmolLM2 360M, fait 0,7 Go et tourne même sans GPU.</p>
 <p data-only="gpu">Le modèle, Ministral 3 3B, fait 3 Go.</p></section>
 
 <section class="step" data-s="vllm"><h3><span class="n"></span>vLLM</h3>
-<p>Sur la machine qui fera tourner vLLM : Linux avec une carte NVIDIA<span data-os="windows"> (sur ce laptop, la fenêtre Ubuntu de WSL 2)</span>. Si uv n'y est pas encore installé, installez-le et rouvrez le terminal :</p>
+<p>Sur la machine qui fera tourner vLLM : Linux avec un GPU de 12 Go<span data-os="windows"> (sur ce laptop, la fenêtre Ubuntu de WSL 2)</span>. Si uv n'y est pas encore installé, installez-le et rouvrez le terminal :</p>
 <div class="box"><pre>curl -LsSf https://astral.sh/uv/install.sh | sh</pre></div>
 <p>Puis :</p>
 <div class="box"><pre>mkdir -p ~/vllm
@@ -198,7 +206,7 @@ vllm-env/bin/vllm serve mistralai/Ministral-3-3B-Instruct-2512 --port 8000 --max
 <p>Les problèmes courants et leurs corrections : <a href="https://manjahdani.github.io/fedsov-lab/troubleshooting.html">https://manjahdani.github.io/fedsov-lab/troubleshooting.html</a></p>
 <p>Sinon, écrivez-nous à dani.manjah at uclouvain.be</p>
 </section>
-<a class="next" href="https://manjahdani.github.io/fedsov-lab/introduction.html"><span class="k">Suite, le jour de l'atelier</span><b>Introduction : le problème</b><span class="u">https://manjahdani.github.io/fedsov-lab/introduction.html</span></a>
+<a class="next" href="https://manjahdani.github.io/fedsov-lab/introduction.html"><span class="k">Suite, le jour de l'atelier</span><b>Introduction</b><span class="u">https://manjahdani.github.io/fedsov-lab/introduction.html</span></a>
 <p class="note" style="background:var(--tint)">Le code de l'atelier est sur GitHub : <a href="https://github.com/manjahdani/fedsov-lab">https://github.com/manjahdani/fedsov-lab</a>. Ajoutez-lui une étoile ★ pour suivre ses évolutions et améliorations.</p>
 </main>
 <script>
@@ -235,14 +243,15 @@ vllm-env/bin/vllm serve mistralai/Ministral-3-3B-Instruct-2512 --port 8000 --max
     for (const k of auto) delete A[k];
     auto.clear();
     const fill = (k, v) => { A[k] = v; auto.add(k); };
-    // Under 8 GB of GPU memory, or without an NVIDIA card: SmolLM2 with Ollama. From 8 GB: Ministral 3.
+    // Under 8 GB of GPU memory, or without a GPU: SmolLM2 with Ollama. From 8 GB: Ministral 3.
     const nogpu = A.gpu === 'non', smol = nogpu || A.gpu === 'lt8';
-    const ollama = smol || (A.os === 'windows' && (!advwin || A.wsl === 'refus'));
+    const mac = A.os === 'mac';   // no NVIDIA GPU: Ollama and the time series only
+    const ollama = smol || mac || (A.os === 'windows' && (!advwin || A.wsl === 'refus'));
     if (ollama) fill('model', 'light');
-    if (nogpu) fill('track', 'ts');
+    if (nogpu || mac) fill('track', 'ts');
     const pair = A.term === 'refus';   // no terminal: the questions stop here, the participant works in a pair
     const skip = pair ? Object.fromEntries(ALL.filter(q => q !== 'term').map(q => [q, true]))
-      : { wsl: !advwin, model: ollama, track: nogpu };
+      : { wsl: !advwin, model: ollama, track: nogpu || mac };
     order = ALL.filter(q => !skip[q]);
     for (const q of ALL) nodes[q].hidden = !!skip[q];
     order.forEach((q, i) => { nodes[q].querySelector('.dot').textContent = i + 1; });
