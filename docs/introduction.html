@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Introduction : le problème</title>
+<title>Introduction</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text&family=Inter:wght@400;600&display=swap" rel="stylesheet">
@@ -59,6 +59,14 @@ code{font-family:ui-monospace,monospace;font-size:.88em;background:var(--soft);p
 .path .lb{font:600 15px Inter,sans-serif;fill:var(--ink)}.path .pb{font:13.5px Inter,sans-serif;fill:var(--mute)}.path .nm{font:600 16px Inter,sans-serif;fill:var(--bg)}
 @media(max-width:640px){.path .pw{display:none}.path .pn{display:block}}
 .note{background:var(--soft);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+:root{--sa:light-dark(#2f6f9f,#7fb4e0);--sb:light-dark(#b0701c,#e3a85a);--sc:light-dark(#7a4e8f,#c49ad8)}
+.flow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,32px);align-items:center}
+.flow svg{width:100%;height:auto;max-width:420px;justify-self:center}
+.flow .lbl{font:600 14px Inter,sans-serif;fill:var(--ink)}
+.flow .tg{font:600 16px Inter,sans-serif;fill:var(--bg)}
+.ctx{display:flex;flex-direction:column;gap:14px}
+@media(max-width:640px){.flow{grid-template-columns:1fr}}
+.flow+h2{margin-top:16px}
 @media(max-width:760px){.labs{grid-template-columns:1fr}}
 .tl{gap:6px;margin-top:8px}
 .tl-top{position:relative;height:42px}
@@ -91,13 +99,71 @@ code{font-family:ui-monospace,monospace;font-size:.88em;background:var(--soft);p
 .pa{align-self:center;color:var(--acc);font-size:16px}
 @media(max-width:640px){.proc{flex-direction:column}.pa{transform:rotate(90deg);align-self:flex-start;margin-left:14px;line-height:1}.tl-m{font-size:13px}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+body{display:flex;flex-direction:column}
+.annex{order:1;border-bottom:1px solid var(--rule)}
+.annex>summary{cursor:pointer;list-style:none;padding:clamp(22px,3vw,34px) max(5vw,16px)}
+.annex>summary::-webkit-details-marker{display:none}
+.annex>summary b{display:block;max-width:760px;margin:0 auto;font:400 26px/1.15 "Libre Caslon Text",Georgia,serif}
+.annex>summary b::before{content:"+ ";color:var(--acc)}.annex[open]>summary b::before{content:"− "}
+.annex>summary span{display:block;max-width:760px;margin:4px auto 0;font-size:14px;color:var(--mute)}
+.annex>summary:focus-visible{outline:2px solid var(--acc);outline-offset:-4px}
+.tabbar{display:flex;flex-wrap:wrap;gap:8px;width:100%;max-width:calc(760px + 2*max(5vw,16px));margin:0 auto;padding:0 max(5vw,16px) 18px}
+.tab{min-height:44px;padding:8px 16px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);font:15px Inter,sans-serif;cursor:pointer}
+.tab[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.tab:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+[role=tabpanel]>.band:first-child{border-top:1px solid var(--rule)}
+.wm{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.wm figure{gap:3px}.wm img{aspect-ratio:4/3;object-fit:cover;border-radius:6px}
+.wm figcaption{font-size:12.5px}.wm figcaption b{color:var(--ink);font-weight:600}
+@media(max-width:640px){.wm{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 
+<section class="band"><div class="in">
+  <h1>Introduction</h1>
+  <div class="flow">
+    <svg viewBox="0 0 420 420" role="img" aria-label="Trois sites, chacun avec ses données sous cadenas, et un modèle de ML">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="var(--acc)"/></marker><symbol id="lk" viewBox="0 0 18 21"><path d="M4.5,10 V6.5 a4.5,4.5 0 0 1 9,0 V10" fill="none" stroke="var(--ink)" stroke-width="2.2"/><rect x="1" y="9" width="16" height="11" rx="2.5" fill="var(--ink)" stroke="var(--bg)" stroke-width="1.2"/><circle cx="9" cy="14.5" r="1.7" fill="var(--bg)"/></symbol></defs>
+      <path d="M110,70 C190,70 200,210 262,210" fill="none" stroke="var(--sa)" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#ar)"/><path d="M110,210 C190,210 200,210 262,210" fill="none" stroke="var(--sb)" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#ar)"/><path d="M110,350 C190,350 200,210 262,210" fill="none" stroke="var(--sc)" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#ar)"/>
+      
+      <g class="node">
+      <path d="M36,36 v52 a34,10 0 0 0 68,0 v-52" fill="var(--bg)" stroke="var(--sa)" stroke-width="2"/>
+      <ellipse cx="70" cy="36" rx="34" ry="10" fill="var(--sa)" fill-opacity=".18" stroke="var(--sa)" stroke-width="2"/>
+      <path d="M36,54 a34,10 0 0 0 68,0 M36,72 a34,10 0 0 0 68,0" fill="none" stroke="var(--sa)" stroke-opacity=".45" stroke-width="1.5"/>
+      <use href="#lk" x="59" y="52" width="22" height="26"/><text x="70" y="120" text-anchor="middle" class="lbl">Site A</text></g>
+      <g class="node">
+      <path d="M36,176 v52 a34,10 0 0 0 68,0 v-52" fill="var(--bg)" stroke="var(--sb)" stroke-width="2"/>
+      <ellipse cx="70" cy="176" rx="34" ry="10" fill="var(--sb)" fill-opacity=".18" stroke="var(--sb)" stroke-width="2"/>
+      <path d="M36,194 a34,10 0 0 0 68,0 M36,212 a34,10 0 0 0 68,0" fill="none" stroke="var(--sb)" stroke-opacity=".45" stroke-width="1.5"/>
+      <use href="#lk" x="59" y="192" width="22" height="26"/><text x="70" y="260" text-anchor="middle" class="lbl">Site B</text></g>
+      <g class="node">
+      <path d="M36,316 v52 a34,10 0 0 0 68,0 v-52" fill="var(--bg)" stroke="var(--sc)" stroke-width="2"/>
+      <ellipse cx="70" cy="316" rx="34" ry="10" fill="var(--sc)" fill-opacity=".18" stroke="var(--sc)" stroke-width="2"/>
+      <path d="M36,334 a34,10 0 0 0 68,0 M36,352 a34,10 0 0 0 68,0" fill="none" stroke="var(--sc)" stroke-opacity=".45" stroke-width="1.5"/>
+      <use href="#lk" x="59" y="332" width="22" height="26"/><text x="70" y="400" text-anchor="middle" class="lbl">Site C</text></g>
+      <rect x="266" y="160" width="146" height="100" rx="12" fill="var(--acc)"/>
+      <text x="339" y="216" text-anchor="middle" class="tg">Modèle ML</text>
+    </svg>
+    <div class="ctx">
+      <p><b>Contexte&nbsp;:</b> vous souhaitez entraîner un modèle, mais les données sont réparties en plusieurs silos distants. Pour des raisons de confidentialité, vous n'avez pas le droit de les centraliser pour les traiter. De plus, elles ont été annotées par des opérateurs dont on soupçonne qu'ils n'ont pas suivi les mêmes standards ni les mêmes protocoles.</p>
+    </div>
+  </div>
+  <h2>Comment faire&nbsp;?</h2>
+  <figure class="path" role="img" aria-label="Un parcours en trois étapes vers un modèle performant, souverain, déployable : Lab 1, préparer : comment déployer des agents locaux, et comment les interroger de façon coordonnée sans centraliser les données ; Lab 2, adapter : les données sont prêtes, comment utiliser un modèle de fondation (FM) et le spécialiser proprement sur nos données ; Lab 3, fédérer : un site ne produit pas assez de données, comment entraîner de façon privacy-preserving.">
+    <svg class="pw" viewBox="0 0 760 258" aria-hidden="true"><defs><marker id="pw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="var(--acc)"/></marker></defs><path d="M16,40 C60,40 90,62 144,62 C240,62 284,122 380,122 C476,122 520,62 616,62 C672,62 700,40 736,40" fill="none" stroke="var(--acc)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0.1 10"/><path d="M736,40 L744,40" fill="none" stroke="var(--acc)" stroke-width="2" marker-end="url(#pw)"/><text class="lb" x="748" y="24" text-anchor="end">Modèle performant, souverain, déployable</text><circle cx="144" cy="62" r="27" fill="var(--bg)" stroke="var(--acc)" stroke-opacity=".3" stroke-width="1.5"/><circle cx="144" cy="62" r="19" fill="var(--acc)"/><text class="nm" x="144" y="68" text-anchor="middle">1</text><text class="lb" x="144" y="114" text-anchor="middle">Lab 1 : préparer</text><text class="pb" x="144" y="134" text-anchor="middle">Comment déployer des agents locaux,</text><text class="pb" x="144" y="152" text-anchor="middle">et comment les interroger de façon</text><text class="pb" x="144" y="170" text-anchor="middle">coordonnée sans centraliser les données ?</text><circle cx="380" cy="122" r="27" fill="var(--bg)" stroke="var(--acc)" stroke-opacity=".3" stroke-width="1.5"/><circle cx="380" cy="122" r="19" fill="var(--acc)"/><text class="nm" x="380" y="128" text-anchor="middle">2</text><text class="lb" x="380" y="174" text-anchor="middle">Lab 2 : adapter</text><text class="pb" x="380" y="194" text-anchor="middle">Les données sont prêtes. Comment</text><text class="pb" x="380" y="212" text-anchor="middle">utiliser un modèle de fondation (FM)</text><text class="pb" x="380" y="230" text-anchor="middle">et le spécialiser proprement</text><text class="pb" x="380" y="248" text-anchor="middle">sur nos données ?</text><circle cx="616" cy="62" r="27" fill="var(--bg)" stroke="var(--acc)" stroke-opacity=".3" stroke-width="1.5"/><circle cx="616" cy="62" r="19" fill="var(--acc)"/><text class="nm" x="616" y="68" text-anchor="middle">3</text><text class="lb" x="616" y="114" text-anchor="middle">Lab 3 : fédérer</text><text class="pb" x="616" y="134" text-anchor="middle">Un site ne produit pas assez de données.</text><text class="pb" x="616" y="152" text-anchor="middle">Comment entraîner de façon</text><text class="pb" x="616" y="170" text-anchor="middle">privacy-preserving ?</text></svg>
+    <svg class="pn" viewBox="0 0 350 446" aria-hidden="true"><defs><marker id="pn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="var(--acc)"/></marker></defs><path d="M46,8 L46,52 C46,117 78,127 78,192 C78,257 46,267 46,332 C46,370 52,385 60,395" fill="none" stroke="var(--acc)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0.1 10"/><path d="M60,395 L64,400" fill="none" stroke="var(--acc)" stroke-width="2" marker-end="url(#pn)"/><text class="lb" x="78" y="418">Modèle performant,</text><text class="lb" x="78" y="437">souverain, déployable</text><circle cx="46" cy="52" r="27" fill="var(--bg)" stroke="var(--acc)" stroke-opacity=".3" stroke-width="1.5"/><circle cx="46" cy="52" r="19" fill="var(--acc)"/><text class="nm" x="46" y="58" text-anchor="middle">1</text><text class="lb" x="124" y="38">Lab 1 : préparer</text><text class="pb" x="124" y="58">Comment déployer des agents</text><text class="pb" x="124" y="76">locaux, et comment les interroger</text><text class="pb" x="124" y="94">de façon coordonnée sans</text><text class="pb" x="124" y="112">centraliser les données ?</text><circle cx="78" cy="192" r="27" fill="var(--bg)" stroke="var(--acc)" stroke-opacity=".3" stroke-width="1.5"/><circle cx="78" cy="192" r="19" fill="var(--acc)"/><text class="nm" x="78" y="198" text-anchor="middle">2</text><text class="lb" x="124" y="178">Lab 2 : adapter</text><text class="pb" x="124" y="198">Les données sont prêtes. Comment</text><text class="pb" x="124" y="216">utiliser un modèle de fondation</text><text class="pb" x="124" y="234">(FM) et le spécialiser proprement</text><text class="pb" x="124" y="252">sur nos données ?</text><circle cx="46" cy="332" r="27" fill="var(--bg)" stroke="var(--acc)" stroke-opacity=".3" stroke-width="1.5"/><circle cx="46" cy="332" r="19" fill="var(--acc)"/><text class="nm" x="46" y="338" text-anchor="middle">3</text><text class="lb" x="124" y="318">Lab 3 : fédérer</text><text class="pb" x="124" y="338">Un site ne produit pas assez de</text><text class="pb" x="124" y="356">données. Comment entraîner de</text><text class="pb" x="124" y="374">façon privacy-preserving ?</text></svg>
+  </figure>
+  <p>Deux use-cases au choix&nbsp;: Bioproduction (CHO), sur des séries temporelles, ou Détection de véhicules (WALT), sur des images de caméras fixes. Leur description est en annexe technique, en bas de page.</p>
+</div></section>
+
+<details class="annex"><summary><b>Annexe technique : les use-cases</b><span>Optionnel. Le détail des deux jeux de données.</span></summary>
+<div class="tabbar" role="tablist" aria-label="Use-cases"><button type="button" class="tab" role="tab" id="t1" aria-controls="uc1" aria-selected="true">Use-case 1 : Bioproduction (CHO)</button><button type="button" class="tab" role="tab" id="t2" aria-controls="uc2" aria-selected="false" tabindex="-1">Use-case 2 : Détection de véhicules (WALT)</button></div>
+<div id="uc1" role="tabpanel" aria-labelledby="t1">
+
 <section class="band"><div class="in wide">
-  <h1>Introduction : le problème</h1>
+  <h2>Use-case 1 : Bioproduction (CHO)</h2>
   <p>En thérapie cellulaire et génique, un lot est le traitement d'un patient. Pour un CAR-T, on prélève ses lymphocytes, on y transfère un gène, on les multiplie, puis on les réinjecte. Le lot est contrôlé tout au long du procédé.</p>
   <figure>
     <img src="car-t-process.png" alt="Procédé CAR-T : prélèvement sanguin du patient, isolement des PBMC, activation, transfert de gène, expansion en bioréacteur, formulation, produit final réinjecté" width="1400" height="835">
@@ -146,18 +212,64 @@ code{font-family:ui-monospace,monospace;font-size:.88em;background:var(--soft);p
     </tbody>
   </table>
   <p class="tip">Les sites C et D ne suivent pas le même procédé que les autres.</p>
+  <p class="tip">Source&nbsp;: Helleckes, Wirnsperger, Polak, Guillén-Gosálbez, Butté &amp; von Stosch (2024), <i>Novel calibration design improves knowledge transfer across products for the characterization of pharmaceutical bioprocesses</i>, Biotechnology Journal 19(7), 2400080. Données&nbsp;: <a href="https://zenodo.org/records/10630629">https://zenodo.org/records/10630629</a></p>
 </div></section>
 
-<section class="band"><div class="in">
-  <h2>Les trois labs</h2>
-  <figure class="path" role="img" aria-label="Un parcours en trois étapes vers l'étage ① : Lab 1, préparer, car six sites distants ont des données mais nous ne sommes pas sûrs du format ; Lab 2, adapter, car une fois le format prêt pour le ML, on adapte localement à notre problème ; Lab 3, fédérer, car un site seul n'a pas assez de données : on entraîne un modèle commun, sans les partager.">
-    <svg class="pw" viewBox="0 0 760 224" aria-hidden="true"><defs><marker id="pw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="var(--acc)"/></marker></defs><path d="M16,40 C60,40 90,62 144,62 C240,62 284,122 380,122 C476,122 520,62 616,62 C672,62 700,40 736,40" fill="none" stroke="var(--acc)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0.1 10"/><path d="M736,40 L744,40" fill="none" stroke="var(--acc)" stroke-width="2" marker-end="url(#pw)"/><text class="pb" x="748" y="24" text-anchor="end">étage ①</text><circle cx="144" cy="62" r="27" fill="var(--bg)" stroke="var(--acc)" stroke-opacity=".3" stroke-width="1.5"/><circle cx="144" cy="62" r="19" fill="var(--acc)"/><text class="nm" x="144" y="68" text-anchor="middle">1</text><text class="lb" x="144" y="114" text-anchor="middle">Lab 1 : préparer</text><text class="pb" x="144" y="134" text-anchor="middle">Six sites distants ont des données,</text><text class="pb" x="144" y="152" text-anchor="middle">mais nous ne sommes pas sûrs du format</text><circle cx="380" cy="122" r="27" fill="var(--bg)" stroke="var(--acc)" stroke-opacity=".3" stroke-width="1.5"/><circle cx="380" cy="122" r="19" fill="var(--acc)"/><text class="nm" x="380" y="128" text-anchor="middle">2</text><text class="lb" x="380" y="174" text-anchor="middle">Lab 2 : adapter</text><text class="pb" x="380" y="194" text-anchor="middle">Une fois le format prêt pour le ML,</text><text class="pb" x="380" y="212" text-anchor="middle">on adapte localement à notre problème</text><circle cx="616" cy="62" r="27" fill="var(--bg)" stroke="var(--acc)" stroke-opacity=".3" stroke-width="1.5"/><circle cx="616" cy="62" r="19" fill="var(--acc)"/><text class="nm" x="616" y="68" text-anchor="middle">3</text><text class="lb" x="616" y="114" text-anchor="middle">Lab 3 : fédérer</text><text class="pb" x="616" y="134" text-anchor="middle">Un site seul n'a pas assez de données :</text><text class="pb" x="616" y="152" text-anchor="middle">un modèle commun, sans les partager</text></svg>
-    <svg class="pn" viewBox="0 0 350 366" aria-hidden="true"><defs><marker id="pn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="var(--acc)"/></marker></defs><path d="M46,8 L46,52 C46,107 78,117 78,172 C78,227 46,237 46,292 C46,318 52,330 60,340" fill="none" stroke="var(--acc)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0.1 10"/><path d="M60,340 L64,345" fill="none" stroke="var(--acc)" stroke-width="2" marker-end="url(#pn)"/><text class="pb" x="78" y="357">étage ①</text><circle cx="46" cy="52" r="27" fill="var(--bg)" stroke="var(--acc)" stroke-opacity=".3" stroke-width="1.5"/><circle cx="46" cy="52" r="19" fill="var(--acc)"/><text class="nm" x="46" y="58" text-anchor="middle">1</text><text class="lb" x="124" y="38">Lab 1 : préparer</text><text class="pb" x="124" y="58">Six sites distants ont des</text><text class="pb" x="124" y="76">données, mais nous ne sommes</text><text class="pb" x="124" y="94">pas sûrs du format</text><circle cx="78" cy="172" r="27" fill="var(--bg)" stroke="var(--acc)" stroke-opacity=".3" stroke-width="1.5"/><circle cx="78" cy="172" r="19" fill="var(--acc)"/><text class="nm" x="78" y="178" text-anchor="middle">2</text><text class="lb" x="124" y="158">Lab 2 : adapter</text><text class="pb" x="124" y="178">Une fois le format prêt pour</text><text class="pb" x="124" y="196">le ML, on adapte localement</text><text class="pb" x="124" y="214">à notre problème</text><circle cx="46" cy="292" r="27" fill="var(--bg)" stroke="var(--acc)" stroke-opacity=".3" stroke-width="1.5"/><circle cx="46" cy="292" r="19" fill="var(--acc)"/><text class="nm" x="46" y="298" text-anchor="middle">3</text><text class="lb" x="124" y="278">Lab 3 : fédérer</text><text class="pb" x="124" y="298">Un site seul n'a pas assez de</text><text class="pb" x="124" y="316">données : un modèle commun,</text><text class="pb" x="124" y="334">sans les partager</text></svg>
-  </figure>
+</div>
+<div id="uc2" role="tabpanel" aria-labelledby="t2" hidden>
+<section class="band"><div class="in wide">
+  <h2>Use-case 2 : Détection de véhicules (WALT)</h2>
+  <p>Une caméra de trafic filme le même carrefour, jour et nuit, pendant des mois. La tâche&nbsp;: encadrer chaque véhicule dans l'image. Un détecteur pré-entraîné sur des images génériques se trompe dès que l'angle, la distance, la météo ou l'éclairage s'écartent de ce qu'il a vu.</p>
+  <div class="figs">
+    <div class="fig1"><b>15 caméras</b><span>une caméra = un site</span></div>
+    <div class="fig1"><b>2 500 images</b><span>annotées</span></div>
+    <div class="fig1"><b>17 312</b><span>véhicules encadrés</span></div>
+  </div>
 </div></section>
 
+<section class="band"><div class="in wide">
+  <h2>Même tâche, quinze scènes</h2>
+  <div class="wm">
+    <figure><img src="walt/cam1.jpg" alt="Caméra 1, véhicules encadrés" loading="lazy"><figcaption><b>cam1</b> · 7,11</figcaption></figure>
+    <figure><img src="walt/cam2.jpg" alt="Caméra 2, véhicules encadrés" loading="lazy"><figcaption><b>cam2</b> · 4,15</figcaption></figure>
+    <figure><img src="walt/cam3.jpg" alt="Caméra 3, véhicules encadrés" loading="lazy"><figcaption><b>cam3</b> · 4,92</figcaption></figure>
+    <figure><img src="walt/cam4.jpg" alt="Caméra 4, véhicules encadrés" loading="lazy"><figcaption><b>cam4</b> · 7,22</figcaption></figure>
+    <figure><img src="walt/cam5.jpg" alt="Caméra 5, véhicules encadrés" loading="lazy"><figcaption><b>cam5</b> · 0,70</figcaption></figure>
+    <figure><img src="walt/cam6.jpg" alt="Caméra 6, véhicules encadrés" loading="lazy"><figcaption><b>cam6</b> · 10,27</figcaption></figure>
+    <figure><img src="walt/cam7.jpg" alt="Caméra 7, véhicules encadrés" loading="lazy"><figcaption><b>cam7</b> · 27,09</figcaption></figure>
+    <figure><img src="walt/cam8.jpg" alt="Caméra 8, véhicules encadrés" loading="lazy"><figcaption><b>cam8</b> · 9,92</figcaption></figure>
+    <figure><img src="walt/cam9.jpg" alt="Caméra 9, véhicules encadrés" loading="lazy"><figcaption><b>cam9</b> · 8,37</figcaption></figure>
+    <figure><img src="walt/cam10.jpg" alt="Caméra 10, véhicules encadrés" loading="lazy"><figcaption><b>cam10</b> · 2,04</figcaption></figure>
+    <figure><img src="walt/cam11.jpg" alt="Caméra 11, véhicules encadrés" loading="lazy"><figcaption><b>cam11</b> · 14,42</figcaption></figure>
+    <figure><img src="walt/cam12.jpg" alt="Caméra 12, véhicules encadrés" loading="lazy"><figcaption><b>cam12</b> · 5,37</figcaption></figure>
+    <figure><img src="walt/cam13.jpg" alt="Caméra 13, véhicules encadrés" loading="lazy"><figcaption><b>cam13</b> · 8,58</figcaption></figure>
+    <figure><img src="walt/cam14.jpg" alt="Caméra 14, véhicules encadrés" loading="lazy"><figcaption><b>cam14</b> · 7,30</figcaption></figure>
+    <figure><img src="walt/cam15.jpg" alt="Caméra 15, véhicules encadrés" loading="lazy"><figcaption><b>cam15</b> · 5,15</figcaption></figure>
+  </div>
+  <p class="tip">Une image par caméra, véhicules annotés en surimpression. Chiffre&nbsp;: nombre moyen de véhicules par image.</p>
+  <ul class="map">
+    <li>Densité&nbsp;: de 0,70 (cam5) à 27,09 (cam7) véhicules par image</li>
+    <li>Résolution&nbsp;: de 990&nbsp;×&nbsp;990 à 4000&nbsp;×&nbsp;3000 pixels</li>
+    <li>Prises de vue de 2019 à 2023, de jour comme de nuit</li>
+  </ul>
+  <p>Comme pour les lots, chaque caméra est un site. Annoter assez d'images pour chaque caméra coûte cher, et les images (plaques, passants) ne quittent pas le site. On adapte un détecteur commun, entraîné sans centraliser les images.</p>
+  <h3>Format</h3>
+  <table class="stack">
+    <thead><tr><th>Élément</th><th>Contenu</th></tr></thead>
+    <tbody>
+      <tr><td>Dossiers</td><td><code>WALT_FL/camN/test/images</code> et <code>WALT_FL/camN/test/labels</code>, un fichier d'étiquettes par image</td></tr>
+      <tr><td>Étiquette</td><td>Une ligne par véhicule&nbsp;: <code>classe x_centre y_centre largeur hauteur</code>, coordonnées normalisées entre 0 et 1 (format YOLO)</td></tr>
+      <tr><td>Classe</td><td>Une seule&nbsp;: véhicule</td></tr>
+      <tr><td>Volume</td><td>300 images pour cam1, cam2, cam3, cam5 et cam9&nbsp;; 100 pour les autres</td></tr>
+    </tbody>
+  </table>
+  <p class="tip">Sources&nbsp;: images WALT, Carnegie Mellon University (Reddy, Tamburo &amp; Narasimhan, <i>WALT: Watch And Learn 2D amodal representation from Time-lapse imagery</i>, CVPR 2022), soumises à la licence CMU. Annotations&nbsp;: Manjah, Cacciarelli, De Vleeschouwer &amp; Macq (2024), <i>Camera clustering for scalable stream-based active distillation</i>, arXiv:2404.10411.</p>
+</div></section>
+</div>
+
+</details>
+
 <section class="band"><div class="in">
-  <p class="tip">Source des données CHO&nbsp;: Helleckes, Wirnsperger, Polak, Guillén-Gosálbez, Butté &amp; von Stosch (2024), <i>Novel calibration design improves knowledge transfer across products for the characterization of pharmaceutical bioprocesses</i>, Biotechnology Journal 19(7), 2400080. Données&nbsp;: <a href="https://zenodo.org/records/10630629">https://zenodo.org/records/10630629</a></p>
   <a class="next" href="https://manjahdani.github.io/fedsov-lab/lab0.html"><span class="k">Suite</span><b>Lab 0 : vérifier votre installation</b><span class="u">https://manjahdani.github.io/fedsov-lab/lab0.html</span></a>
   <p class="tip">Rien d'installé encore&nbsp;? Commencez par l'installation&nbsp;: <a href="https://manjahdani.github.io/fedsov-lab/">https://manjahdani.github.io/fedsov-lab/</a></p>
 </div></section>
@@ -221,6 +333,11 @@ const ro=new ResizeObserver(draw);ro.observe(box);
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",draw);
 new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
 }
+</script>
+<script>
+{const tabs=[...document.querySelectorAll('.tabbar [role=tab]')];
+const sel=t=>{for(const b of tabs){const on=b===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;document.getElementById(b.getAttribute('aria-controls')).hidden=!on}};
+for(const b of tabs){b.addEventListener('click',()=>sel(b));b.addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const n=tabs[(tabs.indexOf(b)+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];sel(n);n.focus()})}}
 </script>
 </body>
 </html>

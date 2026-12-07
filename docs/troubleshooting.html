@@ -10,9 +10,10 @@
 <style>
 /* VOICE: professional lab protocol, few words. Same system as the Lab 1 to Lab 3 pages.
    IDEA: a fault table: find the message your terminal printed, read the cause, run the fix.
-   PICTURE: the search box itself; paste the error, matching cases stay.
+   PICTURE: the search box, then one line per case (title and the start of its message); a case opens on click.
    COLOUR and TYPE: the labs' teal, Libre Caslon titles, Inter text, JetBrains Mono for messages and commands.
-   LAYOUT: one column; title, search and coordinator address, then the cases by stage of the labs. */
+   LAYOUT: one column; title and search, then the folded cases by stage of the labs, harmless messages last. The coordinator address is asked inside the cases that use it.
+   Each case has a fixed address (#id in CASES) that opens it, so one case can be sent to a participant. */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e4ecee);--mute:light-dark(#5b636b,#9aa9ad);
 --acc:light-dark(#0b5d63,#5fc3c9);--soft:light-dark(#e6f1f1,#13272a);--rule:light-dark(#dde2e5,#24343a);--err:light-dark(#fbeceb,#2e1a19);--errink:light-dark(#8a2a22,#f0b3ab);--code:#0f1a1c;--codeink:#dbe7e8}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -33,58 +34,50 @@ a{color:var(--acc);overflow-wrap:anywhere}
 code{font-family:"JetBrains Mono",monospace;font-size:.9em;background:var(--soft);padding:.05em .35em;border-radius:4px;overflow-wrap:anywhere}
 label{font-size:15px;display:flex;flex-direction:column;gap:6px}
 input,textarea{font:16px Inter,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
-textarea{font:14px/1.5 "JetBrains Mono",monospace;min-height:88px;resize:vertical}
+textarea{font:14px/1.5 "JetBrains Mono",monospace;min-height:64px;resize:vertical}
 input{max-width:420px}
-input:focus-visible,textarea:focus-visible,.cmd button:focus-visible,.nav a:focus-visible,.clear:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.find{display:flex;flex-direction:column;gap:12px}
-.status{font-size:14px;color:var(--mute);min-height:1.5em}
-.clear{align-self:flex-start;min-height:40px;padding:0 14px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);font:14px Inter,sans-serif;cursor:pointer}
-.nav{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px}
-.nav a{text-decoration:none;padding:4px 0}
-.case{display:flex;flex-direction:column;gap:10px;padding:18px 0 22px;border-top:1px solid var(--rule)}
-.case:first-of-type{border-top:0;padding-top:4px}
+input:focus-visible,textarea:focus-visible,.cmd button:focus-visible,.clear:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.find{display:flex;flex-direction:column;gap:8px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.status{font-size:14px;color:var(--mute)}
+.clear{min-height:40px;padding:0 14px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);font:14px Inter,sans-serif;cursor:pointer}
+#list .in{gap:36px}
+.grp{display:flex;flex-direction:column}
+.grp h2{font-size:23px;padding-bottom:8px}
+.case{border-top:1px solid var(--rule);scroll-margin-top:16px}
+.case summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:center;padding:11px 2px;min-height:48px}
+.case summary::-webkit-details-marker{display:none}
+.case summary::after{content:"";grid-column:2;grid-row:1/span 2;width:8px;height:8px;margin:0 6px 4px;border-right:2px solid var(--acc);border-bottom:2px solid var(--acc);transform:rotate(45deg)}
+.case[open] summary::after{transform:rotate(-135deg);margin:4px 6px 0}
+.case summary b{font-weight:600;font-size:16px;line-height:1.35}
+.peek{grid-column:1;font:12.5px/1.5 "JetBrains Mono",monospace;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.case[open] .peek{display:none}
+.case[open] summary b{color:var(--acc)}
+.body{display:flex;flex-direction:column;gap:10px;padding:2px 0 20px}
+.addr{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:14px;color:var(--mute)}
+.addr input{max-width:220px;min-height:40px;font:14px "JetBrains Mono",monospace}
 .why{font-size:15.5px}.why b{font-weight:600}
 .empty{background:var(--soft);border-radius:8px;padding:14px 16px}
 [hidden]{display:none!important}
-.pages{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
 </style>
 </head>
 <body>
 
 <section class="band"><div class="in">
   <h1>Dépannage</h1>
-  <p>Les problèmes rencontrés pendant l'installation et les labs : le message que le terminal affiche, la cause et la correction. Versions de l'atelier : Flower 1.45, vLLM 0.34.</p>
+  <p>Collez le message d'erreur de votre terminal : la page donne la cause et la correction. Ou parcourez la liste et ouvrez le cas qui ressemble au vôtre.</p>
   <div class="find">
-    <label><span>Collez le message de votre terminal, ou un mot (<code>port</code>, <code>vLLM</code>, <code>lab-deploy</code>…)</span>
-      <textarea id="q" spellcheck="false" autocomplete="off" placeholder="bash: flwr: command not found"></textarea>
-    </label>
-    <button type="button" class="clear" id="clear">Effacer</button>
-    <p class="status" id="status" aria-live="polite"></p>
-    <label>Adresse URL du coordinateur (la même qu'au Lab 1), reprise dans les commandes
-      <input id="addr" value="127.0.0.1" autocomplete="off" spellcheck="false">
-    </label>
+    <textarea id="q" rows="2" spellcheck="false" autocomplete="off" aria-label="Message de votre terminal, ou un mot" placeholder="bash: flwr: command not found"></textarea>
+    <div class="bar"><button type="button" class="clear" id="clear" hidden>Effacer</button><p class="status" id="status" aria-live="polite"></p></div>
   </div>
-  <nav class="nav" id="nav" aria-label="Étapes"></nav>
 </div></section>
 
-<div id="groups"></div>
+<section class="band" id="list"><div class="in" id="groups"></div></section>
 
 <section class="band" id="autre"><div class="in">
   <h2>Un problème qui n'est pas ici</h2>
-  <p>Gardez le terminal ouvert et appelez l'un de nous dans la salle. Avant l'atelier : <a href="mailto:dani.manjah@uclouvain.be">dani.manjah@uclouvain.be</a> (adresse : dani.manjah@uclouvain.be).</p>
-  <p class="tip">Chaque cas réglé pendant l'atelier est ajouté à cette page.</p>
-</div></section>
-
-<section class="band" id="pages"><div class="in">
-  <h2>Les pages de l'atelier</h2>
-  <ul class="pages">
-    <li>Installation&nbsp;: <a href="https://manjahdani.github.io/fedsov-lab/">https://manjahdani.github.io/fedsov-lab/</a></li>
-    <li>Introduction&nbsp;: <a href="https://manjahdani.github.io/fedsov-lab/introduction.html">https://manjahdani.github.io/fedsov-lab/introduction.html</a></li>
-    <li>Lab 0 : préparer et vérifier votre machine&nbsp;: <a href="https://manjahdani.github.io/fedsov-lab/lab0.html">https://manjahdani.github.io/fedsov-lab/lab0.html</a></li>
-    <li>Lab 1 : un agent local par site&nbsp;: <a href="https://manjahdani.github.io/fedsov-lab/lab1.html">https://manjahdani.github.io/fedsov-lab/lab1.html</a></li>
-    <li>Lab 2 : adapter le modèle à votre site&nbsp;: <a href="https://manjahdani.github.io/fedsov-lab/lab2.html">https://manjahdani.github.io/fedsov-lab/lab2.html</a></li>
-    <li>Lab 3 : entraîner ensemble&nbsp;: <a href="https://manjahdani.github.io/fedsov-lab/lab3.html">https://manjahdani.github.io/fedsov-lab/lab3.html</a></li>
-  </ul>
+  <p>Relancez la vérification du Lab 0 (<a href="https://manjahdani.github.io/fedsov-lab/lab0.html">https://manjahdani.github.io/fedsov-lab/lab0.html</a>) : elle nomme le composant en panne. Collez sa ligne <code>ECHEC</code> dans la recherche en haut de la page.</p>
+  <p>Si rien ne correspond, gardez le terminal ouvert et appelez l'un de nous dans la salle. Avant l'atelier : <a href="mailto:dani.manjah@uclouvain.be">dani.manjah@uclouvain.be</a> (adresse : dani.manjah@uclouvain.be).</p>
 </div></section>
 
 <script>
@@ -92,157 +85,179 @@ input:focus-visible,textarea:focus-visible,.cmd button:focus-visible,.nav a:focu
 const ACT="source .venv/bin/activate";
 const COORD='LAB_RESULTS="$PWD/results" flower-superlink --insecure --port 9190 --disable-runtime-dependency-installation';
 const CONF='mkdir -p ~/.flwr && grep -qs "superlink.lab-deploy" ~/.flwr/config.toml || printf "\\n[superlink.lab-deploy]\\naddress = \\"ADDR:9190\\"\\ninsecure = true\\n" >> ~/.flwr/config.toml';
-const GROUPS=[["env","Terminal et environnement"],["win","Windows et WSL"],["mac","macOS"],["model","Le modèle (Ollama, vLLM)"],["coord","Votre coordinateur"],["node","Rejoindre le coordinateur"],["run","flwr run"],["lab3","Lab 3"]];
-// Each case: g = group, t = title, m = message as the terminal prints it, c = cause, f = fix as [kind, text]
-// kinds: p = paragraph (`code` allowed), c = command (ADDR = coordinator address), o = text to read or to put in a file.
+const GROUPS=[["env","Terminal et environnement"],["sys","Windows et macOS"],["model","Le modèle (Ollama, vLLM)"],["lab2","Lab 2"],["coord","Votre coordinateur"],["node","Vos sites"],["run","flwr run"],["ok","Sans gravité"]];
+// Each case: id = its address in the page (#id opens it), g = group, t = title, m = message as the terminal prints it (one per line when several lead to the same fix),
+// c = cause, f = fix as [kind, text]; kinds: p = paragraph (`code` allowed), c = command (ADDR = coordinator address), o = text to read or to put in a file.
 const CASES=[
-{g:"env",t:"Command not found devant SITE_DATA=…",m:"SITE_DATA=dataset_cho/site_A: Command not found.",
+{id:"tcsh",g:"env",t:"Command not found devant SITE_DATA=…",m:"SITE_DATA=dataset_cho/site_A: Command not found.",
  c:"Le terminal est en tcsh, pas en bash : il ne comprend pas la forme `SITE_DATA=… commande`.",
  f:[["p","Passez en bash, puis relancez la commande :"],["c","bash"]]},
-{g:"env",t:"flower-supernode ou flwr introuvable",m:"bash: flower-supernode: command not found\nzsh: command not found: flwr",
- c:"L'environnement Python de l'atelier n'est pas activé dans ce terminal.",
- f:[["p","Depuis le dossier fedsov-lab, dans chaque nouveau terminal :"],["c",ACT],["p","Sous Windows : `.venv\\Scripts\\activate`."]]},
-{g:"env",t:"flower-superexec introuvable",m:"FileNotFoundError: [Errno 2] No such file or directory: 'flower-superexec'",
- c:"Le SuperNode est lancé par son chemin (`.venv/bin/flower-supernode`) sans activer l'environnement : il ne trouve pas les autres commandes de Flower.",
- f:[["p","Activez l'environnement, puis lancez `flower-supernode` sans le chemin :"],["c",ACT]]},
-{g:"env",t:"No module named lab0",m:".venv/bin/python: No module named lab0",
+{id:"flower-introuvable",g:"env",t:"Commande Flower introuvable",m:"bash: flower-supernode: command not found\nzsh: command not found: flwr\nFileNotFoundError: [Errno 2] No such file or directory: 'flower-superexec'",
+ c:"L'environnement Python de l'atelier n'est pas activé dans ce terminal. Lancé par son chemin (`.venv/bin/flower-supernode`), le SuperNode démarre, mais ne trouve pas les autres commandes de Flower.",
+ f:[["p","Depuis le dossier fedsov-lab, dans chaque nouveau terminal :"],["c",ACT],["p","Sous Windows : `.venv\\Scripts\\activate`. Lancez ensuite `flower-supernode` sans le chemin."]]},
+{id:"no-module",g:"env",t:"No module named lab0, lab2…",m:".venv/bin/python: No module named lab0\n.venv/bin/python: Error while finding module specification for 'lab2.main' (ModuleNotFoundError: No module named 'lab2')",
  c:"La commande n'est pas lancée depuis le dossier fedsov-lab.",
  f:[["p","Placez-vous dans le dossier, puis relancez :"],["c","cd fedsov-lab"]]},
-{g:"env",t:"Il manque une bibliothèque (lab0)",m:"libraries   ECHEC (RuntimeError: il manque chronos-forecasting)",
+{id:"bibliotheque",g:"env",t:"Il manque une bibliothèque (lab0)",m:"libraries   ECHEC (RuntimeError: il manque chronos-forecasting)",
  c:"L'installation s'est arrêtée avant la fin, ou a été faite dans un autre environnement.",
  f:[["p","Depuis le dossier fedsov-lab :"],["c","uv pip install --python .venv -r pyproject.toml --torch-backend=auto"]]},
 
-{g:"win",t:"Commande non reconnue dans un terminal Windows",m:"'vllm' n'est pas reconnu en tant que commande interne\nou externe, un programme exécutable ou un fichier de commandes.",
- c:"La commande est tapée dans un terminal Windows (PowerShell, Invite de commandes). vLLM ne tourne que sous Linux ; Flower se lance aussi sous Linux (cas suivant).",
+{id:"windows-terminal",g:"sys",t:"Commande non reconnue dans un terminal Windows",m:"'vllm' n'est pas reconnu en tant que commande interne\nou externe, un programme exécutable ou un fichier de commandes.",
+ c:"La commande est tapée dans un terminal Windows (PowerShell, Invite de commandes). vLLM ne tourne que sous Linux ; Flower se lance aussi sous Linux (cas « Flower bloqué par Windows »).",
  f:[["p","Ouvrez Ubuntu (WSL) depuis PowerShell, puis lancez les commandes dans cette fenêtre :"],["c","wsl"]]},
-{g:"win",t:"Flower bloqué par Windows (WinError 4551)",m:"OSError: [WinError 4551] Une stratégie de contrôle d'application a bloqué ce fichier\nERROR [uvicorn.error] Application startup failed. Exiting.",
+{id:"winerror-4551",g:"sys",t:"Flower bloqué par Windows (WinError 4551)",m:"OSError: [WinError 4551] Une stratégie de contrôle d'application a bloqué ce fichier\nERROR [uvicorn.error] Application startup failed. Exiting.",
  c:"Le contrôle d'application de Windows bloque un programme que Flower lance. Sous Windows, faites tourner Flower dans Ubuntu (WSL).",
  f:[["p","Dans Ubuntu (WSL), installez l'atelier comme sous Linux ; le `.venv` créé sous Windows n'y sert pas. D'abord uv :"],["c","curl -LsSf https://astral.sh/uv/install.sh | sh"],["p","Rouvrez le terminal, puis (plusieurs Go à télécharger, surtout PyTorch) :"],["c","git clone https://github.com/manjahdani/fedsov-lab.git\ncd fedsov-lab\nuv venv --python 3.12\nuv pip install --python .venv -r pyproject.toml --torch-backend=auto\n"+ACT]]},
-{g:"win",t:"PowerShell refuse l'activation ou SITE_DATA=…",m:"… l'exécution de scripts est désactivée sur ce système.",
+{id:"powershell",g:"sys",t:"PowerShell refuse l'activation ou SITE_DATA=…",m:"… l'exécution de scripts est désactivée sur ce système.",
  c:"PowerShell bloque le script d'activation. Et `SITE_DATA=… commande` est la syntaxe de bash, que PowerShell ne comprend pas.",
- f:[["p","Pour Flower, passez dans Ubuntu (WSL) : voir le cas précédent. Pour activer l'environnement dans PowerShell, autorisez les scripts pour cette fenêtre seulement :"],["c","Set-ExecutionPolicy -Scope Process Bypass\n.venv\\Scripts\\activate"],["p","Dans PowerShell, une variable se définit à part : `$env:SITE_DATA = \"dataset_cho/site_A\"`."]]},
-{g:"win",t:"Ubuntu (WSL) ne joint pas Ollama lancé sous Windows",m:"curl: (7) Failed to connect to 127.0.0.1 port 11434 after 0 ms: Could not connect to server",
+ f:[["p","Pour Flower, passez dans Ubuntu (WSL) : voir le cas « Flower bloqué par Windows ». Pour activer l'environnement dans PowerShell, autorisez les scripts pour cette fenêtre seulement :"],["c","Set-ExecutionPolicy -Scope Process Bypass\n.venv\\Scripts\\activate"],["p","Dans PowerShell, une variable se définit à part : `$env:SITE_DATA = \"dataset_cho/site_A\"`."]]},
+{id:"wsl-ollama",g:"sys",t:"Ubuntu (WSL) ne joint pas Ollama lancé sous Windows",m:"curl: (7) Failed to connect to 127.0.0.1 port 11434 after 0 ms: Could not connect to server",
  c:"Si Ollama tourne bien sous Windows : par défaut, `127.0.0.1` dans WSL désigne Ubuntu, pas Windows.",
  f:[["p","Créez le fichier `C:\\Users\\<votre nom>\\.wslconfig` avec ces deux lignes (dans le fichier, pas dans le terminal) :"],["o","[wsl2]\nnetworkingMode=mirrored"],["p","Puis, dans PowerShell, redémarrez WSL et rouvrez Ubuntu :"],["c","wsl --shutdown"],["p","Vérifiez depuis Ubuntu ; la commande doit répondre une liste de modèles :"],["c","curl http://127.0.0.1:11434/v1/models"]]},
-
-{g:"mac",t:"Mac Apple Silicon : Ray ne s'installe pas",m:"",
+{id:"mac-ray",g:"sys",t:"Mac Apple Silicon : Ray ne s'installe pas",m:"",
  c:"Le Python de l'environnement est en x86_64 (Rosetta) : Ray 2.56, que Flower installe, n'existe pas pour macOS x86_64. Un Conda actif ou une ancienne installation de uv en sont souvent la cause.",
  f:[["p","Vérifiez ; attendu : `arm64`"],["c",".venv/bin/python -c \"import platform; print(platform.machine())\""],["p","Sinon, désactivez Conda et recréez l'environnement avec le Python de uv :"],["c","conda deactivate\n~/.local/bin/uv venv --clear --python 3.12 --managed-python\n~/.local/bin/uv pip install --python .venv -r pyproject.toml --torch-backend=auto"],["p","Sur un Mac Intel, Ray ne s'installe pas : utilisez une machine Linux."]]},
-{g:"mac",t:"Mac : pas de nvidia-smi",m:"zsh: command not found: nvidia-smi",
- c:"Les Mac n'ont pas de carte NVIDIA. Ollama utilise la puce Apple (Metal) ; vLLM et la piste images demandent une carte NVIDIA.",
- f:[["p","Prenez Ollama et les séries temporelles. La mémoire de la machine :"],["c","sysctl -n hw.memsize | awk '{printf \"%.0f Go\\n\", $1/1073741824}'"]]},
+{id:"mac-gpu",g:"sys",t:"Mac : pas de nvidia-smi",m:"zsh: command not found: nvidia-smi",
+ c:"Les Mac n'ont pas de carte NVIDIA. Ollama utilise la puce Apple (Metal) ; vLLM et la détection de véhicules (WALT) ne tournent pas sur Mac.",
+ f:[["p","Prenez Ollama et Bioproduction (CHO). La mémoire de la machine :"],["c","sysctl -n hw.memsize | awk '{printf \"%.0f Go\\n\", $1/1073741824}'"]]},
 
-{g:"model",t:"Le serveur du modèle ne répond pas",m:"assistant   ECHEC (URLError: <urlopen error [Errno 111] Connection refused>)\nurllib.error.URLError: <urlopen error [Errno 111] Connection refused>",
+{id:"modele-injoignable",g:"model",t:"Le serveur du modèle ne répond pas",m:"assistant   ECHEC (URLError: <urlopen error [Errno 111] Connection refused>)\nurllib.error.URLError: <urlopen error [Errno 111] Connection refused>",
  c:"Aucun serveur de modèle n'écoute à cette adresse : Ollama ou vLLM est arrêté, ou le tunnel SSH est fermé.",
  f:[["p","Vérifiez : la commande doit répondre une liste de modèles. Ollama écoute sur le port 11434, vLLM sur 8000."],["c","curl http://127.0.0.1:11434/v1/models"],["p","Ollama : lancez `ollama serve` dans un terminal à part. vLLM : le terminal de `vllm serve`, et celui du tunnel SSH s'il y en a un, restent ouverts."]]},
-{g:"model",t:"Le modèle n'est pas chargé (lab0)",m:"assistant   ECHEC (RuntimeError: smollm2:360m n'est pas charge ; ce serveur propose : ministral-3:3b)",
+{id:"modele-absent",g:"model",t:"Le modèle n'est pas chargé (lab0)",m:"assistant   ECHEC (RuntimeError: smollm2:360m n'est pas charge ; ce serveur propose : ministral-3:3b)",
  c:"Le nom du modèle dans la commande diffère de ceux que le serveur propose.",
  f:[["p","Avec Ollama, téléchargez le modèle demandé :"],["c","ollama pull smollm2:360m"],["p","Ou reprenez exactement un nom de la liste « ce serveur propose »."]]},
-{g:"model",t:"Ollama déjà en service",m:"Error: listen tcp 127.0.0.1:11434: bind: address already in use",
- c:"Ollama tourne déjà : l'application (macOS, Windows) ou le service (Linux) l'a démarré.",
- f:[["p","Rien à faire : utilisez ce serveur. Vérifiez qu'il répond :"],["c","curl http://127.0.0.1:11434/v1/models"]]},
-{g:"model",t:"Ollama : réponses fausses aux questions de format",m:"site 0: {'experiment_id_column': 'Experiment No.', 'time_column': 'time (day)',\n 'titer_unit': 'Not explicitly stated in the provided data, ...',\n 'quality_attributes': ['9.40848692987737', '3.574253365625264', ...]}",
+{id:"ollama-contexte",g:"model",t:"Ollama : réponses fausses aux questions de format",m:"site 0: {'experiment_id_column': 'Experiment No.', 'time_column': 'time (day)',\n 'titer_unit': 'Not explicitly stated in the provided data, ...',\n 'quality_attributes': ['9.40848692987737', '3.574253365625264', ...]}",
  c:"Ollama limite le contexte à 4 096 tokens par défaut, alors que le prompt des questions de format en fait environ 6 000. Ollama coupe le début du prompt, c'est-à-dire les lignes d'en-tête : le modèle ne voit que des chiffres.",
  f:[["p","Arrêtez Ollama, puis relancez-le avec 8 192 tokens, la valeur des labs :"],["c","OLLAMA_CONTEXT_LENGTH=8192 ollama serve"],["p","PowerShell : `$env:OLLAMA_CONTEXT_LENGTH = \"8192\"`, puis `ollama serve`. Si `ollama serve` répond `address already in use`, quittez d'abord l'application Ollama (macOS, Windows) ou arrêtez le service : `sudo systemctl stop ollama` (Linux)."]]},
-{g:"model",t:"vLLM : la carte est déjà occupée",m:"ValueError: Free memory on device (…) on startup is less than desired GPU memory utilization (0.9, … GiB). Decrease GPU memory utilization or reduce GPU memory used by other processes.",
- c:"Un autre programme occupe déjà la mémoire de la carte : un autre vLLM, Ollama, ou un lab en cours.",
+{id:"vllm-memoire",g:"model",t:"vLLM : le GPU est déjà occupé",m:"ValueError: Free memory on device (…) on startup is less than desired GPU memory utilization (0.9, … GiB). Decrease GPU memory utilization or reduce GPU memory used by other processes.",
+ c:"Un autre programme occupe déjà la mémoire du GPU : un autre vLLM, Ollama, ou un lab en cours.",
  f:[["p","Voyez qui l'occupe :"],["c","nvidia-smi"],["p","Arrêtez-le, ou demandez moins de mémoire : ajoutez par exemple `--gpu-memory-utilization 0.4` à `vllm serve`."]]},
-{g:"model",t:"vLLM : pas assez de mémoire pour la longueur demandée",m:"ValueError: To serve at least one request with the model's max seq len (262144), (… GiB KV cache is needed, which is larger than the available KV cache memory (… GiB).",
+{id:"vllm-longueur",g:"model",t:"vLLM : pas assez de mémoire pour la longueur demandée",m:"ValueError: To serve at least one request with the model's max seq len (262144), (… GiB KV cache is needed, which is larger than the available KV cache memory (… GiB).",
  c:"Sans `--max-model-len`, vLLM réserve le contexte maximal du modèle : 262 144 tokens pour Ministral 3B, soit 26 Go.",
- f:[["p","Ajoutez `--max-model-len 8192` à `vllm serve`, la valeur des labs. Si le message cite déjà 8192, la carte est occupée : voir le cas précédent."]]},
-{g:"model",t:"vLLM semble figé au premier lancement",m:"Initializing model took … seconds",
+ f:[["p","Ajoutez `--max-model-len 8192` à `vllm serve`, la valeur des labs. Si le message cite déjà 8192, le GPU est occupé : voir le cas « vLLM : le GPU est déjà occupé »."]]},
+{id:"vllm-telechargement",g:"model",t:"vLLM semble figé au premier lancement",m:"Initializing model took … seconds",
  c:"Au premier lancement, vLLM télécharge les poids du modèle (plusieurs Go) sans barre de progression.",
  f:[["p","Suivez le téléchargement dans un second terminal :"],["c","watch -n 5 du -sh ~/.cache/huggingface"],["p","Faites ce premier lancement avant l'atelier. Sur place, si le téléchargement n'est pas fait, prenez Ollama."]]},
-{g:"model",t:"Avertissement HF_TOKEN",m:"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.",
- c:"L'avertissement HF_TOKEN est sans importance : les téléchargements anonymes marchent.",
- f:[["p","Rien à faire."]]},
 
-{g:"node",t:"Le SuperNode n'atteint pas le coordinateur",m:"WARNING :   Connection attempt failed, retrying in 2.22 seconds\nWARNING :   Connection attempt failed, retrying in 3.71 seconds",
- c:"Adresse ou port erroné, coordinateur arrêté, ou pare-feu. `127.0.0.1` désigne votre propre machine. Coordinateur sur une autre machine : prenez son adresse, et lancez-le avec `--host 0.0.0.0`, sans quoi il n'accepte que les sites de sa propre machine.",
- f:[["p","Vérifiez l'accès au coordinateur. Attendu : `succeeded!`"],["c","nc -vz -w 3 ADDR 9190"],["p","Une fois connecté, le SuperNode affiche :"],["o","INFO :      SuperNode ID: 2377749422371284298"]]},
-{g:"node",t:"Port déjà utilisé",m:"ERROR:    [Errno 98] error while attempting to bind on address ('127.0.0.1', 9094): address already in use\nRuntimeError: SuperNode Runtime HTTP API failed to start.",
- c:"Un autre SuperNode tourne déjà sur cette machine : celui du Lab 1, ou celui d'un autre site.",
- f:[["p","Voyez quel programme occupe le port (macOS : `lsof -nP -iTCP:9094 -sTCP:LISTEN`) :"],["c","ss -ltnp | grep 9094"],["p","Un ancien SuperNode : arrêtez-le avec Ctrl+C dans son terminal, sinon votre site compte deux fois. Plusieurs sites sur une machine : chacun son port, par exemple pour le site B :"],["c","SITE_DATA=dataset_cho/site_B flower-supernode --insecure --superlink ADDR:9190 --port 9195 --node-config \"partition-id=1\""]]},
-{g:"node",t:"Le site s'arrête sur une erreur (Exit Code: 800)",m:"urllib.error.URLError: <urlopen error [Errno 111] Connection refused>\nERROR :     Exit Code: 800\nAn unhandled exception occurred in a task process.",
- c:"Le ClientApp de votre site a rencontré une erreur. La ligne juste au-dessus de `Exit Code: 800` la nomme ; ici, le serveur du modèle ne répond pas.",
- f:[["p","Collez cette ligne dans la recherche en haut de la page. Le SuperNode reste connecté : après correction, relancez simplement `flwr run`."]]},
+{id:"lab2-donnees",g:"lab2",t:"Lab 2 : données du site introuvables",m:"IndexError: list index out of range",
+ c:"`SITE_DATA` n'est pas défini, ou ne désigne pas un dossier `dataset_cho/site_X` depuis l'endroit où la commande est lancée. Sans `SITE_DATA`, le lab cherche `/data`, un dossier prévu pour Docker.",
+ f:[["p","Depuis le dossier fedsov-lab, avec la lettre de votre site :"],["c","SITE_DATA=dataset_cho/site_A .venv/bin/python -m lab2.main"],["p","Avec `SITE_DATA=WALT_FL/camN` (Détection de véhicules) : dans `lab2/main.py`, commentez d'abord le bloc « Time series » et décommentez le bloc « Detection »."]]},
+{id:"lab2-images",g:"lab2",t:"Lab 2, Détection de véhicules (WALT) : aucune image trouvée",m:"ValueError: num_samples should be a positive integer value, but got num_samples=0",
+ c:"Le bloc « Detection » de `lab2/main.py` est actif, mais `SITE_DATA` ne désigne pas un dossier de caméra `WALT_FL/camN` : il désigne les séries temporelles, ou les images WALT_FL ne sont pas téléchargées.",
+ f:[["p","Depuis le dossier fedsov-lab, vérifiez que la caméra a des images ; attendu : un nombre supérieur à zéro."],["c","ls WALT_FL/cam1/test/images | wc -l"],["p","Sinon, téléchargez les images :"],["c","curl -LO https://github.com/manjahdani/fedsov-lab/releases/download/data-v1/WALT_FL.zip\nunzip -q WALT_FL.zip && rm WALT_FL.zip"],["p","Puis relancez avec le dossier de votre caméra :"],["c","SITE_DATA=WALT_FL/cam1 .venv/bin/python -m lab2.main"]]},
 
-{g:"run",t:"lab-deploy inconnu",m:"SuperLink connection 'lab-deploy' not found in the Flower configuration file (~/.flwr/config.toml).",
- c:"Le coordinateur n'est pas déclaré dans `~/.flwr/config.toml`.",
- f:[["p","Cette commande l'ajoute à la fin du fichier, une seule fois, avec l'adresse saisie en haut de la page :"],["c",CONF]]},
-{g:"run",t:"La configuration est collée dans le terminal",m:"bash: [superlink.lab-deploy]: command not found\nbash: address: command not found\nbash: insecure: command not found",
- c:"Ces trois lignes vont dans le fichier `~/.flwr/config.toml`, pas dans le terminal.",
- f:[["p","Cette commande les écrit dans le fichier, une seule fois :"],["c",CONF]]},
-{g:"run",t:"config.toml invalide",m:"Failed to read the Flower configuration file (~/.flwr/config.toml). Please ensure it is valid TOML.",
- c:"Le fichier contient une erreur, souvent la section `[superlink.lab-deploy]` ajoutée deux fois.",
- f:[["p","Voyez les lignes en cause :"],["c","grep -n lab-deploy ~/.flwr/config.toml"],["p","Ouvrez le fichier dans un éditeur de texte et gardez une seule section `[superlink.lab-deploy]`."]]},
-{g:"run",t:"Coordinateur injoignable",m:"Connection to the SuperLink is unavailable. Please check your network connection and 'address' in the SuperLink connection configuration.",
- c:"L'adresse de `[superlink.lab-deploy]` dans `~/.flwr/config.toml` est erronée, ou le coordinateur est arrêté.",
- f:[["p","Vérifiez l'accès. Attendu : `succeeded!`"],["c","nc -vz -w 3 ADDR 9190"],["p","Puis corrigez `address` dans `~/.flwr/config.toml`. Coordinateur arrêté : voir « Votre coordinateur »."]]},
-{g:"run",t:"pyproject.toml illisible",m:"Failed to load Flower App configuration in '…/pyproject.toml'. File may be missing or invalid.",
- c:"`flwr run .` n'est pas lancé depuis le dossier fedsov-lab, ou `pyproject.toml` contient deux paires actives (Lab 1 et Lab 3 décommentées).",
- f:[["p","Lancez depuis le dossier fedsov-lab, avec une seule paire active dans `[tool.flwr.app.components]` :"],["o","# serverapp = \"lab1.server_app:app\"\n# clientapp = \"lab1.client_app:app\"\nserverapp = \"lab3.server_app:app\"\nclientapp = \"lab3.client_app:app\""]]},
-{g:"run",t:"Lab 1 : Message content is None",m:"    r = reply.content[\"config\"]\nValueError: Message content is None. Use <message>.has_content() to check if a message has content.\nERROR :     Exit Code: 201",
- c:"Un site a échoué. Le coordinateur du Lab 1 s'arrête sur la première réponse en erreur, sans en afficher la cause.",
- f:[["p","La cause s'affiche dans le terminal du SuperNode de ce site, juste au-dessus de `Exit Code: 800` (cas « Le site s'arrête sur une erreur »). Corrigez-la, puis relancez `flwr run`."]]},
-
-{g:"lab3",t:"flwr run pose les questions du Lab 1",m:"",
- c:"`pyproject.toml` lance encore la paire `lab1` : aucun tour d'entraînement ne s'affiche.",
- f:[["p","Commentez la paire `lab1`, décommentez la paire `lab3` (voir le cas « pyproject.toml illisible »), puis relancez :"],["c","flwr run . lab-deploy --stream"]]},
-{g:"lab3",t:"Moins ou plus de 6 sites",m:"INFO :      configure_train: Sampled 5 nodes (out of 5)",
- c:"Avec 5, un site n'est pas connecté. Avec 7, un site compte deux fois : son SuperNode du Lab 1 tourne encore.",
- f:[["p","Vérifiez que le terminal de chaque site affiche `SuperNode ID:`. Un SuperNode de trop : Ctrl+C dans son terminal. Relancez `flwr run` quand les six sites sont connectés."]]},
-{g:"lab3",t:"Un site échoue pendant un tour",m:"INFO :      aggregate_train: Received 5 results and 1 failures",
- c:"Le ClientApp d'un site s'est arrêté sur une erreur : dossier de données introuvable, mémoire de la carte pleine…",
- f:[["p","L'erreur s'affiche dans le terminal du SuperNode de ce site. Vérifiez que `SITE_DATA` désigne un dossier qui existe depuis l'endroit où le SuperNode est lancé, par exemple `dataset_cho/site_A` depuis le dossier fedsov-lab. Six sites sur une même carte occupent environ 10 Go."]]},
-
-{g:"coord",t:"Lancer le coordinateur",m:"",
+{id:"coordinateur",g:"coord",t:"Lancer le coordinateur",m:"",
  c:"Chaque participant lance son propre coordinateur et le laisse tourner pendant les Labs 1 et 3.",
- f:[["p","Dans un terminal à part, depuis le dossier fedsov-lab, environnement activé :"],["c",COORD],["p","Sur la même machine, son adresse est `127.0.0.1`. Pour des sites lancés sur d'autres machines, ajoutez `--host 0.0.0.0` et donnez-leur l'adresse de cette machine : saisissez-la en haut de la page, les commandes suivent."]]},
-{g:"coord",t:"PermissionError sur /results",m:"PermissionError: [Errno 13] Permission denied: '/results'\nERROR :     Exit Code: 201",
+ f:[["p","Dans un terminal à part, depuis le dossier fedsov-lab, environnement activé :"],["c",COORD],["p","Sur la même machine, son adresse est `127.0.0.1`. Pour des sites lancés sur d'autres machines, ajoutez `--host 0.0.0.0` et donnez-leur l'adresse de cette machine."]]},
+{id:"results",g:"coord",t:"PermissionError sur /results",m:"PermissionError: [Errno 13] Permission denied: '/results'\nERROR :     Exit Code: 201",
  c:"Le coordinateur enregistre les réponses dans `/results`, un dossier prévu pour Docker, absent d'une machine ordinaire.",
  f:[["p","Arrêtez le coordinateur (Ctrl+C) et relancez-le avec un dossier à vous :"],["c",COORD]]},
-{g:"coord",t:"flwr run figé sur « Installing application dependencies… »",m:"INFO :      Installing application dependencies...",
+{id:"dependances",g:"coord",t:"flwr run figé sur « Installing application dependencies… »",m:"INFO :      Installing application dependencies...",
  c:"Le coordinateur a été lancé sans `--disable-runtime-dependency-installation` : à chaque `flwr run`, Flower réinstalle les bibliothèques de l'atelier, PyTorch compris.",
- f:[["p","Arrêtez le coordinateur (Ctrl+C) et relancez-le avec l'option :"],["c",COORD],["p","Juste après, des erreurs `Runtime task-token authentication failed` peuvent s'afficher : elles viennent du run interrompu et sont sans conséquence."]]}
+ f:[["p","Arrêtez le coordinateur (Ctrl+C) et relancez-le avec l'option :"],["c",COORD]]},
+
+{id:"coordinateur-injoignable",g:"node",t:"Coordinateur injoignable",m:"WARNING :   Connection attempt failed, retrying in 2.22 seconds\nConnection to the SuperLink is unavailable. Please check your network connection and 'address' in the SuperLink connection configuration.",
+ c:"Adresse ou port erroné, coordinateur arrêté, ou pare-feu. `127.0.0.1` désigne votre propre machine. Coordinateur sur une autre machine : prenez son adresse, et lancez-le avec `--host 0.0.0.0`, sans quoi il n'accepte que les sites de sa propre machine.",
+ f:[["p","Vérifiez l'accès au coordinateur. Attendu : `succeeded!`"],["c","nc -vz -w 3 ADDR 9190"],["p","Dans PowerShell. Attendu : `TcpTestSucceeded : True`"],["c","Test-NetConnection ADDR -Port 9190"],["p","Puis corrigez l'adresse : après `--superlink` pour un SuperNode (`Connection attempt failed`), dans `address` de `~/.flwr/config.toml` pour `flwr run` (`SuperLink is unavailable`). Coordinateur arrêté : voir le cas « Lancer le coordinateur »."],["p","Une fois connecté, le SuperNode affiche :"],["o","INFO :      SuperNode ID: 2377749422371284298"]]},
+{id:"port-occupe",g:"node",t:"Port déjà utilisé",m:"ERROR:    [Errno 98] error while attempting to bind on address ('127.0.0.1', 9094): address already in use\nRuntimeError: SuperNode Runtime HTTP API failed to start.",
+ c:"Un autre SuperNode tourne déjà sur cette machine : celui du Lab 1, ou celui d'un autre site.",
+ f:[["p","Voyez quel programme occupe le port (macOS : `lsof -nP -iTCP:9094 -sTCP:LISTEN`) :"],["c","ss -ltnp | grep 9094"],["p","Un ancien SuperNode : arrêtez-le avec Ctrl+C dans son terminal, sinon votre site compte deux fois. Plusieurs sites sur une machine : chacun son port, par exemple pour le site B :"],["c","SITE_DATA=dataset_cho/site_B flower-supernode --insecure --superlink ADDR:9190 --port 9195 --node-config \"partition-id=1\""]]},
+{id:"site-echoue",g:"node",t:"Un site échoue",m:"ERROR :     Exit Code: 800\nAn unhandled exception occurred in a task process.\nValueError: Message content is None. Use <message>.has_content() to check if a message has content.\nINFO :      aggregate_train: Received 5 results and 1 failures",
+ c:"Le ClientApp d'un site s'est arrêté sur une erreur. Le coordinateur ne dit pas laquelle : au Lab 1, il s'arrête (`Message content is None`) ; au Lab 3, il continue sans ce site (`1 failures`).",
+ f:[["p","L'erreur s'affiche dans le terminal du SuperNode de ce site, juste au-dessus de `Exit Code: 800`. Collez cette ligne dans la recherche en haut de la page."],["p","Causes fréquentes : serveur du modèle arrêté ; `SITE_DATA` qui ne désigne pas un dossier existant depuis l'endroit où le SuperNode est lancé (par exemple `dataset_cho/site_A` depuis le dossier fedsov-lab) ; mémoire du GPU pleine (six sites du Lab 3 sur un même GPU occupent environ 10 Go)."],["p","Le SuperNode reste connecté : après correction, relancez simplement `flwr run`."]]},
+
+{id:"lab-deploy",g:"run",t:"lab-deploy inconnu",m:"SuperLink connection 'lab-deploy' not found in the Flower configuration file (~/.flwr/config.toml).\nbash: [superlink.lab-deploy]: command not found\nbash: address: command not found\nbash: insecure: command not found",
+ c:"Le coordinateur n'est pas déclaré dans `~/.flwr/config.toml`. Les trois lignes `[superlink.lab-deploy]`, `address` et `insecure` vont dans ce fichier, pas dans le terminal.",
+ f:[["p","Cette commande les ajoute à la fin du fichier, une seule fois, avec l'adresse saisie ci-dessous :"],["c",CONF]]},
+{id:"config-invalide",g:"run",t:"config.toml invalide",m:"Failed to read the Flower configuration file (~/.flwr/config.toml). Please ensure it is valid TOML.",
+ c:"Le fichier contient une erreur, souvent la section `[superlink.lab-deploy]` ajoutée deux fois.",
+ f:[["p","Voyez les lignes en cause :"],["c","grep -n lab-deploy ~/.flwr/config.toml"],["p","Dans PowerShell :"],["c","Select-String lab-deploy $HOME\\.flwr\\config.toml"],["p","Ouvrez le fichier dans un éditeur de texte et gardez une seule section `[superlink.lab-deploy]`."]]},
+{id:"pyproject",g:"run",t:"pyproject.toml illisible",m:"Failed to load Flower App configuration in '…/pyproject.toml'. File may be missing or invalid.",
+ c:"`flwr run .` n'est pas lancé depuis le dossier fedsov-lab, ou `pyproject.toml` contient deux paires actives (Lab 1 et Lab 3 décommentées).",
+ f:[["p","Lancez depuis le dossier fedsov-lab, avec une seule paire active dans `[tool.flwr.app.components]` :"],["o","# serverapp = \"lab1.server_app:app\"\n# clientapp = \"lab1.client_app:app\"\nserverapp = \"lab3.server_app:app\"\nclientapp = \"lab3.client_app:app\""]]},
+{id:"lab3-paire",g:"run",t:"Lab 3 : flwr run pose les questions du Lab 1",m:"",
+ c:"`pyproject.toml` lance encore la paire `lab1` : aucun tour d'entraînement ne s'affiche.",
+ f:[["p","Commentez la paire `lab1`, décommentez la paire `lab3` (voir le cas « pyproject.toml illisible »), puis relancez :"],["c","flwr run . lab-deploy --stream"]]},
+{id:"nombre-sites",g:"run",t:"Lab 3 : moins ou plus de 6 sites",m:"INFO :      configure_train: Sampled 5 nodes (out of 5)",
+ c:"Avec 5, un site n'est pas connecté. Avec 7, un site compte deux fois : son SuperNode du Lab 1 tourne encore.",
+ f:[["p","Vérifiez que le terminal de chaque site affiche `SuperNode ID:`. Un SuperNode de trop : Ctrl+C dans son terminal. Relancez `flwr run` quand les six sites sont connectés."]]},
+
+{id:"ollama-deja",g:"ok",t:"Ollama déjà en service",m:"Error: listen tcp 127.0.0.1:11434: bind: address already in use",
+ c:"Ollama tourne déjà : l'application (macOS, Windows) ou le service (Linux) l'a démarré.",
+ f:[["p","Rien à faire : utilisez ce serveur. Vérifiez qu'il répond :"],["c","curl http://127.0.0.1:11434/v1/models"]]},
+{id:"hf-token",g:"ok",t:"Avertissement HF_TOKEN",m:"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.",
+ c:"L'avertissement HF_TOKEN est sans importance : les téléchargements anonymes marchent.",
+ f:[["p","Rien à faire."]]},
+{id:"task-token",g:"ok",t:"Runtime task-token authentication failed",m:"Runtime task-token authentication failed.",
+ c:"Ces erreurs suivent un run interrompu, par exemple après le redémarrage du coordinateur. Elles sont sans conséquence.",
+ f:[["p","Rien à faire : relancez `flwr run`."]]}
 ];
 
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const inl=t=>esc(t).replace(/`([^`]+)`/g,"<code>$1</code>");
 const norm=t=>t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
-const addr=()=>$("addr").value.trim()||"127.0.0.1";
-const fix=([k,t])=>k==="p"?`<p>${inl(t)}</p>`:k==="o"?`<pre class="out">${esc(t)}</pre>`
-  :`<div class="cmd"><button type="button">Copier</button>${esc(t.replaceAll("ADDR",addr()))}</div>`;
-CASES.forEach((x,i)=>{x.id="cas-"+(i+1);x.text=norm([x.t,x.m,x.c,...x.f.map(f=>f[1])].join(" "))});
+let A="127.0.0.1";   // the coordinator address, asked inside the cases whose commands use it
+const cmd=t=>`<div class="cmd"><button type="button">Copier</button><span class="t">${esc(t).replaceAll("ADDR",`<span class="a">${esc(A)}</span>`)}</span></div>`;
+const ASK=()=>`<label class="addr">Adresse du coordinateur <input data-addr value="${esc(A)}" autocomplete="off" spellcheck="false"></label>`;
+CASES.forEach(x=>{x.text=norm([x.t,x.m,x.c,...x.f.map(f=>f[1])].join(" "));x.msg=norm(x.t+" "+x.m)});
 
-// Words of the pasted message (letters only, 3+), so numbers, paths and timings do not matter.
+// One folded line per case: its title and the start of its message. Open: message, cause, fix.
+function card(x,open){
+  let asked=false;
+  const fix=([k,t])=>{
+    if(k==="p")return `<p>${inl(t)}</p>`;
+    if(k==="o")return `<pre class="out">${esc(t)}</pre>`;
+    const ask=!asked&&t.includes("ADDR");if(ask)asked=true;
+    return (ask?ASK():"")+cmd(t);
+  };
+  return `<details class="case" id="${x.id}"${open?" open":""}><summary><b>${esc(x.t)}</b>${x.m?`<span class="peek">${esc(x.m.split("\n")[0])}</span>`:""}</summary><div class="body">`+
+    (x.m?`<pre class="msg">${esc(x.m)}</pre>`:"")+`<p class="why"><b>Cause :</b> ${inl(x.c)}</p>`+x.f.map(fix).join("")+`</div></details>`;
+}
+// Words of the pasted message (letters only, 3+), so numbers, paths and timings do not matter. Ties: the case whose own message has more of them.
 function score(x,words){return words.filter(w=>x.text.includes(w)).length}
+function tie(x,words){return words.filter(w=>x.msg.includes(w)).length}
 function draw(){
   const q=norm($("q").value),words=[...new Set(q.match(/[a-z_'.-]{3,}/g)||[])].filter(w=>!/^(the|and|for|les|des|une|est|pas|dans|sur|avec)$/.test(w));
-  const shown=CASES.map(x=>({x,s:words.length?score(x,words):1})).filter(({s})=>!words.length||s>=Math.max(1,Math.ceil(words.length*0.4)));
-  $("status").textContent=!words.length?`${CASES.length} cas.`:shown.length?`${shown.length} cas correspondent.`:"Aucun cas ne correspond : voir « Un problème qui n'est pas ici » en bas de page.";
-  const best=words.length?Math.max(0,...shown.map(o=>o.s)):0;
-  $("groups").innerHTML=GROUPS.map(([g,name])=>{
-    const list=shown.filter(o=>o.x.g===g).sort((a,b)=>b.s-a.s);
-    if(!list.length)return"";
-    return `<section class="band" id="${g}"><div class="in"><h2>${esc(name)}</h2>`+list.map(({x})=>
-      `<article class="case" id="${x.id}"><h3>${inl(x.t)}</h3>`+
-      (x.m?`<pre class="msg">${esc(x.m)}</pre>`:"")+
-      `<p class="why"><b>Cause :</b> ${inl(x.c)}</p>`+x.f.map(fix).join("")+`</article>`).join("")+`</div></section>`;
-  }).join("");
-  $("nav").innerHTML=GROUPS.filter(([g])=>shown.some(o=>o.x.g===g)).map(([g,name])=>`<a href="#${g}">${esc(name)}</a>`).join("");
+  $("clear").hidden=!$("q").value;
+  if(!words.length){   // no search: every case, folded, by stage of the labs
+    $("status").textContent="";
+    $("groups").innerHTML=GROUPS.map(([g,name])=>`<div class="grp" id="${g}"><h2>${esc(name)}</h2>`+CASES.filter(x=>x.g===g).map(x=>card(x,false)).join("")+`</div>`).join("");
+    return;
+  }
+  // a search: the matching cases only, closest first, the closest one open
+  const hits=CASES.map(x=>({x,s:score(x,words),k:tie(x,words)})).filter(({s})=>s>=Math.max(1,Math.ceil(words.length*0.4))).sort((a,b)=>b.s-a.s||b.k-a.k);
+  $("status").textContent=!hits.length?"Aucun cas ne correspond : voir « Un problème qui n'est pas ici » en bas de page."
+    :hits.length===1?"1 cas correspond.":`${hits.length} cas correspondent ; le plus proche est ouvert.`;
+  $("groups").innerHTML=hits.length?`<div class="grp">`+hits.map(({x},i)=>card(x,i===0)).join("")+`</div>`:"";
 }
 let t;
 $("q").addEventListener("input",()=>{clearTimeout(t);t=setTimeout(draw,120)});
-$("addr").addEventListener("input",draw);
 $("clear").onclick=()=>{$("q").value="";draw();$("q").focus()};
+$("groups").addEventListener("input",e=>{
+  if(!e.target.matches("[data-addr]"))return;
+  A=e.target.value.trim()||"127.0.0.1";
+  for(const s of document.querySelectorAll(".cmd .a"))s.textContent=A;
+  for(const i of document.querySelectorAll("[data-addr]"))if(i!==e.target)i.value=e.target.value;
+});
 document.addEventListener("click",e=>{
   const b=e.target.closest(".cmd button");if(!b)return;
-  const txt=b.parentElement.textContent.replace(/^Copier|^Copié/,"");
-  navigator.clipboard.writeText(txt).then(()=>{b.textContent="Copié";setTimeout(()=>b.textContent="Copier",1500)},()=>{b.textContent="Sélectionnez"});
+  navigator.clipboard.writeText(b.parentElement.querySelector(".t").textContent).then(()=>{b.textContent="Copié";setTimeout(()=>b.textContent="Copier",1500)},()=>{b.textContent="Sélectionnez"});
 });
-draw();
+// Each case has its own address (page#id): a link to it opens the case; opening a case on the page puts its address in the bar.
+function show(){
+  const x=CASES.find(c=>c.id===decodeURIComponent(location.hash.slice(1)));if(!x)return;
+  if($("q").value){$("q").value="";draw()}
+  const d=$(x.id);d.open=true;d.scrollIntoView({block:"start"});
+}
+addEventListener("hashchange",show);
+$("groups").addEventListener("click",e=>{
+  const s=e.target.closest(".case>summary");if(!s)return;
+  const d=s.parentElement;   // the click opens it if it is closed
+  try{history.replaceState(null,"",d.open?location.pathname+location.search:"#"+d.id)}catch{}
+});
+draw();show();
 }
 </script>
 </body>

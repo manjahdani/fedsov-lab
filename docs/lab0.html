@@ -29,6 +29,7 @@ a{color:var(--acc);overflow-wrap:anywhere}
 .row{display:flex;flex-wrap:wrap;gap:8px}
 .opt{min-height:44px;padding:8px 14px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);font:15px Inter,sans-serif;cursor:pointer;text-align:left}
 .opt[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.opt[aria-disabled=true]{opacity:.35;cursor:not-allowed}
 .opt:focus-visible,textarea:focus-visible,.cmd button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .q{font-weight:600;font-size:15px;margin-top:6px}
 .where{font:600 13px Inter,sans-serif;color:var(--acc);letter-spacing:.02em;margin-bottom:-8px}
@@ -53,20 +54,19 @@ td:first-child{font-family:"JetBrains Mono",monospace;font-size:13.5px;white-spa
 
 <section class="band"><div class="in">
   <h1>Lab 0 : vérifier votre installation</h1>
-  <p>Il est impératif de vérifier votre installation avant les labs. Vous essayez d'abord chaque composant à la main (le terminal, le modèle de langage, les données), puis une commande vérifie le tout, dans votre terminal et par Flower.</p>
   <p><b>Avant de commencer&nbsp;:</b> l'installation doit être faite, <a href="https://manjahdani.github.io/fedsov-lab/">https://manjahdani.github.io/fedsov-lab/</a></p>
 </div></section>
 
 <section class="band step"><div class="in">
   <h2>Vos réglages</h2>
-  <p>Les commandes des étapes suivantes suivent ces réglages.</p>
+  <p>Pour faciliter le copier-coller des commandes, sélectionnez votre système, le modèle de votre agent et votre use case. Vos choix vous suivent automatiquement d'une page à l'autre, dans le même navigateur.</p>
   <p class="q">Votre système</p>
   <div class="row" id="os"></div>
   <p class="tip" id="ostip"></p>
   <p class="q">Votre modèle de langage</p>
   <div class="row" id="llm"></div>
-  <details><summary>Quel modèle pour ma machine&nbsp;?</summary>
-    <p class="tip">Collez la sortie de <code>nvidia-smi</code>&nbsp;: le modèle est choisi selon la mémoire de votre carte.</p>
+  <details id="smid"><summary>Quel modèle pour ma machine&nbsp;?</summary>
+    <p class="tip">Collez la sortie de <code>nvidia-smi</code>&nbsp;: le modèle est choisi selon la mémoire de votre GPU.</p>
     <textarea id="smi" rows="4" spellcheck="false" aria-label="Sortie de nvidia-smi" placeholder="|   0  NVIDIA RTX 4000 Ada Gene...    Off |   00000000:01:00.0 Off |   Off |
 | 51%   76C    P2    112W /  130W |    9139MiB /  20475MiB |   100%   Default |"></textarea>
     <p class="tip" id="card" aria-live="polite"></p>
@@ -74,7 +74,7 @@ td:first-child{font-family:"JetBrains Mono",monospace;font-size:13.5px;white-spa
   </details>
   <p class="q" id="engq">Votre moteur d'inférence</p>
   <div class="row" id="eng"></div>
-  <p class="q">Vos données</p>
+  <p class="q">Votre use case</p>
   <div class="row" id="track"></div>
 </div></section>
 
@@ -82,18 +82,32 @@ td:first-child{font-family:"JetBrains Mono",monospace;font-size:13.5px;white-spa
   <h2>Ouvrir un terminal</h2>
   <p id="open"></p>
   <p>Allez dans le dossier <code>fedsov-lab</code>, créé à l'installation&nbsp;:</p>
-  <div class="cmd">cd fedsov-lab</div>
-  <p>Vous y êtes si cette commande affiche <code>pyproject.toml</code>&nbsp;:</p>
-  <div class="cmd">ls</div>
+  <div id="go"></div>
   <details><summary>Première fois dans un terminal&nbsp;?</summary>
     <ul class="map">
       <li>Une commande se tape ou se colle, puis se lance avec Entrée. Le bouton «&nbsp;Copier&nbsp;» de cette page copie la commande entière.</li>
       <li id="paste"></li>
       <li><b>Ctrl+C</b> arrête la commande en cours.</li>
-      <li>Un serveur occupe son terminal tant qu'il tourne&nbsp;: pour la suite, ouvrez un autre terminal et refaites <code>cd fedsov-lab</code>.</li>
+      <li>Un serveur occupe son terminal tant qu'il tourne&nbsp;: pour la suite, ouvrez un autre terminal et refaites les commandes de cette étape.</li>
       <li>La flèche vers le haut rappelle la commande précédente.</li>
     </ul>
   </details>
+</div></section>
+
+<section class="band step" id="imgs"><div class="in">
+  <h2>Les images (WALT)</h2>
+  <p>Les images doivent être dans le dossier <code>fedsov-lab</code>, un dossier par caméra&nbsp;:</p>
+  <pre class="out">fedsov-lab/
+└── WALT_FL/
+    ├── cam1/test/images/   # les images (.jpg)
+    ├── cam1/test/labels/   # leurs boîtes (.txt)
+    ├── …
+    └── cam15/</pre>
+  <p>Si vous ne les avez pas encore, téléchargez-les (865 Mo)&nbsp;:</p>
+  <div id="walt"></div>
+  <p>Si vous les avez déjà décompressées ailleurs, déplacez le dossier (adaptez les deux chemins)&nbsp;:</p>
+  <div id="mv"></div>
+  <p class="tip"><span id="wsltip">Sous WSL, les téléchargements de Windows sont dans <code>/mnt/c/Users/&lt;votre nom&gt;/Downloads</code>. </span>Source des images&nbsp;: <a href="https://github.com/manjahdani/fedsov-lab/releases/download/data-v1/WALT_FL.zip">https://github.com/manjahdani/fedsov-lab/releases/download/data-v1/WALT_FL.zip</a></p>
 </div></section>
 
 <section class="band step"><div class="in">
@@ -111,13 +125,6 @@ td:first-child{font-family:"JetBrains Mono",monospace;font-size:13.5px;white-spa
 </div></section>
 
 <section class="band step"><div class="in">
-  <h2>Regarder vos données</h2>
-  <p>Les premières lignes du fichier du site A, celui que le Lab 1 fera décrire au modèle&nbsp;:</p>
-  <div id="head"></div>
-  <p>Huit lignes d'en-tête (classe de chaque colonne, code, description, unité, limites, écart-type de mesure, type), puis une ligne par mesure.</p>
-</div></section>
-
-<section class="band step"><div class="in">
   <h2>Vérifier le tout</h2>
   <p>Dans le dossier <code>fedsov-lab</code>, pendant que le serveur du modèle tourne&nbsp;:</p>
   <div id="check"></div>
@@ -129,16 +136,7 @@ td:first-child{font-family:"JetBrains Mono",monospace;font-size:13.5px;white-spa
   <p>Vous devez obtenir&nbsp;:</p>
   <pre class="out" id="expect"></pre>
   <p class="tip">Les deux blocs doivent être identiques et sans <code>ECHEC</code>. Le premier lancement est plus long : il télécharge les modèles. Comptez une à deux minutes.</p>
-</div></section>
-
-<section class="band step"><div class="in">
-  <h2>Lire le résultat</h2>
-  <table>
-    <thead><tr><th>Ligne</th><th>Ce qu'elle prouve</th><th>Si elle affiche ECHEC</th></tr></thead>
-    <tbody id="rows"></tbody>
-  </table>
-  <p><b>Tout passe dans le terminal, mais pas par Flower&nbsp;?</b> Le problème vient de Flower : le fichier indiqué sur la dernière ligne (<code>Journal de Flower</code>) donne le détail.</p>
-  <p>Les problèmes courants et leurs corrections&nbsp;: <a href="https://manjahdani.github.io/fedsov-lab/troubleshooting.html">https://manjahdani.github.io/fedsov-lab/troubleshooting.html</a></p>
+  <p>En cas d'<code>ECHEC</code>, les problèmes courants et leurs corrections&nbsp;: <a href="https://manjahdani.github.io/fedsov-lab/troubleshooting.html">https://manjahdani.github.io/fedsov-lab/troubleshooting.html</a></p>
 </div></section>
 
 <section class="band"><div class="in">
@@ -149,49 +147,63 @@ td:first-child{font-family:"JetBrains Mono",monospace;font-size:13.5px;white-spa
 {
 const MODEL={smol:"smollm2:360m",ollama:"ministral-3:3b",vllm:"mistralai/Ministral-3-3B-Instruct-2512"};
 const S={os:"linux",llm:"smol",eng:"ollama",track:"ts"};
+const REG="fedsov-reglages";   // settings chosen in Lab 0, shared by the lab pages of the same site
+const regLoad=()=>{try{const r=JSON.parse(localStorage.getItem(REG));return r&&typeof r==="object"?r:null}catch(e){return null}};
+const regSave=o=>{try{localStorage.setItem(REG,JSON.stringify({...(regLoad()||{}),...o}))}catch(e){}};
+const ACT={linux:"cd ~/fedsov-lab\nsource .venv/bin/activate\n",mac:"cd ~/fedsov-lab\nsource .venv/bin/activate\n",windows:"cd ~\\fedsov-lab\nSet-ExecutionPolicy -Scope Process Bypass -Force\n.venv\\Scripts\\activate.ps1\n"};
+const R0=regLoad();
+if(R0)for(const [k,ok] of [["os",["linux","windows","mac"]],["llm",["smol","ministral"]],["eng",["ollama","vllm"]],["track",["ts","img"]]])if(ok.includes(R0[k]))S[k]=R0[k];
+let dirty=!R0;   // nothing saved yet: save what this page shows
 const INSTALL="https://manjahdani.github.io/fedsov-lab/";
 const $=id=>document.getElementById(id);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const cmd=t=>`<div class="cmd"><button type="button">Copier</button>${esc(t)}</div>`;
 const buttons=(el,items,key)=>{
-  $(el).innerHTML=items.map(([l,v])=>`<button type="button" class="opt" data-v="${v}" aria-pressed="${S[key]===v}">${esc(l)}</button>`).join("");
-  $(el).onclick=e=>{const b=e.target.closest(".opt");if(!b)return;S[key]=b.dataset.v;draw()};
+  $(el).innerHTML=items.map(([l,v,off])=>`<button type="button" class="opt" data-v="${v}" aria-pressed="${S[key]===v}"${off?' aria-disabled="true"':""}>${esc(l)}</button>`).join("");
+  $(el).onclick=e=>{const b=e.target.closest(".opt");if(!b||b.getAttribute("aria-disabled")==="true")return;S[key]=b.dataset.v;dirty=true;draw()};
 };
 // The card with the most memory decides: from 8 GB, Ministral 3B (an "8 GB" card reports 8188 MiB).
 function card(){
   const smi=$("smi").value,names=[...smi.matchAll(/^\|\s+\d+\s+(.+?)\s+(?:On|Off)\s+\|/gm)].map(x=>x[1]),
         mems=[...smi.matchAll(/(\d+)MiB\s*\/\s*(\d+)MiB/g)].map(x=>+x[2]);
   if(!smi.trim()){$("card").textContent="";return}
-  if(!mems.length){S.llm="smol";$("card").textContent="Aucune carte NVIDIA lue : SmolLM2 360M."}
+  if(!mems.length){S.llm="smol";$("card").textContent="Aucun GPU lu : SmolLM2 360M."}
   else{const k=mems.indexOf(Math.max(...mems)),gb=mems[k]/1024;S.llm=gb>=7.5?"ministral":"smol";
-    $("card").textContent=`Carte lue : ${names[k]||"GPU "+k}, ${Math.round(gb)} Go : ${gb>=11.5?"Ministral 3B, avec Ollama ou vLLM":gb>=7.5?"Ministral 3B, avec Ollama (vLLM demande 12 Go)":"SmolLM2 360M"}.`}
-  draw();
+    $("card").textContent=`GPU lu : ${names[k]||"GPU "+k}, ${Math.round(gb)} Go : ${gb>=11.5?"Ministral 3B, avec Ollama ou vLLM":gb>=7.5?"Ministral 3B, avec Ollama (vLLM demande 12 Go)":"SmolLM2 360M"}.`}
+  dirty=true;draw();
 }
 function draw(){
-  const win=S.os==="windows",smol=S.llm==="smol",eng=smol?"ollama":S.eng,vl=eng==="vllm",img=S.track==="img";
-  buttons("os",[["Linux","linux"],["Windows","windows"]],"os");
-  $("ostip").textContent=win?"Les commandes se tapent dans PowerShell ; vLLM, lui, tourne dans Ubuntu (WSL 2). Windows a été peu testé.":"";
-  buttons("llm",[["SmolLM2 360M : sans carte NVIDIA, ou moins de 8 Go","smol"],["Ministral 3B : carte NVIDIA de 8 Go ou plus","ministral"]],"llm");
-  buttons("eng",[["Ollama","ollama"],[win?"vLLM, dans Ubuntu (WSL 2) : carte de 12 Go ou plus":"vLLM : carte de 12 Go ou plus","vllm"]],"eng");
-  buttons("track",[["Séries temporelles (CHO)","ts"],["Images (WALT) : carte NVIDIA requise","img"]],"track");
+  const win=S.os==="windows",mac=S.os==="mac";
+  if(mac){S.eng="ollama";S.track="ts"}   // a Mac has no NVIDIA GPU: Ollama and the time series only
+  const smol=S.llm==="smol",eng=smol?"ollama":S.eng,vl=eng==="vllm",img=S.track==="img";
+  buttons("os",[["Linux","linux"],["Windows","windows"],["macOS","mac"]],"os");
+  $("ostip").textContent=win?"Les commandes se tapent dans PowerShell ; vLLM, lui, tourne dans Ubuntu (WSL 2). Windows a été peu testé."
+    :mac?"Ollama et Bioproduction (CHO) seulement : vLLM et la détection de véhicules demandent un GPU NVIDIA. macOS n'a pas été testé.":"";
+  $("smid").hidden=mac;
+  buttons("llm",[["SmolLM2 360M : sans GPU, ou GPU de moins de 8 Go","smol"],["Ministral 3B : GPU de 8 Go ou plus","ministral"]],"llm");
+  buttons("eng",[["Ollama","ollama"],[win?"vLLM, dans Ubuntu (WSL 2) : GPU de 12 Go ou plus":"vLLM : GPU de 12 Go ou plus","vllm",mac]],"eng");
+  buttons("track",[["Bioproduction (CHO)","ts"],["Détection de véhicules (WALT) : GPU de 6 Go ou plus","img",mac]],"track");
   for(const k of ["engq","eng"])$(k).hidden=smol;
   const model=smol?MODEL.smol:MODEL[eng];
   const port=vl?8000:11434,url=`http://127.0.0.1:${port}/v1`;
   $("open").textContent=win
     ?"Ouvrez PowerShell depuis le menu Démarrer."+(vl?" Pour vLLM, ouvrez aussi « Ubuntu », dans le même menu.":"")
+    :mac?"Ouvrez Terminal : Cmd+Espace, tapez « Terminal », puis Entrée."
     :"Ouvrez un terminal : Ctrl+Alt+T sous Ubuntu.";
-  $("paste").innerHTML=win?"Coller&nbsp;: clic droit dans PowerShell.":"Coller&nbsp;: Ctrl+Maj+V dans le terminal.";
+  $("paste").innerHTML=win?"Coller&nbsp;: clic droit dans PowerShell.":mac?"Coller&nbsp;: Cmd+V dans le terminal.":"Coller&nbsp;: Ctrl+Maj+V dans le terminal.";
   const mistral=model.startsWith("mistralai/")?" --tokenizer-mode mistral --config-format mistral --load-format mistral":"";
   for(const k of ["servew","talkw"])$(k).hidden=!(vl&&win);
   $("servep").textContent=vl
     ?"Lancez vLLM dans un terminal à part :"
+    :mac?"Quittez l'application Ollama (icône dans la barre des menus), lancez le serveur dans un terminal à part, puis téléchargez votre modèle dans un autre terminal :"
     :"Ollama tourne déjà depuis l'installation. Vérifiez que votre modèle est téléchargé :";
   $("serve").innerHTML=vl
     ?cmd(`~/vllm/vllm-env/bin/vllm serve ${model} --port 8000 --max-model-len 8192${mistral}`)
-    :cmd(`ollama pull ${model}`);
+    :(mac?cmd("OLLAMA_CONTEXT_LENGTH=8192 ollama serve"):"")+cmd(`ollama pull ${model}`);
   $("ready").innerHTML=cmd(`${win?"curl.exe":"curl"} ${url}/models`);
   $("servetip").textContent=vl
     ?"Laissez ce terminal ouvert : le serveur y tourne. Le premier lancement télécharge le modèle."
+    :mac?"Laissez ouvert le terminal de « ollama serve » : le serveur y tourne."
     :"Si rien ne répond : lancez « ollama serve » dans un terminal à part.";
   $("talk").innerHTML=vl
     ?cmd(`curl -s ${url}/chat/completions -H "Content-Type: application/json" -d '{"model": "${model}", "messages": [{"role": "user", "content": "Bonjour, qui es-tu ?"}], "max_tokens": 100}'`)
@@ -199,31 +211,24 @@ function draw(){
   $("talkp").innerHTML=vl
     ?"La réponse du modèle est dans <code>content</code>. Les labs lui envoient la même requête (<code>lab1/model.py</code>). Changez la question et relancez."
     :`Changez la question et relancez. La seconde commande doit afficher <code>8192</code> dans la colonne CONTEXT ; sinon, reprenez le réglage du contexte dans l'installation&nbsp;: <a href="${INSTALL}">${INSTALL}</a>`;
-  $("head").innerHTML=cmd(win?"Get-Content dataset_cho\\site_A\\insilico_noisy_A_train.csv -TotalCount 9":"head -n 9 dataset_cho/site_A/insilico_noisy_A_train.csv");
   const py=win?".venv\\Scripts\\python":".venv/bin/python";
   $("check").innerHTML=cmd(`${py} -m lab0 A ${url} ${model}${img?(win?" WALT_FL\\cam1":" WALT_FL/cam1"):""}`);
   $("dl").textContent=img?"Chronos-2 (0,5 Go) et Florence-2 (0,5 Go)":"Chronos-2 (0,5 Go)";
   const block=[
-    `  machine     ${win?"Windows AMD64":"Linux x86_64"}, Python 3.12.3`,
-    `  compute     ${smol?"processeur":"GPU NVIDIA RTX 4000 Ada Generation, 20 Go"}`,
+    `  machine     ${win?"Windows AMD64":mac?"Darwin arm64":"Linux x86_64"}, Python 3.12.3`,
+    `  compute     ${smol||mac?"processeur":"GPU NVIDIA RTX 4000 Ada Generation, 20 Go"}`,
     "  libraries   12 bibliotheques presentes, flwr 1.45.0",
     "  data        site A, 308 lignes",
     `  assistant   ${model} repond en 1 s : Hello!`,
     "  forecaster  Chronos-2 prevoit 50 lots, erreur 2.16",
     ...(img?["  detector    Florence-2 lit 30 images, mAP50 0.36"]:[])].join("\n");
   $("expect").textContent=`1. Dans ce terminal\n${block}\n2. Par Flower (un coordinateur et votre site, sur cette machine)\nsite A\n${block}\n1 site(s) sur 1 ont repondu`;
-  const rows=[
-    ["machine","Votre système et votre Python.",""],
-    ["compute","La carte NVIDIA que PyTorch voit, ou « processeur ».","« processeur » alors que vous avez une carte NVIDIA : relancez la commande d'installation du guide, avec --torch-backend=auto."],
-    ["libraries","Toutes les bibliothèques des labs sont installées (Flower, Chronos, PyTorch, matplotlib…).","La ligne nomme celles qui manquent. Installez-les toutes : uv pip install --python .venv -r pyproject.toml --torch-backend=auto"],
-    ["data","Le fichier du site A est lisible.","Lancez la commande depuis le dossier fedsov-lab."],
-    ["assistant",`${model} est chargé et répond. Le temps de réponse est affiché.`,
-      vl
-        ?"« Connection refused » : le serveur vLLM ne tourne pas ou charge encore (étape 3). « n'est pas chargé » : la ligne donne le modèle que le serveur a chargé."
-        :"« Connection refused » : Ollama ne tourne pas (étape 3). « n'est pas chargé » : la ligne donne les modèles présents ; faites « ollama pull » du vôtre."],
-    ["forecaster","Chronos-2 est téléchargé et prévoit les lots (labs 2 et 3).","« ModuleNotFoundError » : une bibliothèque manque, voir la ligne libraries. Erreur de connexion : le téléchargement a échoué, vérifiez votre accès à https://huggingface.co"],
-    ...(img?[["detector","Florence-2 est téléchargé et détecte les véhicules de la caméra 1.","« ValueError » ou dossier introuvable : décompressez WALT_FL.zip dans fedsov-lab. « out of memory » : la carte n'a pas assez de mémoire libre."]]:[])];
-  $("rows").innerHTML=rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join("");
+  $("go").innerHTML=cmd(ACT[S.os].trimEnd());
+  const WALT="https://github.com/manjahdani/fedsov-lab/releases/download/data-v1/WALT_FL.zip";
+  $("imgs").hidden=!img;$("wsltip").hidden=win;
+  $("walt").innerHTML=cmd(win?`curl.exe -LO ${WALT}\ntar -xf WALT_FL.zip\nRemove-Item WALT_FL.zip`:`curl -LO ${WALT}\nunzip -q WALT_FL.zip && rm WALT_FL.zip`);
+  $("mv").innerHTML=cmd(win?"Move-Item ~\\Downloads\\WALT_FL ~\\fedsov-lab\\":"mv ~/Downloads/WALT_FL ~/fedsov-lab/");
+  if(dirty)regSave({os:S.os,llm:S.llm,eng:S.eng,track:S.track});
 }
 document.addEventListener("click",e=>{
   const b=e.target.closest(".cmd button");if(!b)return;

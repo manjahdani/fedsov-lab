@@ -1,6 +1,6 @@
 """Lab 1 - the coordinator. Sends every site the same prompt and saves the answers.
 
-The run setting `questions` (pyproject.toml) picks an entry of QUESTIONS (prompt.py). Scoring is separate: evaluate.py.
+The run setting `questions` (pyproject.toml) picks an entry of QUESTIONS (prompt.py). Scoring is separate, outside lab1/ (see the Lab 1 page).
 """
 import json
 import os

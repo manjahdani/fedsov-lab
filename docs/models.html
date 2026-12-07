@@ -156,8 +156,7 @@ table.slim{width:auto;min-width:min(100%,560px)}
 .wrap.fit{display:inline-block;max-width:100%;vertical-align:top}
 table.ts td:nth-child(6){min-width:210px}
 table.slim td.score,table.slim th{min-width:110px}
-#agents.lean :is(th,td):is(:nth-child(4),:nth-child(10),:nth-child(12),:nth-child(13)),
-#vlms.lean :is(th,td):is(:nth-child(8),:nth-child(9),:nth-child(11),:nth-child(12)){display:none}
+/* lean columns: hidden by ui.js, which knows their positions */
 table.lean{min-width:960px}
 td.score[data-r="1"]{color:var(--ok);font-weight:600}
 td.score[data-r="0"],td.na{color:var(--muted)}
@@ -208,17 +207,31 @@ footer{color:var(--muted);font-size:13px;margin-top:28px;max-width:100ch}
 }
 @media print{.js .view:not(.on){display:block}.tabs{position:static}.wrap.tall{max-height:none}}
 [hidden]{display:none!important}
+
+/* ---------- your GPU: nvidia-smi box and the "Runs on your GPU" column ---------- */
+.gpu{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 18px;display:flex;flex-direction:column;gap:8px;max-width:820px}
+.gpu label{font-size:14.5px}
+.gpu textarea{font:12.5px/1.45 var(--font-mono);width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);resize:vertical}
+.gpu-said{margin:0;font-size:14px;font-weight:600}.gpu-said:empty{display:none}
+.gpu summary{cursor:pointer;font-size:14px;color:var(--accent)}.gpu details p{margin:6px 0 0}
+.gpu-sm{display:block;font-size:12px;color:var(--muted);margin-top:2px}
 </style>
 <script>document.documentElement.classList.add('js')</script>
 </head><body>
 
 <header class="top"><div class="top-in"><h1>Fed-Sov Benchmarking</h1>
 <p class="dek">Candidate models for the A6K workshop: what their makers report, then what we measured on the Lab 1 task.</p></div></header>
-<nav class="tabs" aria-label="Sections"><div class="tabs-in"><a href="#available" aria-current="page">Available models</a><a href="#measured">Workshop Benchmark</a><a href="#refs">Sources</a></div></nav>
+<nav class="tabs" aria-label="Sections"><div class="tabs-in"><a href="#available" aria-current="page">Reported Models Benchmarks</a><a href="#measured">Workshop Benchmark</a><a href="#refs">Sources</a></div></nav>
 <main>
   <section id="available" class="view on">
-  <h2>Available models</h2>
+  <h2>Reported Models Benchmarks</h2>
   <p class="cap">What exists, with the scores published for each model. We ran none of these.</p>
+  <div class="gpu">
+    <label for="gpu-smi"><b>Your GPU.</b> Paste the output of <code>nvidia-smi</code>: the “Fits your resources” column of the LLM and vision tables then says which models your card can run.</label>
+    <textarea id="gpu-smi" rows="4" spellcheck="false" autocomplete="off" placeholder="|   0  NVIDIA RTX 4000 Ada Gene...    Off |   00000000:01:00.0 Off |   Off |&#10;| 51%   76C    P2    112W /  130W |    9139MiB /  20475MiB |   100%   Default |"></textarea>
+    <p class="gpu-said" id="gpu-card" aria-live="polite"></p>
+    <details><summary>How it is estimated</summary><p class="sub">Memory to run the model with an 8,192-token context: about 0.6 GB per billion parameters in 4-bit, as Ollama ships most models, 1.2 GB in 8-bit (FP8, as vLLM serves the Ministral models) or 2 GB in 16-bit, the default of vLLM for most models, plus 1.5 GB for the context and the runtime, within 95&nbsp;% of the largest card. Mixture-of-experts models need memory for all their parameters, not only the active ones. A row listing several sizes is judged on the smallest. Measured on our 20 GB card: Ministral 3B with vLLM (FP8 weights) at 8,192 tokens takes 6.1 GB.</p></details>
+  </div>
   <nav class="seg" aria-label="Show"><a href="#llm" aria-current="true">LLMs</a><a href="#timeseries">Time-series models</a><a href="#vision">Vision models</a></nav>
 
   <div class="pane on" id="llm">
@@ -227,15 +240,14 @@ footer{color:var(--muted);font-size:13px;margin-top:28px;max-width:100ch}
   <div class="controls" data-for="agents">
     <input id="agents-q" type="search" placeholder="Filter: model, provider, benchmark, note…" aria-label="Filter agent models">
     <label><input id="agents-kept" type="checkbox" class="kept" checked> Kept only</label>
-    <label>Region <select id="agents-region" class="region"><option value="">All</option><option>Europe</option><option>Other</option></select></label>
-    <label>Flower fit <select id="agents-fit" class="fit"><option value="">All</option><option value="ok">✓ fits</option><option value="mid">~ tight</option><option value="no">✗ too large</option></select></label>
+    <label><input id="agents-tested" type="checkbox"> Tested by us</label>
+    <label>EU sovereign <select id="agents-region" class="region"><option value="">All</option><option value="eu">✓</option><option value="no">✗</option></select></label>
+    <label><input id="agents-open" type="checkbox"> Open weights only</label>
+    <label>Fits your resources <select id="agents-fit" class="fit" disabled><option value="">All</option><option value="16">✓ 16-bit</option><option value="8">✓ 8-bit</option><option value="4">✓ 4-bit</option><option value="no">✗ too large</option></select></label>
     <span class="count"></span>
   </div>
   <div class="wrap tall"><table id="agents" class="lean"></table></div>
   <div class="disc"><details class="method"><summary>Method and notes</summary><p class="sub">European providers first. Faded rows are discarded (no tool calling stated) or not verified (card not read). Country is where the maker is based. Ollama is the model's name in the Ollama library; a “cloud” name means Ollama runs it on its own servers, paid per token, so prompts leave the site.</p><div class="legend">
-    <span><span class="pill fit-ok">✓ fits</span> LoRA per client on 20 GB with room to spare (≈ 4B or less)</span>
-    <span><span class="pill fit-mid">~ tight</span> fits in 4-bit, one client at a time</span>
-    <span><span class="pill fit-no">✗ too large</span> only usable as the assistant agent</span>
   </div><p class="sub">Scores are copied from each card and are vendor-reported. Most cards give MMLU-Pro or MMLU-Redux rather than the original MMLU, so each score names its benchmark; compare only like with like. “Base model” means the score is for the pretrained checkpoint, not the instruct one. “–” means the card gives none.</p></details></div>
 
   <h3 id="reported">Same benchmark, as reported by the labs</h3>
@@ -243,12 +255,12 @@ footer{color:var(--muted);font-size:13px;margin-top:28px;max-width:100ch}
   <div class="controls-row">
     <label for="tb-bench">Benchmark <select id="tb-bench"></select></label>
     <label for="tb-open">Open models <select id="tb-open"><option value="all">all sizes</option><option value="40">up to 40B</option><option value="10">10B or less</option></select></label>
-    <label for="tb-region">Region <select id="tb-region"><option value="all">all</option><option value="eu">European open models only</option></select></label>
+    <label for="tb-region">Makers <select id="tb-region"><option value="all">all</option><option value="eu">EU sovereign only</option></select></label>
   </div>
   <p class="sub" id="tb-desc"></p>
   <div class="legend-row" id="tb-legend"></div>
   <div class="bars" id="tb-bars"></div>
-  <div class="disc"><details><summary>All numbers with their sources</summary><div class="wrap tall"><table class="mx" id="tb-matrix"></table></div></details><details class="method"><summary>Method and notes</summary><p class="sub">Scores from launch tables and model cards, from 2022 to November 2026, plus Epoch AI and Berkeley runs where marked. Includes Mistral's newest models (Large 3, Devstral 2, Small 4, Medium 3.5, Large 4) and Aleph Alpha's Kolibri 1.1, released 23 November 2026. On 3 December 2026 we added 91 models from the cards of Alibaba, Xiaomi, Ornith, Google, PrismML, NVIDIA, IBM, Liquid AI, Ai2, Essential AI, DeepSeek, Moonshot AI, Z.ai, MiniMax, Tencent, Thinking Machines Lab, Meta, Reflection AI, Recursive, Poolside, Cohere, Ricursive Intelligence, OpenAI, Mistral AI, Mistral AI and NVIDIA, Mistral AI, All Hands AI, AWS, Stability AI, Argilla and Hugging Face; a script re-read every number from the table row and column it was copied from. Commercial models from 2026 (GPT-6 Astra, Claude Fable 5, Gemini 4 and others) carry Epoch AI runs only; their launch tables are not collected here. Settings differ between labs (thinking budget, sampling, agent harness), so small gaps mean little. Hover or focus a bar for its setting and source.</p></details></div>
+  <div class="disc"><details><summary>All numbers with their sources</summary><div class="wrap tall"><table class="mx" id="tb-matrix"></table></div></details><details class="method"><summary>Method and notes</summary><p class="sub">Scores from launch tables and model cards, from 2022 to November 2026, plus Epoch AI and Berkeley runs where marked. Includes Mistral's newest models (Large 3, Devstral 2, Small 4, Medium 3.5, Large 4) and Aleph Alpha's Kolibri 1.1, released 23 November 2026. On 3 December 2026 we added 88 models from the cards of Alibaba, Xiaomi, Ornith, Google, PrismML, NVIDIA, IBM, Liquid AI, Ai2, Essential AI, DeepSeek, Moonshot AI, Z.ai, MiniMax, Tencent, Thinking Machines Lab, Meta, Reflection AI, Recursive, Poolside, Cohere, Ricursive Intelligence, OpenAI, Mistral AI and NVIDIA, Mistral AI, Mistral AI, All Hands AI, AWS, Stability AI, Argilla and Hugging Face; a script re-read every number from the table row and column it was copied from. Commercial models from 2026 (GPT-6 Astra, Claude Fable 5, Gemini 4 and others) carry Epoch AI runs only; their launch tables are not collected here. Settings differ between labs (thinking budget, sampling, agent harness), so small gaps mean little. Hover or focus a bar for its setting and source.</p></details></div>
 
   
   <h3 id="compare">How today's small open models compare with yesterday's commercial ones</h3>
@@ -260,25 +272,7 @@ footer{color:var(--muted);font-size:13px;margin-top:28px;max-width:100ch}
     <div class="tile"><div class="big">Europe: ≈ 11 months behind</div><p class="tl">Best European open model, same method</p><details><summary>Evidence</summary><p>Mistral Large 4 (Oct 2026, about 1T parameters) scores 90.2% on GPQA Diamond run by Epoch AI. Commercial models first reached that level in November 2025 (Gemini 3 Pro Preview, 92.6%). On mock AIME it scores 99.4%, about 6 months after GPT-5.5 Pro. Epoch AI has not run Mistral's newer small models.</p></details></div>
     <div class="tile"><div class="big">Agents: further behind</div><p class="tl">Tool calling, same method</p><details><summary>Evidence</summary><p>On the Berkeley Function Calling Leaderboard v4, Qwen3 4B Instruct scores 35.7%, against 54.0% for GPT-4.1 (Apr 2025) and 51.5% for GPT-5 nano (Aug 2025).</p></details></div>
   </div>
-  <div class="disc"><details class="method"><summary>Method and notes</summary><p class="sub">Two kinds of evidence. Epoch AI runs the same test on every model, which makes the fairest comparison but covers only some small models. The labs' launch tables and model cards cover more models, but each lab picks its own settings. European models are marked with a diamond in the chart over time and an EU tag in the lab-reported chart.</p></details></div>
-
-  <h3 id="workshop-models">Models the workshop will most likely use</h3>
-  <p class="cap">Each model's best available evidence, against the first commercial model at the same score.</p>
-  <div class="wrap"><table class="lag">
-    <thead><tr><th>Model</th><th>Maker</th><th>Size</th><th>Released</th><th>Role in the workshop</th><th>Score</th><th>First commercial model at that level</th><th>Gap</th><th>Measured on our task</th></tr></thead>
-    <tbody>
-      <tr><td class="model">Devstral Small 2</td><td>Mistral AI <span class="chip">EU</span></td><td>24B</td><td>Dec 2025</td><td>Lab 1 coding agent. On the 20 GB card it needs 4-bit (not measured)</td><td>SWE-bench Verified 68.0%</td><td>o3, Apr 2025 (69.1%)</td><td>≈ 8 months</td><td class="small">Level 3: 5/26 on our card</td></tr>
-      <tr><td class="model">Ministral 3 14B</td><td>Mistral AI <span class="chip">EU</span></td><td>13.5B + 0.4B vision</td><td>Dec 2025</td><td>Lighter Mistral agent</td><td>GPQA Diamond 71.2% (reasoning version)</td><td>o1-preview, Sep 2024 (73.3%)</td><td>≈ 15 months</td><td class="small">Level 3: 4/36 on our card; 5/24 via Mistral&#x27;s API</td></tr>
-      <tr><td class="model">Ministral 3 8B</td><td>Mistral AI <span class="chip">EU</span></td><td>8.4B + 0.4B vision</td><td>Dec 2025</td><td>Lighter Mistral agent</td><td>GPQA Diamond 66.8% (reasoning version)</td><td>o1-preview, Sep 2024 (73.3%)</td><td>≈ 15 months</td><td class="small">Level 3: 0/72 on our card; with tools: 10/30</td></tr>
-      <tr><td class="model">Ministral 3 3B</td><td>Mistral AI <span class="chip">EU</span></td><td>3.4B + 0.4B vision</td><td>Dec 2025</td><td>Agent that can also be LoRA-tuned per client</td><td>GPQA Diamond 53.4% (reasoning version)</td><td>GPT-4o, May 2024 (53.6%)</td><td>≈ 19 months</td><td class="small">Level 1: 6/6; Level 3: 0/24; with tools: 0/30</td></tr>
-      <tr><td class="model">Mistral Small 3.2</td><td>Mistral AI <span class="chip">EU</span></td><td>24B</td><td>Jun 2025</td><td>Mistral reference with a same-method score</td><td>Epoch AI GPQA Diamond 49.1%; mock AIME 30.3%</td><td>Claude 3.5 Sonnet, Jun 2024; o1-preview, Sep 2024</td><td>≈ 12 and 9 months, same method</td><td class="small">–</td></tr>
-      <tr><td class="model">SmolLM3 3B</td><td>Hugging Face <span class="chip">EU</span></td><td>3B</td><td>Jul 2025</td><td>Default model of Flower's fed-legal app (federated LoRA)</td><td>GPQA Diamond 41.7% (thinking); IFEval 76.7%</td><td>Claude 3 Opus, Mar 2024 (50.4%); Claude 3.5 Sonnet, Oct 2024 (90.2%)</td><td>at least 16 and 9 months</td><td class="small">–</td></tr>
-      <tr><td class="model">Lizzy 7B</td><td>Flower Labs <span class="chip">EU</span></td><td>7B</td><td>Apr 2026</td><td>Flower's own open model; candidate for the federated track (no tool calling documented)</td><td>“GPQA” 34.6%; MMLU 67.9%; IFEval 63.8% (settings not stated)</td><td>GPT-4, Mar 2023 (Epoch AI, 35.7%); GPT-3.5, Nov 2022 (MMLU 70.0%)</td><td>≈ 37 to 40 months</td><td class="small">–</td></tr>
-      <tr><td class="model">Qwen3.5 4B</td><td>Alibaba</td><td>4B</td><td>Feb 2026</td><td>Flower Agent's local default (Ollama)</td><td>GPQA Diamond 76.2%; Epoch AI mock AIME 55.8%</td><td>o3-mini, Jan 2025 (77.2%); o1, Dec 2024 (same method)</td><td>≈ 13 and 14 months</td><td class="small">Level 3: 0/24</td></tr>
-      <tr><td class="model">Endeavor 1.1</td><td>Flower Labs <span class="chip">EU</span></td><td>Not stated</td><td>Nov 2026</td><td>Closed weights, by request; a hosted or self-hosted assistant, not a model to fine-tune</td><td>“GPQA” 94.4%; IFEval 94.5% (Flower's own evaluation)</td><td>Flower prints GPT-5.6 Sol at 94.1% and 95.9%</td><td>at the frontier, by Flower's own numbers</td><td class="small">–</td></tr>
-    </tbody>
-  </table></div>
-  <div class="disc"><details class="method"><summary>Method and notes</summary><p class="sub">Each model's best available evidence, set against the first commercial model that reached the same score. “Same method” means Epoch AI ran both. Otherwise the scores are lab-reported and settings differ. Commercial lab-reported scores in this page start in March 2024 for GPQA and October 2024 for IFEval, so a gap marked “at least” could be longer.</p><p class="sub small">Lizzy 7B is compared on its card only with EuroLLM 9B and Apertus 8B, and its GPQA variant is not stated, so its gap is the least certain. Endeavor's size and base models are not published; Flower says it builds on open-weight models.</p></details></div>
+  <div class="disc"><details class="method"><summary>Method and notes</summary><p class="sub">Two kinds of evidence. Epoch AI runs the same test on every model, which makes the fairest comparison but covers only some small models. The labs' launch tables and model cards cover more models, but each lab picks its own settings. Models from EU sovereign makers are marked with a diamond in the chart over time and an EU tag in the lab-reported chart.</p></details></div>
 
   <h3 id="overtime">Over time, measured the same way (Epoch AI)</h3>
   <div class="controls-row">
@@ -307,15 +301,13 @@ footer{color:var(--muted);font-size:13px;margin-top:28px;max-width:100ch}
   <div class="controls" data-for="vlms">
     <input id="vlms-q" type="search" placeholder="Filter: model, provider, benchmark, note…" aria-label="Filter vision models">
     <label><input id="vlms-kept" type="checkbox" class="kept" checked> Kept only</label>
-    <label>Region <select id="vlms-region" class="region"><option value="">All</option><option>Europe</option><option>Other</option></select></label>
-    <label>Flower fit <select id="vlms-fit" class="fit"><option value="">All</option><option value="ok">✓ fits</option><option value="mid">~ tight</option><option value="no">✗ too large</option></select></label>
+    <label>EU sovereign <select id="vlms-region" class="region"><option value="">All</option><option value="eu">✓</option><option value="no">✗</option></select></label>
+    <label><input id="vlms-open" type="checkbox"> Open weights only</label>
+    <label>Fits your resources <select id="vlms-fit" class="fit" disabled><option value="">All</option><option value="16">✓ 16-bit</option><option value="8">✓ 8-bit</option><option value="4">✓ 4-bit</option><option value="no">✗ too large</option></select></label>
     <span class="count"></span>
   </div>
   <div class="wrap tall"><table id="vlms" class="lean"></table></div>
   <div class="disc"><details class="method"><summary>Method and notes</summary><p class="sub">Models must output boxes. The only European model that states box output is LightOnOCR-3, and its boxes are for document pages.</p><div class="legend">
-    <span><span class="pill fit-ok">✓ fits</span> LoRA per client on 20 GB with room to spare (≈ 4B or less)</span>
-    <span><span class="pill fit-mid">~ tight</span> fits in 4-bit, one client at a time</span>
-    <span><span class="pill fit-no">✗ too large</span> only usable as the assistant agent</span>
   </div></details></div>
 
   <h3 id="detectors-sec">Detectors: teachers for pseudo-labels or light students</h3>
@@ -346,34 +338,34 @@ footer{color:var(--muted);font-size:13px;margin-top:28px;max-width:100ch}
   <section id="measured" class="view">
   <h2>Measured on the workshop task</h2>
   <p class="cap">Lab 1's task: turn a site's raw bioprocess export into the training format. Six sites; <code>lab1/check.py</code> decides pass or fail.</p>
-  <nav class="seg" aria-label="Show"><a href="#level-1" aria-current="true">Level 1</a><a href="#level-2">Level 2</a><a href="#level-3">Level 3</a><a href="#with-tools">With tools</a></nav>
+  <nav class="seg" aria-label="Show"><a href="#level-1" aria-current="true">Task 1</a><a href="#level-2">Task 2</a><a href="#level-3">Task 3</a><a href="#with-tools">With tools</a></nav>
 
   <div class="pane on" id="level-1">
-  <h3 id="measured-levels">Level 1: describe the data</h3>
+  <h3 id="measured-levels">Task 1: describe the data</h3>
   <p class="cap">Six facts about the site's file. “1q” asks one fact per message.</p>
   <div class="wrap fit"><table class="lag slim"><thead><tr><th>Model</th><th>Size</th><th>Maker</th><th>1: describe</th><th>1q: one fact per message</th></tr></thead><tbody><tr><td class="model">Ministral 3 3B</td><td class="small">3.8 B</td><td>Mistral AI (FR)</td><td class="score"><b>6/6</b></td><td class="score"><b>6/6</b></td></tr><tr><td class="model">Qwen3 1.7B (thinking off)</td><td class="small">1.7 B</td><td>Alibaba Qwen (CN)</td><td class="score">3/6</td><td class="score"><b>6/6</b></td></tr><tr><td class="model">Qwen2.5 1.5B</td><td class="small">1.5 B</td><td>Alibaba Qwen (CN)</td><td class="score">0/6</td><td class="score">1/6</td></tr><tr><td class="model">SmolLM2 1.7B</td><td class="small">1.7 B</td><td>Hugging Face (FR/US)</td><td class="score">0/6</td><td class="score">0/6</td></tr><tr><td class="model">EuroLLM 1.7B</td><td class="small">1.7 B</td><td>UTTER consortium (EU)</td><td class="score">0/6</td><td class="score">0/6</td></tr><tr><td class="model">Qwen3 0.6B (thinking off)</td><td class="small">0.6 B</td><td>Alibaba Qwen (CN)</td><td class="score">0/6</td><td class="score">0/6</td></tr><tr><td class="model">Qwen2.5 0.5B</td><td class="small">0.5 B</td><td>Alibaba Qwen (CN)</td><td class="score">0/6</td><td class="score">0/6</td></tr></tbody></table></div>
-  <div class="disc"><details class="method"><summary>Method and notes</summary><p class="sub">The same data, smaller jobs, one answer per prompt. Level 1: describe the data (six facts: the ID column, days per
+  <div class="disc"><details class="method"><summary>Method and notes</summary><p class="sub">The same data, smaller jobs, one answer per prompt. Task 1: describe the data (six facts: the ID column, days per
   experiment, first experiment, titer unit, quality attributes, final titer), with the first experiment shown column by column; “1q” asks
-  one fact per message. Level 2: write a single function <code>transform(header, rows)</code>; the harness reads and writes the files.
-  Temperature 0, one answer per site.</p><p class="sub small">Through Flower, with each site running its own model: Ministral 3 3B passes Level 1 on 6/6 sites (about 5 s per site)
-  and Level 2b on 6/6 sites when the checker's report goes back for up to 3 attempts; Qwen3 1.7B passes Level 1q on 6/6 sites (about 5.5 s).
+  one fact per message. Task 2: write a single function <code>transform(header, rows)</code>; the harness reads and writes the files.
+  Temperature 0, one answer per site.</p><p class="sub small">Through Flower, with each site running its own model: Ministral 3 3B passes Task 1 on 6/6 sites (about 5 s per site)
+  and Task 2b on 6/6 sites when the checker's report goes back for up to 3 attempts; Qwen3 1.7B passes Task 1q on 6/6 sites (about 5.5 s).
   Results: <code>standardize/ladder/</code>.</p></details></div>
 
   </div>
   <div class="pane" id="level-2">
-  <h3 id="measured-level2">Level 2: write one function</h3>
+  <h3 id="measured-level2">Task 2: write one function</h3>
   <p class="cap">The model writes <code>transform(header, rows)</code>; each step adds to the one before.</p>
   <div class="wrap fit"><table class="lag slim"><thead><tr><th>Model</th><th>Size</th><th>Maker</th><th>2a: drop 4 columns</th><th>2b: fill the ID down</th><th>2c: + keep the needed columns</th><th>2d: + one row per experiment</th></tr></thead><tbody><tr><td class="model">Ministral 3 3B</td><td class="small">3.8 B</td><td>Mistral AI (FR)</td><td class="score"><b>6/6</b></td><td class="score">2/6</td><td class="score">3/6</td><td class="score">0/6</td></tr><tr><td class="model">Qwen2.5 1.5B</td><td class="small">1.5 B</td><td>Alibaba Qwen (CN)</td><td class="score">1/6</td><td class="score na">–</td><td class="score na">–</td><td class="score na">–</td></tr><tr><td class="model">Qwen2.5-Coder 1.5B</td><td class="small">1.5 B</td><td>Alibaba Qwen (CN)</td><td class="score">0/6</td><td class="score">0/6</td><td class="score">0/6</td><td class="score">0/6</td></tr><tr><td class="model">Qwen2.5 0.5B</td><td class="small">0.5 B</td><td>Alibaba Qwen (CN)</td><td class="score">0/6</td><td class="score na">–</td><td class="score na">–</td><td class="score na">–</td></tr></tbody></table></div>
-  <div class="disc"><details class="method"><summary>Method and notes</summary><p class="sub">The same data, smaller jobs, one answer per prompt. Level 1: describe the data (six facts: the ID column, days per
+  <div class="disc"><details class="method"><summary>Method and notes</summary><p class="sub">The same data, smaller jobs, one answer per prompt. Task 1: describe the data (six facts: the ID column, days per
   experiment, first experiment, titer unit, quality attributes, final titer), with the first experiment shown column by column; “1q” asks
-  one fact per message. Level 2: write a single function <code>transform(header, rows)</code>; the harness reads and writes the files.
-  Temperature 0, one answer per site.</p><p class="sub small">Through Flower, with each site running its own model: Ministral 3 3B passes Level 1 on 6/6 sites (about 5 s per site)
-  and Level 2b on 6/6 sites when the checker's report goes back for up to 3 attempts; Qwen3 1.7B passes Level 1q on 6/6 sites (about 5.5 s).
+  one fact per message. Task 2: write a single function <code>transform(header, rows)</code>; the harness reads and writes the files.
+  Temperature 0, one answer per site.</p><p class="sub small">Through Flower, with each site running its own model: Ministral 3 3B passes Task 1 on 6/6 sites (about 5 s per site)
+  and Task 2b on 6/6 sites when the checker's report goes back for up to 3 attempts; Qwen3 1.7B passes Task 1q on 6/6 sites (about 5.5 s).
   Results: <code>standardize/ladder/</code>.</p></details></div>
 
   </div>
   <div class="pane" id="level-3">
-  <h3 id="measured-oneshot">Level 3: write the whole converter in one answer</h3>
+  <h3 id="measured-oneshot">Task 3: write the whole converter in one answer</h3>
   <p class="headline">On our 20 GB card, the best of the 23 models tried so far is gpt-oss-20b (22/24).</p>
   <div class="legend-row"><span class="key"><span class="sw g-c"></span>Commercial (closed weights)</span><span class="key"><span class="sw g-s"></span>Open, 10B or less</span><span class="key"><span class="sw g-m"></span>Open, 11–40B</span><span class="key"><span class="sw g-l"></span>Open, over 40B</span><span class="key"><span class="chip">EU</span>European maker</span></div>
   <div class="bars" role="list" aria-label="Lab 1 converter: scripts that pass, best first"><div class="bar-row" tabindex="0" role="listitem" title="Claude Fable 5.2 — not disclosed; closed; ran on Anthropic API; 20 of 20 scripts pass (100%)" aria-label="Claude Fable 5.2 — not disclosed; closed; ran on Anthropic API; 20 of 20 scripts pass (100%)"><div class="bar-label"><span class="sw g-c" aria-hidden="true"></span><span>Claude Fable 5.2</span><span class="dt">Anthropic API</span></div><div class="bar-track"><div class="bar g-c" style="width:100.0%"></div></div><div class="bar-val">20/20</div></div><div class="bar-row" tabindex="0" role="listitem" title="Claude Haiku 5.5 — not disclosed; closed; ran on Anthropic API; 20 of 20 scripts pass (100%)" aria-label="Claude Haiku 5.5 — not disclosed; closed; ran on Anthropic API; 20 of 20 scripts pass (100%)"><div class="bar-label"><span class="sw g-c" aria-hidden="true"></span><span>Claude Haiku 5.5</span><span class="dt">Anthropic API</span></div><div class="bar-track"><div class="bar g-c" style="width:100.0%"></div></div><div class="bar-val">20/20</div></div><div class="bar-row" tabindex="0" role="listitem" title="Claude Opus 5.5 — not disclosed; closed; ran on Anthropic API; 20 of 20 scripts pass (100%)" aria-label="Claude Opus 5.5 — not disclosed; closed; ran on Anthropic API; 20 of 20 scripts pass (100%)"><div class="bar-label"><span class="sw g-c" aria-hidden="true"></span><span>Claude Opus 5.5</span><span class="dt">Anthropic API</span></div><div class="bar-track"><div class="bar g-c" style="width:100.0%"></div></div><div class="bar-val">20/20</div></div><div class="bar-row" tabindex="0" role="listitem" title="Claude Sonnet 5.5 — not disclosed; closed; ran on Anthropic API; 20 of 20 scripts pass (100%)" aria-label="Claude Sonnet 5.5 — not disclosed; closed; ran on Anthropic API; 20 of 20 scripts pass (100%)"><div class="bar-label"><span class="sw g-c" aria-hidden="true"></span><span>Claude Sonnet 5.5</span><span class="dt">Anthropic API</span></div><div class="bar-track"><div class="bar g-c" style="width:100.0%"></div></div><div class="bar-val">20/20</div></div><div class="bar-row" tabindex="0" role="listitem" title="Mistral Large 4 — 1.05 T total, 52 B active (mixture of experts); open; ran on Mistral API; 23 of 24 scripts pass (96%)" aria-label="Mistral Large 4 — 1.05 T total, 52 B active (mixture of experts); open; ran on Mistral API; 23 of 24 scripts pass (96%)"><div class="bar-label"><span class="sw g-l" aria-hidden="true"></span><span>Mistral Large 4</span><span class="chip" aria-hidden="true">EU</span><span class="dt">Mistral API</span></div><div class="bar-track"><div class="bar g-l" style="width:95.8%"></div></div><div class="bar-val">23/24</div></div><div class="bar-row" tabindex="0" role="listitem" title="gpt-oss-20b — 20.9 B total, 3.6 B active; original (MXFP4); ran on our 20 GB GPU; 22 of 24 scripts pass (92%)" aria-label="gpt-oss-20b — 20.9 B total, 3.6 B active; original (MXFP4); ran on our 20 GB GPU; 22 of 24 scripts pass (92%)"><div class="bar-label"><span class="sw g-m" aria-hidden="true"></span><span>gpt-oss-20b</span><span class="dt">our 20 GB GPU</span></div><div class="bar-track"><div class="bar g-m" style="width:91.7%"></div></div><div class="bar-val">22/24</div></div><div class="bar-row" tabindex="0" role="listitem" title="Mistral Medium 3.5 — 128 B (dense); open; ran on Mistral API; 18 of 24 scripts pass (75%)" aria-label="Mistral Medium 3.5 — 128 B (dense); open; ran on Mistral API; 18 of 24 scripts pass (75%)"><div class="bar-label"><span class="sw g-l" aria-hidden="true"></span><span>Mistral Medium 3.5</span><span class="chip" aria-hidden="true">EU</span><span class="dt">Mistral API</span></div><div class="bar-track"><div class="bar g-l" style="width:75.0%"></div></div><div class="bar-val">18/24</div></div><div class="bar-row" tabindex="0" role="listitem" title="Codestral 25.08 — not disclosed; closed; ran on Mistral API; 15 of 24 scripts pass (62%)" aria-label="Codestral 25.08 — not disclosed; closed; ran on Mistral API; 15 of 24 scripts pass (62%)"><div class="bar-label"><span class="sw g-c" aria-hidden="true"></span><span>Codestral 25.08</span><span class="chip" aria-hidden="true">EU</span><span class="dt">Mistral API</span></div><div class="bar-track"><div class="bar g-c" style="width:62.5%"></div></div><div class="bar-val">15/24</div></div><div class="bar-row" tabindex="0" role="listitem" title="Gemma 4 12B — 12 B; 4-bit (Google&#x27;s QAT release); ran on our 20 GB GPU; 7 of 24 scripts pass (29%)" aria-label="Gemma 4 12B — 12 B; 4-bit (Google&#x27;s QAT release); ran on our 20 GB GPU; 7 of 24 scripts pass (29%)"><div class="bar-label"><span class="sw g-m" aria-hidden="true"></span><span>Gemma 4 12B</span><span class="dt">our 20 GB GPU</span></div><div class="bar-track"><div class="bar g-m" style="width:29.2%"></div></div><div class="bar-val">7/24</div></div><div class="bar-row" tabindex="0" role="listitem" title="Ministral 3 14B (Mistral API) — 14.0 B; open, served by Mistral; ran on Mistral API; 5 of 24 scripts pass (21%)" aria-label="Ministral 3 14B (Mistral API) — 14.0 B; open, served by Mistral; ran on Mistral API; 5 of 24 scripts pass (21%)"><div class="bar-label"><span class="sw g-m" aria-hidden="true"></span><span>Ministral 3 14B</span><span class="chip" aria-hidden="true">EU</span><span class="dt">Mistral API</span></div><div class="bar-track"><div class="bar g-m" style="width:20.8%"></div></div><div class="bar-val">5/24</div></div><div class="bar-row" tabindex="0" role="listitem" title="Devstral Small 2 24B — 24.0 B (23.6 B language + 0.4 B vision); 4-bit (AWQ); ran on our 20 GB GPU; 5 of 26 scripts pass (19%)" aria-label="Devstral Small 2 24B — 24.0 B (23.6 B language + 0.4 B vision); 4-bit (AWQ); ran on our 20 GB GPU; 5 of 26 scripts pass (19%)"><div class="bar-label"><span class="sw g-m" aria-hidden="true"></span><span>Devstral Small 2 24B</span><span class="chip" aria-hidden="true">EU</span><span class="dt">our 20 GB GPU</span></div><div class="bar-track"><div class="bar g-m" style="width:19.2%"></div></div><div class="bar-val">5/26</div></div><div class="bar-row" tabindex="0" role="listitem" title="Mistral Small 4 — 119 B total, 6 B active (mixture of experts); open; ran on Mistral API; 3 of 24 scripts pass (12%)" aria-label="Mistral Small 4 — 119 B total, 6 B active (mixture of experts); open; ran on Mistral API; 3 of 24 scripts pass (12%)"><div class="bar-label"><span class="sw g-l" aria-hidden="true"></span><span>Mistral Small 4</span><span class="chip" aria-hidden="true">EU</span><span class="dt">Mistral API</span></div><div class="bar-track"><div class="bar g-l" style="width:12.5%"></div></div><div class="bar-val">3/24</div></div><div class="bar-row" tabindex="0" role="listitem" title="Ministral 3 14B Instruct — 14.0 B (13.5 B language + 0.4 B vision); original (FP8); ran on our 20 GB GPU; 4 of 36 scripts pass (11%)" aria-label="Ministral 3 14B Instruct — 14.0 B (13.5 B language + 0.4 B vision); original (FP8); ran on our 20 GB GPU; 4 of 36 scripts pass (11%)"><div class="bar-label"><span class="sw g-m" aria-hidden="true"></span><span>Ministral 3 14B Instruct</span><span class="chip" aria-hidden="true">EU</span><span class="dt">our 20 GB GPU</span></div><div class="bar-track"><div class="bar g-m" style="width:11.1%"></div></div><div class="bar-val">4/36</div></div><div class="bar-row" tabindex="0" role="listitem" title="Gemma 4 E4B — 8.0 B with embeddings (4.5 B effective); BF16 quantised to FP8 by vLLM; ran on our 20 GB GPU; 1 of 24 scripts pass (4%)" aria-label="Gemma 4 E4B — 8.0 B with embeddings (4.5 B effective); BF16 quantised to FP8 by vLLM; ran on our 20 GB GPU; 1 of 24 scripts pass (4%)"><div class="bar-label"><span class="sw g-s" aria-hidden="true"></span><span>Gemma 4 E4B</span><span class="dt">our 20 GB GPU</span></div><div class="bar-track"><div class="bar g-s" style="width:4.2%"></div></div><div class="bar-val">1/24</div></div><div class="bar-row" tabindex="0" role="listitem" title="Granite 4.1 8B — 8.8 B; BF16 quantised to FP8 by vLLM; ran on our 20 GB GPU; 1 of 24 scripts pass (4%)" aria-label="Granite 4.1 8B — 8.8 B; BF16 quantised to FP8 by vLLM; ran on our 20 GB GPU; 1 of 24 scripts pass (4%)"><div class="bar-label"><span class="sw g-s" aria-hidden="true"></span><span>Granite 4.1 8B</span><span class="dt">our 20 GB GPU</span></div><div class="bar-track"><div class="bar g-s" style="width:4.2%"></div></div><div class="bar-val">1/24</div></div></div>
@@ -393,10 +385,10 @@ footer{color:var(--muted);font-size:13px;margin-top:28px;max-width:100ch}
   <div class="pane" id="with-tools">
   <h3 id="measured-agent">With tools: the model works on the files itself</h3>
   <p class="cap">The model runs its own code and the checker on the site's files, for up to 10 turns.</p>
-  <div class="wrap"><table class="lag"><thead><tr><th>Model</th><th>Parameters</th><th>Ran on</th><th>1 describe</th><th>2a</th><th>2b</th><th>2c</th><th>3 ML format</th><th>Total</th><th>Notes</th></tr></thead><tbody><tr><td class="model">Claude Opus 5.5</td><td class="small">not disclosed</td><td>Anthropic API</td><td class="score"><b>6/6</b></td><td class="score"><b>6/6</b></td><td class="score"><b>6/6</b></td><td class="score"><b>6/6</b></td><td class="score"><b>6/6</b></td><td class="score"><b>30/30</b></td><td class="notes">median 3 turns</td></tr><tr><td class="model">Mistral Large 4</td><td class="small">1.05 T total, 52 B active</td><td>Mistral API</td><td class="score"><b>6/6</b></td><td class="score"><b>6/6</b></td><td class="score"><b>6/6</b></td><td class="score"><b>6/6</b></td><td class="score"><b>6/6</b></td><td class="score"><b>30/30</b></td><td class="notes">median 5 turns</td></tr><tr><td class="model">Mistral Small 4</td><td class="small">119 B total, 6 B active</td><td>Mistral API</td><td class="score">1/6</td><td class="score"><b>6/6</b></td><td class="score">5/6</td><td class="score">4/6</td><td class="score">1/6</td><td class="score"><b>17/30</b></td><td class="notes">median 9.5 turns</td></tr><tr><td class="model">Ministral 3 14B</td><td class="small">14.0 B</td><td>our 20 GB GPU</td><td class="score na">–</td><td class="score na">–</td><td class="score na">–</td><td class="score na">–</td><td class="score na">–</td><td class="score na">–</td><td class="notes">queued: rerun with more GPU memory after the first start ran out</td></tr><tr><td class="model">Ministral 3 8B</td><td class="small">8.9 B</td><td>our 20 GB GPU</td><td class="score">0/6</td><td class="score"><b>6/6</b></td><td class="score">1/6</td><td class="score">3/6</td><td class="score">0/6</td><td class="score"><b>10/30</b></td><td class="notes">median 10 turns</td></tr><tr><td class="model">Ministral 3 3B</td><td class="small">3.8 B</td><td>our 20 GB GPU</td><td class="score">0/6</td><td class="score">0/6</td><td class="score">0/6</td><td class="score">0/6</td><td class="score">0/6</td><td class="score"><b>0/30</b></td><td class="notes">median 10 turns</td></tr></tbody></table></div>
+  <div class="wrap"><table class="lag"><thead><tr><th>Model</th><th>Parameters</th><th>Ran on</th><th>1 describe</th><th>2a</th><th>2b</th><th>2c</th><th>3 ML format</th><th>Total</th><th>Notes</th></tr></thead><tbody><tr><td class="model">Claude Opus 5.5</td><td class="small">not disclosed</td><td>Anthropic API</td><td class="score"><b>6/6</b></td><td class="score"><b>6/6</b></td><td class="score"><b>6/6</b></td><td class="score"><b>6/6</b></td><td class="score"><b>6/6</b></td><td class="score"><b>30/30</b></td><td class="notes">median 3 turns</td></tr><tr><td class="model">Mistral Large 4</td><td class="small">1.05 T total, 52 B active</td><td>Mistral API</td><td class="score"><b>6/6</b></td><td class="score"><b>6/6</b></td><td class="score"><b>6/6</b></td><td class="score"><b>6/6</b></td><td class="score"><b>6/6</b></td><td class="score"><b>30/30</b></td><td class="notes">median 5 turns</td></tr><tr><td class="model">Mistral Small 4</td><td class="small">119 B total, 6 B active</td><td>Mistral API</td><td class="score">1/6</td><td class="score"><b>6/6</b></td><td class="score">5/6</td><td class="score">4/6</td><td class="score">1/6</td><td class="score"><b>17/30</b></td><td class="notes">median 9.5 turns</td></tr><tr><td class="model">Ministral 3 14B</td><td class="small">14.0 B</td><td>our 20 GB GPU</td><td class="score">1/6</td><td class="score">5/6</td><td class="score">0/6</td><td class="score">5/6</td><td class="score">0/6</td><td class="score"><b>11/30</b></td><td class="notes">median 10 turns</td></tr><tr><td class="model">Ministral 3 8B</td><td class="small">8.9 B</td><td>our 20 GB GPU</td><td class="score">0/6</td><td class="score"><b>6/6</b></td><td class="score">1/6</td><td class="score">3/6</td><td class="score">0/6</td><td class="score"><b>10/30</b></td><td class="notes">median 10 turns</td></tr><tr><td class="model">Ministral 3 3B</td><td class="small">3.8 B</td><td>our 20 GB GPU</td><td class="score">0/6</td><td class="score">0/6</td><td class="score">0/6</td><td class="score">0/6</td><td class="score">0/6</td><td class="score"><b>0/30</b></td><td class="notes">median 10 turns</td></tr></tbody></table></div>
   <div class="disc"><details class="method"><summary>Method and notes</summary><p class="sub">The model gets two tools in the site's folder, <code>run_python</code> (runs its code next to <code>raw.csv</code>) and
-  <code>check</code> (runs the level's checker), and up to 10 turns to inspect the file, write the result, check and fix it
-  (Claude: up to 20 turns, through its own command line). Levels 1, 2a–2c and 3 as above, but the model handles the files. 6 sites per level, temperature 0.</p></details></div>
+  <code>check</code> (runs the task's checker), and up to 10 turns to inspect the file, write the result, check and fix it
+  (Claude: up to 20 turns, through its own command line). Tasks 1, 2a–2c and 3 as above, but the model handles the files. 6 sites per task, temperature 0.</p></details></div>
 
   </div>
   <div class="disc"><details class="method"><summary>About the task and the hardware</summary><p class="sub">Everything else on this page is reported by the labs. This section is what we measured ourselves on Lab 1's task:
@@ -1363,16 +1355,13 @@ document.getElementById("teachers").innerHTML =
     R("North Mini Code 1.0 30B-A3B", "Cohere", "m", "2026-06-09", "30B MoE, 3B active", "CohereLabs/North-Mini-Code-1.0", {"swe": [67.6, "as reported by Poolside in its Laguna XS 2.1 comparison table (Poolside says it used official published scores); Cohere shows the same value only in an image (card Figure 1)", "r67"], "tb2": [36.0, "as reported by Poolside in its Laguna XS 2.1 comparison table (Poolside says it used official published scores); Cohere shows the same value only in an image (card Figure 1); Terminal-Bench 2.0", "r68"]}),
     R("Ripple-65B Preview", "Ricursive Intelligence", "l", "2026-11-04", "65B", "ricursiveAI/Ripple-65B-Preview", {"mmlu": [89.6, "full BF16, maximum effort; instruct model", "card"], "mmlupro": [84.2, "full BF16, maximum effort; instruct model", "card"], "gpqa": [85.2, "full BF16, maximum effort; instruct model", "card"], "aime24": [97.1, "full BF16, maximum effort; instruct model", "card"], "aime25": [98.3, "full BF16, maximum effort; instruct model", "card"], "tb2": [80.5, "full BF16, maximum effort; Terminus 2 harness", "card"], "swe": [76.5, "full BF16, maximum effort; OpenCode harness (card: used where no harness is specified)", "card"], "tau3b": [31.27, "full BF16, maximum effort; OpenCode harness unless the card names another", "card"], "ifbench": [79.2, "full BF16, maximum effort; instruct model", "card"]}),
     R("gpt-oss-120b", "OpenAI", "l", "2025-08-05", "117B MoE, 5.1B active", "openai/gpt-oss-120b", {"gpqa": [80.1, "reasoning level high; no tools", "r69"], "hle": [14.9, "reasoning level high; no tools", "r70"], "aime24": [95.8, "reasoning level high; no tools", "r71"], "aime25": [92.5, "reasoning level high; no tools", "r72"], "mmlu": [90.0, "reasoning level high", "r73"], "mmmlu": [81.3, "reasoning level high; average over 14 languages", "r74"], "swe": [62.4, "reasoning level high", "r75"], "eci": [140.3, "", "epoch"]}),
-    R("Ministral 3 14B Reasoning 2512", "Mistral AI", "m", "2025-12-02", "14B", "mistralai/Ministral-3-14B-Reasoning-2512", {"aime25": [0.85, "reasoning model; card's Reasoning table prints fractions (0.850 = 85.0%), value copied as printed; comparison rows in the same table are Qwen3 thinking models", "card"], "aime24": [0.898, "reasoning model; card's Reasoning table prints fractions (0.850 = 85.0%), value copied as printed; comparison rows in the same table are Qwen3 thinking models", "card"], "gpqa": [0.712, "reasoning model; card's Reasoning table prints fractions (0.850 = 85.0%), value copied as printed; comparison rows in the same table are Qwen3 thinking models", "card"]}),
-    R("Ministral 3 8B Reasoning 2512", "Mistral AI", "s", "2025-12-02", "8B", "mistralai/Ministral-3-8B-Reasoning-2512", {"aime25": [0.787, "reasoning model; card's Reasoning table prints fractions (0.850 = 85.0%), value copied as printed; comparison rows in the same table are Qwen3 thinking models", "card"], "aime24": [0.86, "reasoning model; card's Reasoning table prints fractions (0.850 = 85.0%), value copied as printed; comparison rows in the same table are Qwen3 thinking models", "card"], "gpqa": [0.668, "reasoning model; card's Reasoning table prints fractions (0.850 = 85.0%), value copied as printed; comparison rows in the same table are Qwen3 thinking models", "card"]}),
-    R("Ministral 3 3B Reasoning 2512", "Mistral AI", "s", "2025-12-02", "3B", "mistralai/Ministral-3-3B-Reasoning-2512", {"aime25": [0.721, "reasoning model; card's Reasoning table prints fractions (0.850 = 85.0%), value copied as printed; comparison rows in the same table are Qwen3 thinking models", "card"], "aime24": [0.775, "reasoning model; card's Reasoning table prints fractions (0.850 = 85.0%), value copied as printed; comparison rows in the same table are Qwen3 thinking models", "card"], "gpqa": [0.534, "reasoning model; card's Reasoning table prints fractions (0.850 = 85.0%), value copied as printed; comparison rows in the same table are Qwen3 thinking models", "card"]}),
     R("Mistral NeMo 12B Instruct 2407", "Mistral AI and NVIDIA", "m", "2024-07-18", "12B", "mistralai/Mistral-Nemo-Instruct-2407", {"mmlu": [68.0, "card table under 'Main Benchmarks' without saying base or instruct; the identical table is on the Base-2407 card, so most likely base-model results", "card"]}),
-    R("Mistral Small 3 (24B Instruct 2501)", "Mistral AI", "m", "2025-01-30", "24B", "mistralai/Mistral-Small-24B-Instruct-2501", {"mmlupro": [0.663, "instruct model, Mistral's evaluation; card prints fractions (0.663 = 66.3%), value copied as printed", "card"], "ifeval": [0.829, "instruct model, Mistral's evaluation; card prints fractions (0.663 = 66.3%), value copied as printed", "card"]}),
+    R("Mistral Small 3 (24B Instruct 2501)", "Mistral AI", "m", "2025-01-30", "24B", "mistralai/Mistral-Small-24B-Instruct-2501", {"mmlupro": [66.3, "instruct model, Mistral's evaluation; card prints fractions (0.663 = 66.3%), value copied as printed", "card"], "ifeval": [82.9, "instruct model, Mistral's evaluation; card prints fractions (0.663 = 66.3%), value copied as printed", "card"]}),
     R("Mistral Small 3.1 (24B Instruct 2503)", "Mistral AI", "m", "2025-03-17", "24B", "mistralai/Mistral-Small-3.1-24B-Instruct-2503", {"mmlu": [80.62, "instruct model, Mistral's evaluation as printed on the card", "card"], "mmlupro": [66.76, "instruct model, Mistral's evaluation as printed on the card", "card"], "gpqa": [45.96, "instruct model, Mistral's evaluation as printed on the card; 5-shot CoT", "card"], "mmmu": [64.0, "instruct model, Mistral's evaluation as printed on the card; vision table", "card"], "mmmupro": [49.25, "instruct model, Mistral's evaluation as printed on the card; vision table", "card"]}),
     R("Magistral Small 1.0 (2506)", "Mistral AI", "m", "2025-06-10", "24B", "mistralai/Magistral-Small-2506", {"aime24": [70.68, "reasoning model, Mistral's evaluation as printed on the card", "card"], "aime25": [62.76, "reasoning model, Mistral's evaluation as printed on the card", "card"], "gpqa": [68.18, "reasoning model, Mistral's evaluation as printed on the card", "card"]}),
     R("Devstral Small 1.0 (2505)", "Mistral AI, All Hands AI", "m", "2025-05-21", "24B", "mistralai/Devstral-Small-2505", {"swe": [46.8, "OpenHands scaffold", "card"]}),
     R("Mistral Large 2.1 (123B Instruct 2411)", "Mistral AI", "l", "2024-11-14", "123B", "mistralai/Mistral-Large-Instruct-2411", {"mmlu": [84.0, "PRETRAINED base of Mistral Large 2 (2407), from the 2407 launch blog; not measured on the 2411 instruct model Ollama serves", "r76"]}),
-    R("MistralLite 7B (AWS)", "AWS", "s", "2023-10-16", "7B", "amazon/MistralLite", {"mmlu": [0.5012, "Open LLM Leaderboard-style lm-eval run reported on the card; fractions copied as printed", "card"]}),
+    R("MistralLite 7B (AWS)", "AWS", "s", "2023-10-16", "7B", "amazon/MistralLite", {"mmlu": [50.12, "Open LLM Leaderboard-style lm-eval run reported on the card; fractions copied as printed", "card"]}),
     R("StableLM 2 Chat 1.6B", "Stability AI", "s", "2024-04-08", "1.6B", "stabilityai/stablelm-2-1_6b-chat", {"mmlu": [41.59, "Open LLM Leaderboard metrics as printed on the card", "card"]}),
     R("StableLM 2 12B Chat", "Stability AI", "m", "2024-04-04", "12B", "stabilityai/stablelm-2-12b-chat", {"mmlu": [61.14, "Open LLM Leaderboard metrics as printed on the card", "card"]}),
     R("StableLM Zephyr 3B", "Stability AI", "s", "2023-11-21", "3B", "stabilityai/stablelm-zephyr-3b", {"mmlu": [46.3, "card's 'Other benchmarks' table", "card"]}),
@@ -1382,7 +1371,7 @@ document.getElementById("teachers").innerHTML =
     R("Zephyr 141B-A39B (ORPO v0.1)", "Hugging Face", "l", "2024-04-10", "141B MoE, 39B active", "HuggingFaceH4/zephyr-orpo-141b-A35b-v0.1", {"ifeval": [65.06, "ORPO-aligned chat model; Hugging Face's evaluation as printed on the card", "card"]}),
   ];
   const TNAME = { c: "Commercial", s: "Open, 10B or less", m: "Open, 11–40B", l: "Open, over 40B" };
-  const EU_ORG = new Set(["Mistral AI", "Aleph Alpha", "Swiss AI", "UTTER consortium", "OpenLLM-France", "Almawave", "AMD Silo AI", "Hugging Face", "Flower Labs", "Argilla", "BigCode", "EPFL", "Gradium", "Jina AI", "LightOn", "Mistral AI and NVIDIA", "Mistral AI, All Hands AI", "Stability AI", "sentence-transformers (UKP Lab, TU Darmstadt; now maintained by Hugging Face)"]);
+  const EU_ORG = new Set(["Mistral AI", "Mistral AI and NVIDIA", "Mistral AI, All Hands AI", "BSC", "UTTER consortium", "OpenLLM-France", "OpenGPT-X", "OpenEuroLLM", "Occiglot", "PleIAs", "Kyutai", "LightOn", "Almawave", "H Company", "Flower Labs", "Swiss AI"]);
   const isEU = (r) => EU_ORG.has(r.o);
   function srcOf(key, row) {
     if (key === "card") return ["Model card, " + row.repo, "https://huggingface.co/" + row.repo];
@@ -1405,7 +1394,7 @@ document.getElementById("teachers").innerHTML =
   });
   const kEU = el("span", { class: "key" });
   kEU.appendChild(el("span", { class: "chip" }, "EU"));
-  kEU.appendChild(document.createTextNode("European provider"));
+  kEU.appendChild(document.createTextNode("EU sovereign maker"));
   lgB.appendChild(kEU);
 
   const SIZES = { all: "sml", "40": "sm", "10": "s" };
@@ -1413,7 +1402,7 @@ document.getElementById("teachers").innerHTML =
     const k = sel.value, B = BENCH.find((b) => b.k === k);
     const sizes = SIZES[$("tb-open").value], euOnly = $("tb-region").value === "eu";
     $("tb-desc").textContent = B.d;
-    const rows = ROWS.filter((r) => r.v[k] && (r.t === "c" || (sizes.indexOf(r.t) >= 0 && (!euOnly || isEU(r)))))
+    const rows = ROWS.filter((r) => r.v[k] && (!euOnly || isEU(r)) && (r.t === "c" || sizes.indexOf(r.t) >= 0))
       .map((r) => ({ r: r, v: r.v[k][0], note: r.v[k][1], src: r.v[k][2] }))
       .sort((a, b) => b.v - a.v);
     const box = $("tb-bars");
@@ -1436,7 +1425,7 @@ document.getElementById("teachers").innerHTML =
       row.appendChild(lab); row.appendChild(track); row.appendChild(el("div", { class: "bar-val" }, fmt(x.v)));
       const lines = () => [fmt(x.v) + "%", x.r.n + (x.r.size ? " (" + x.r.size + ")" : ""),
         fmtDate(x.r.d) + " · " + TNAME[x.r.t] + " · " + x.r.o + (eu ? ", Europe" : ""), x.note, "Source: " + srcOf(x.src, x.r)[0]];
-      row.setAttribute("aria-label", x.r.n + (eu ? ", European provider" : "") + ", " + fmt(x.v) + " percent, " + TNAME[x.r.t] + ", " + fmtDate(x.r.d));
+      row.setAttribute("aria-label", x.r.n + (eu ? ", EU sovereign maker" : "") + ", " + fmt(x.v) + " percent, " + TNAME[x.r.t] + ", " + fmtDate(x.r.d));
       row.addEventListener("pointermove", (ev) => showTip(lines(), ev.clientX, ev.clientY));
       row.addEventListener("pointerleave", hideTip);
       row.addEventListener("focus", () => { const rc = row.getBoundingClientRect(); showTip(lines(), rc.left + Math.min(rc.width - 20, 320), rc.top); });
@@ -1479,7 +1468,7 @@ document.getElementById("teachers").innerHTML =
       tr.appendChild(el("td", { class: "model" }, r.n));
       tr.appendChild(el("td", null, TNAME[r.t]));
       const rg = el("td");
-      if (isEU(r)) rg.appendChild(el("span", { class: "pill eu" }, "Europe")); else rg.textContent = "Other";
+      if (isEU(r)) rg.appendChild(el("span", { class: "pill eu" }, "EU sovereign")); else rg.textContent = "–";
       tr.appendChild(rg);
       tr.appendChild(el("td", { class: "small" }, fmtDate(r.d)));
       tr.appendChild(el("td", { class: "small" }, r.size || "–"));
@@ -1521,6 +1510,8 @@ document.getElementById("teachers").innerHTML =
   lastW = $("ta-chart").parentElement.clientWidth;
 })();
 </script>
+<script type="application/json" id="tested-data">{"Ministral 3 3B": "Task 1: 6/6; Task 2a–2d: 6/6, 2/6, 3/6, 0/6; Task 3: 0/24; With tools, task 3: 0/6", "Qwen3 1.7B": "Task 1: 3/6", "Qwen2.5 1.5B Instruct": "Task 1: 0/6; Task 2a–2d: 1/6, –, –, –", "SmolLM2 1.7B": "Task 1: 0/6", "EuroLLM 1.7B": "Task 1: 0/6", "Qwen3 0.6B": "Task 1: 0/6", "Qwen2.5 0.5B Instruct": "Task 1: 0/6; Task 2a–2d: 0/6, –, –, –", "Qwen2.5-Coder 1.5B Instruct": "Task 2a–2d: 0/6, 0/6, 0/6, 0/6", "Mistral Large 4": "With tools, task 3: 6/6; Task 3: 23/24 via Mistral API", "gpt-oss-20b": "Task 3: 22/24", "Mistral Medium 3.5": "Task 3: 18/24 via Mistral API", "Codestral 25.08 (API: codestral-2508)": "Task 3: 15/24 via Mistral API", "Gemma 4 12B": "Task 3: 7/24", "Ministral 3 14B": "Task 3: 4/36; With tools, task 3: 0/6; Task 3: 5/24 via Mistral API", "Devstral Small 2": "Task 3: 5/26", "Mistral Small 4": "With tools, task 3: 1/6; Task 3: 3/24 via Mistral API", "Gemma 4 E4B": "Task 3: 1/24", "Granite 4.1 8B": "Task 3: 1/24", "Ministral 3 8B": "Task 3: 0/72; With tools, task 3: 0/6", "Gemma 4 E2B": "Task 3: 0/24", "Granite 4.1 3B": "Task 3: 0/24", "Granite 4.2 3B": "Task 3: 0/24", "Granite 4.2 8B": "Task 3: 0/24", "LFM3 1.7B": "Task 3: 0/24", "MiMo-V2.6-Distill-Qwen-9B": "Task 3: 0/24", "Nemotron 3 Nano 4B": "Task 3: 0/24", "Ornith-1.0 9B": "Task 3: 0/24", "Qwen3.5 0.8B": "Task 3: 0/24", "Qwen3.5 2B": "Task 3: 0/24", "Qwen3.5 4B": "Task 3: 0/24", "Qwen3.5 9B": "Task 3: 0/24", "Rnj-1 Instruct 8B": "Task 3: 0/24", "Qwen3.6 27B": "Task 3: no answer"}</script>
+<script type="application/json" id="sovereignty-data">{"Mistral AI": ["eu", ""], "Mistral AI and NVIDIA": ["eu", "published by Mistral AI, built with NVIDIA"], "Mistral AI, All Hands AI": ["eu", "published by Mistral AI, built with All Hands AI"], "BSC": ["eu", ""], "UTTER consortium": ["eu", ""], "OpenLLM-France": ["eu", ""], "OpenGPT-X": ["eu", ""], "OpenEuroLLM": ["eu", ""], "Occiglot": ["eu", ""], "PleIAs": ["eu", ""], "Kyutai": ["eu", ""], "LightOn": ["eu", ""], "Almawave": ["eu", ""], "H Company": ["eu", ""], "Flower Labs": ["eu", ""], "Swiss AI": ["eu", "Switzerland, public research"], "Stability AI": ["no", "UK; taken over by US-led investors in 2024"], "Aleph Alpha": ["no", "merged into Cohere (Canada) in 2026"], "AMD Silo AI": ["no", "Silo AI owned by AMD (US) since 2024"], "Silo AI / TurkuNLP": ["no", "Silo AI owned by AMD (US) since 2024"], "Hugging Face": ["no", "US company (Hugging Face, Inc.)"], "BigCode": ["no", "led by Hugging Face and ServiceNow (US)"], "Argilla": ["no", "owned by Hugging Face (US) since 2024"]}</script>
 <script>
 /* Tabs, panes inside a tab, lean tables, capped bar lists. Added by restyle.py; the page's own scripts are untouched. */
 (function () {
@@ -1593,6 +1584,125 @@ document.getElementById("teachers").innerHTML =
     };
     const obs = new MutationObserver(cap);
     cap();
+  }
+
+  /* Extra filters for the agents and vlms tables: each table keeps the rows every function in T.only accepts. */
+  if (typeof TABLES !== "undefined") ["agents", "vlms"].forEach((id) => {
+    const T = TABLES[id], all = T.rows;
+    T.only = [];
+    Object.defineProperty(T, "rows", { get: () => all.filter((r) => T.only.every((f) => f(r))) });
+  });
+
+  /* Your GPU: paste nvidia-smi; in the LLM and vision tables, "Fits your resources" (after "Parameters") says what the
+     largest card can run, and replaces the page's fixed "Flower fit" column and filter. Uses TABLES and draw() of the page. */
+  const smi = document.getElementById("gpu-smi"), said = document.getElementById("gpu-card");
+  if (smi && typeof TABLES !== "undefined" && typeof draw === "function") {
+    let gb = null;                                     // memory of the largest card in GB; null = nothing pasted, 0 = no NVIDIA card
+    const U = { M: 0.001, B: 1, T: 1000 };
+    function params(p) {                               // total parameters in billions; several = the row lists several sizes
+      let s = String(p);
+      const w = /\((\d+(?:\.\d+)?)([MBT]) (?:in the weights file|with embeddings)\)/.exec(s);
+      if (w) return { b: w[1] * U[w[2]], several: false };
+      let vision = 0;
+      s = s.replace(/\+\s*(\d+(?:\.\d+)?)B vision/, (_, v) => { vision = +v; return ""; });
+      s = s.replace(/,[^,]*active.*$/, "");            // mixture of experts: memory holds all parameters, not the active ones
+      if (/effective/.test(s)) return null;
+      s = s.replace(/(\d+(?:\.\d+)?)[–-](\d+(?:\.\d+)?)([MBT])/g, "$1$3 / $2$3");
+      const n = [...new Set([...s.matchAll(/(\d+(?:\.\d+)?)([MBT])(?![a-z])/g)].map((m) => m[1] * U[m[2]]))];
+      return n.length ? { b: Math.min(...n) + vision, several: n.length > 1 } : null;
+    }
+    const need = (b, perB) => b * perB + 1.5;          // GB: weights, plus an 8,192-token context and the runtime
+    const gbText = (x) => (x < 10 ? x.toFixed(1) : String(Math.round(x))) + " GB";
+    function fit(p) {                                  // [filter value, cell]
+      const q = params(p);
+      if (!q || gb === 0) return ["na", '<td class="small">–</td>'];
+      const n4 = need(q.b, 0.6), n8 = need(q.b, 1.2), n16 = need(q.b, 2);
+      if (gb === null) return ["na", `<td class="small">≈ ${gbText(n4)} in 4-bit${q.several ? ", smallest size" : ""}</td>`];
+      const room = 0.95 * gb;
+      const [v, cls, label] = n16 <= room ? ["16", "fit-ok", "✓ 16-bit"] : n8 <= room ? ["8", "fit-ok", "✓ 8-bit"]
+        : n4 <= room ? ["4", "fit-mid", "✓ 4-bit"] : ["no", "fit-no", "✗ ≈ " + gbText(n4)];
+      return [v, `<td><span class="pill ${cls}">${label}</span>${q.several ? '<span class="gpu-sm">smallest size</span>' : ""}</td>`];
+    }
+    const move = (list, from, to, item) => { const l = [...list]; l.splice(from, 1); l.splice(to, 0, item); return l; };
+    [["agents", 3], ["vlms", 3]].forEach(([id, i]) => {  // i: where each row keeps its parameters
+      const T = TABLES[id], render = T.render, keys = T.keys;
+      const old = T.cols.indexOf("Flower fit"), pos = T.cols.indexOf("Parameters") + 1;   // ui.css hides lean columns by position
+      T.cols = move(T.cols, old, pos, "Fits your resources");
+      T.render = (r) => move(render(r).split("</td>").slice(0, -1).map((c) => c + "</td>"), old, pos, fit(r[i])[1]).join("");
+      T.keys = (r) => { const q = params(r[i]); return move(keys(r), old, pos, q ? String(Math.round(need(q.b, 0.6) * 10)) : "999999"); };
+      T.fitOf = (r) => fit(r[i])[0];
+    });
+    function read() {
+      const t = smi.value,
+            names = [...t.matchAll(/^\|\s+\d+\s+(.+?)\s+(?:On|Off)\s+\|/gm)].map((x) => x[1]),
+            mems = [...t.matchAll(/(\d+)MiB\s*\/\s*(\d+)MiB/g)].map((x) => +x[2]);
+      if (!t.trim()) { gb = null; said.textContent = ""; }
+      else if (!mems.length) { gb = 0; said.textContent = "No NVIDIA card read: models then run on the processor only, slowly. Lab 1 level 0 (SmolLM2 360M) is meant for that."; }
+      else {
+        const k = mems.indexOf(Math.max(...mems));
+        gb = mems[k] / 1024;
+        said.textContent = `Card read: ${names[k] || "GPU " + k}, ${Math.round(gb)} GB${mems.length > 1 ? ", the largest of " + mems.length : ""}. See “Fits your resources” in the tables below.`;
+      }
+      document.querySelectorAll(".controls .fit").forEach((s) => { s.disabled = !gb; if (!gb) s.value = ""; });
+      draw("agents"); draw("vlms");
+    }
+    smi.addEventListener("input", read);
+    read();
+  }
+
+  /* Tested by us: what we measured on the Lab 1 task (Workshop Benchmark tab), for the agents table; data written by restyle.py. */
+  const tdata = document.getElementById("tested-data");
+  if (tdata && typeof TABLES !== "undefined" && typeof draw === "function") {
+    const RES = JSON.parse(tdata.textContent), T = TABLES.agents, render = T.render, keys = T.keys;
+    const at = T.cols.indexOf("Fits your resources") + 1 || T.cols.indexOf("Parameters") + 1;
+    const box = document.getElementById("agents-tested");
+    T.cols = [...T.cols.slice(0, at), "Tested by us", ...T.cols.slice(at)];
+    T.render = (r) => {
+      const c = render(r).split("</td>").slice(0, -1).map((x) => x + "</td>");
+      c.splice(at, 0, RES[r[2]] ? '<td><a href="#measured" class="pill fit-ok">✓</a></td>' : '<td class="small">–</td>');
+      return c.join("");
+    };
+    T.keys = (r) => { const k = keys(r); k.splice(at, 0, RES[r[2]] ? "0" : "1"); return k; };
+    if (box) T.only.push((r) => !box.checked || RES[r[2]]);
+    draw("agents");
+  }
+
+  /* EU sovereign and open weights, after "Model": the maker's sovereignty (sovereignty.json, written in by restyle.py)
+     and whether the weights can be downloaded (a Hugging Face repository). They replace the Europe / Other region. */
+  const sdata = document.getElementById("sovereignty-data");
+  if (sdata && typeof TABLES !== "undefined" && typeof draw === "function") {
+    const SOV = JSON.parse(sdata.textContent);
+    const html = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const sov = (r) => SOV[r[0]] || ["no", ""];
+    const open = (r) => (/^https?:/.test(r[12] || "") ? (/huggingface\.co\//.test(r[12]) ? "yes" : "no") : r[12] ? "yes" : "no");
+    const SOVCELL = { eu: ["fit-ok", "✓"], no: ["fit-no", "✗"] };
+    [["agents"], ["vlms"]].forEach(([id]) => {
+      const T = TABLES[id], render = T.render, keys = T.keys, at = T.cols.indexOf("Model") + 1;
+      const box = document.getElementById(id + "-open");
+      const drop = T.cols.indexOf("Region");             // vlms: the Europe / Other column gives way to "EU sovereign"
+      const cut = (l) => (drop >= 0 ? l.filter((_, n) => n !== drop) : l);
+      T.cols = cut([...T.cols.slice(0, at), "EU sovereign", "Open weights", ...T.cols.slice(at)]);
+      T.render = (r) => {
+        const c = render(r).split("</td>").slice(0, -1).map((x) => x + "</td>"), [k, why] = sov(r), [cls, label] = SOVCELL[k];
+        if (id === "agents") c[1] = `<td>${k === "eu" ? `<span class="pill eu">${html(r[13] || "–")}</span>` : html(r[13] || "–")}</td>`;   // the country is tinted only for sovereign makers
+        c.splice(at, 0, `<td><span class="pill ${cls}">${label}</span>${why ? `<span class="gpu-sm">${html(why)}</span>` : ""}</td>`,
+                 open(r) === "yes" ? '<td><span class="pill fit-ok">✓</span></td>' : '<td><span class="pill fit-no">✗</span></td>');
+        return cut(c).join("");
+      };
+      T.keys = (r) => { const k = keys(r); k.splice(at, 0, (sov(r)[0] === "eu" ? "0" : "1"), open(r) === "yes" ? "0" : "1"); return cut(k); };
+      T.regionOf = (r) => sov(r)[0];
+      if (box && T.only) T.only.push((r) => !box.checked || open(r) === "yes");
+      draw(id);
+    });
+  }
+
+  /* Lean tables hide these columns until "All columns" is ticked; positions follow the columns as ui.js has ordered them. */
+  if (typeof TABLES !== "undefined") {
+    const LEAN = { agents: ["Ollama", "Images", "Status", "Notes"], vlms: ["Resolution", "Tool calling", "Status", "Notes"] };
+    const st = document.createElement("style");
+    st.textContent = Object.entries(LEAN).map(([id, names]) =>
+      `#${id}.lean :is(th,td):is(${names.map((n) => `:nth-child(${TABLES[id].cols.indexOf(n) + 1})`).join(",")}){display:none}`).join("\n");
+    document.head.appendChild(st);
   }
 })();
 </script>
